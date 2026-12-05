@@ -247,7 +247,8 @@ deferred. Each deferred item is listed under "Declared gaps" with the trigger th
 | Canonical request hash                                                                                                                       | done     | PR #1563 (merged 2026-10-18)                                                                                                                                |
 | Per-call record of approved-call consumption                                                                                                 | done     | Issue #1541, PR #1555 (merged 2026-10-18): `runs.consumed_tool_calls`, `consumeApprovedCall`                                                                |
 | `run_attempts` with a `paused` outcome                                                                                                       | deferred | Gap 1 below; #1565 closed and parked                                                                                                                        |
-| Lease columns, the live-only check, the lease-keyed sweep                                                                                    | deferred | Gaps 2–4 below; designed in D2                                                                                                                              |
+| Lease columns, the renewing watch update, the holder-only success guard, the lease-keyed sweep                                               | done     | Release R of Q5 (gaps 2 and 4 below): `migrations/0111_add_run_lease.sql`, `renewLease`, the lease guard in `stopIn`, the lease clause in `listStaleRunIds` |
+| The live-only check                                                                                                                          | deferred | Gap 3 below: release R+1                                                                                                                                    |
 
 ## Declared gaps
 
@@ -259,17 +260,18 @@ it.
    (the recoverable worker) starts, because RF-303 is the first thing that retries. The lease then
    moves from `runs` onto the attempt row by expand/contract (Q2).
 2. **Lease columns `lease_token` and `lease_expires_at` on `runs`, the renewing watch update, and
-   the holder-only success guard** (Q1–Q4). Limit: a dead holder's `running` row stays open until
-   the maximum-duration sweep (`staleRunAfterMs`), not about 10 s. Its credential is bounded by the
-   same lifetime, so the cost is compute and a stale `running` badge, not access. Upgrade: on the
-   first multi-replica deployment where the maximum-duration sweep is too slow (operator report or
-   stale-run metrics), or with RF-303, whichever comes first.
-3. **The live-only check constraint** (Q5). Limit: none until gap 2 lands. Upgrade: release R+1
-   after gap 2, with the backfill described in Q5.
-4. **The lease-keyed sweep** (`lease_expires_at < now()` alongside the age rule). Limit and upgrade:
-   as for gap 2. It lands in the same release as the columns.
-5. **A batched watch read.** Limit: one read per live run per 2 s. Upgrade: when watch reads show up
-   as a measurable share of database load.
+   the holder-only success guard** (Q1–Q4). **Landed** as release R of Q5: migration 0111 adds the
+   two nullable columns (expand only, no check); `markRunning` claims the lease with a token the
+   launcher mints and `RUN_LEASE_TTL_MS` (five watch intervals, 10 s); the watch tick is the guarded
+   `renewLease` update; `completed` and `awaiting_approval` of a `running` run need the lease token
+   (no token matches only a run with no lease); every stop clears the lease. The limit it removed:
+   a dead holder's `running` row stayed open until the maximum-duration sweep.
+3. **The live-only check constraint** (Q5). Not yet: release R+1, after release R's stop path has
+   cleared the lease on every stopped row, with the backfill described in Q5.
+4. **The lease-keyed sweep** (`lease_expires_at < now()` alongside the age rule). **Landed** with
+   gap 2, in the same release as the columns. A row with no lease keeps the age rule alone.
+5. **A batched watch read.** Limit: one read per live run per 2 s, which is one renewal update since
+   gap 2 landed. Upgrade: when watch renewals show up as a measurable share of database load.
 
 ## Related decisions
 

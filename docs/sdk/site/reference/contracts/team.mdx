@@ -110,7 +110,7 @@ The body of `GET /api/memberships`.
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `id` | `string` | Yes |  |
-| `principalId` | `string` | Yes |  |
+| `principalId` | `string & z.core.$brand<"PrincipalId">` | Yes |  |
 | `userId` | `string` | Yes |  |
 | `email` | `string` | Yes |  |
 | `name` | `string` | Yes |  |
@@ -131,7 +131,7 @@ membership was created, which is the join date a members table shows.
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `id` | `string` | Yes |  |
-| `principalId` | `string` | Yes |  |
+| `principalId` | `string & z.core.$brand<"PrincipalId">` | Yes |  |
 | `userId` | `string` | Yes |  |
 | `email` | `string` | Yes |  |
 | `name` | `string` | Yes |  |
@@ -166,10 +166,10 @@ One role a membership can hold.
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `principalId` | `string` | Yes |  |
+| `principalId` | `string & z.core.$brand<"PrincipalId">` | Yes |  |
 | `kind` | `"api-key" \| "membership"` | Yes |  |
 | `role` | `"builder" \| "owner" \| "admin" \| "viewer" \| "guest"` | Yes |  |
-| `workspaceId` | `string` | Yes |  |
+| `workspaceId` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
 | `userId` | `null \| string` | Yes |  |
 | `label` | `string` | Yes |  |
 | `features` | `("skills" \| "files" \| "connectors" \| "surfaces" \| "builder" \| "evaluations" \| "chat" \| "projects" \| "runs" \| "sharing" \| "triggers")[]` | Yes |  |
@@ -192,10 +192,10 @@ the standard `{ error: { code, message } }` envelope, never a `200` carrying a s
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `principalId` | `string` | Yes |  |
+| `principalId` | `string & z.core.$brand<"PrincipalId">` | Yes |  |
 | `kind` | `"api-key" \| "membership"` | Yes |  |
 | `role` | `"builder" \| "owner" \| "admin" \| "viewer" \| "guest"` | Yes |  |
-| `workspaceId` | `string` | Yes |  |
+| `workspaceId` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
 | `userId` | `null \| string` | Yes |  |
 | `label` | `string` | Yes |  |
 | `features` | `("skills" \| "files" \| "connectors" \| "surfaces" \| "builder" \| "evaluations" \| "chat" \| "projects" \| "runs" \| "sharing" \| "triggers")[]` | Yes |  |

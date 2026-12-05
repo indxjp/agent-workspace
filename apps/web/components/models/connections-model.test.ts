@@ -1,3 +1,4 @@
+import { AgentId } from '@indx-workspace/contracts';
 import { createClient } from '@indx-workspace/sdk';
 import {
   fetchDouble,
@@ -243,7 +244,7 @@ describe('rotateCredential', () => {
 describe('referencingAgents', () => {
   it('names the agents that use the connection', async () => {
     const using = fixtures.agent({ modelConnectionId: id, name: 'Support' });
-    const other = fixtures.agent({ id: '66666666-6666-4666-8666-666666666666' });
+    const other = fixtures.agent({ id: AgentId.parse('66666666-6666-4666-8666-666666666666') });
     const { client, calls } = api(() => jsonResponse(200, { agents: [using, other] }));
     await expect(referencingAgents(client, id)).resolves.toEqual([
       { agentId: using.id, agentName: 'Support' },

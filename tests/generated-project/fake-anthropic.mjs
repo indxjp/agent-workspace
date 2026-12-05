@@ -27,8 +27,8 @@ import { createServer as createHttpsServer } from 'node:https';
 import process from 'node:process';
 import { pathToFileURL, URL } from 'node:url';
 
-/** The models `/v1/models` lists: the setup wizard requires `claude-sonnet-4-5` (ADR-0030). */
-export const FAKE_MODELS = ['claude-sonnet-4-5', 'claude-haiku-4-5'];
+/** The models `/v1/models` lists: the setup wizard requires `claude-sonnet-5-5` (ADR-0030). */
+export const FAKE_MODELS = ['claude-sonnet-5-5', 'claude-haiku-4-5'];
 
 /**
  * Every key that starts with this is refused with Anthropic's `401 authentication_error`, and every

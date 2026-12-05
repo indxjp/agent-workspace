@@ -1,5 +1,9 @@
 # Changelog — `@indx-workspace/app`
 
+## 0.6.14 — unreleased
+
+No changes to this package. Released in lock-step with the 0.6.14 release.
+
 ## 0.6.13 — unreleased
 
 ### Added

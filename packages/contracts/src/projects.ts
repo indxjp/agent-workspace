@@ -1,6 +1,12 @@
 import { z } from 'zod';
 
-import { IsoDateTimeSchema } from './identifiers.js';
+import {
+  asAgentId,
+  asPrincipalId,
+  asSessionId,
+  asWorkspaceId,
+  IsoDateTimeSchema,
+} from './identifiers.js';
 
 export const PROJECT_VISIBILITIES = ['private', 'workspace', 'public'] as const;
 export type ProjectVisibility = (typeof PROJECT_VISIBILITIES)[number];
@@ -13,15 +19,15 @@ export type ProjectVisibility = (typeof PROJECT_VISIBILITIES)[number];
 export const ProjectResourceSchema = z
   .object({
     id: z.string().min(1),
-    workspaceId: z.string().min(1),
+    workspaceId: asWorkspaceId(z.string().min(1)),
     name: z.string().min(1),
     instructions: z.string().nullable(),
-    defaultAgentId: z.string().nullable(),
+    defaultAgentId: asAgentId(z.string()).nullable(),
     defaultModelConnectionId: z.string().nullable(),
     defaultModel: z.string().nullable(),
     visibility: z.enum(PROJECT_VISIBILITIES),
     createdBy: z.string().min(1).nullable(),
-    ownerPrincipalId: z.string().min(1),
+    ownerPrincipalId: asPrincipalId(z.string().min(1)),
     /**
      * When the project was archived, or `null` while it is active. Published because the archive
      * route answers with this same resource: without it an archived project and an active one are
@@ -78,7 +84,7 @@ export const ProjectSessionResponseSchema = z
   .object({
     id: z.string().min(1),
     projectId: z.string().min(1),
-    agentId: z.string().min(1),
+    agentId: asAgentId(z.string().min(1)),
   })
   .strict()
   .readonly();
@@ -93,7 +99,7 @@ export type ProjectSessionResponse = z.infer<typeof ProjectSessionResponseSchema
 export const ProjectSessionMoveResponseSchema = z
   .object({
     projectId: z.string().min(1),
-    sessionId: z.string().min(1),
+    sessionId: asSessionId(z.string().min(1)),
   })
   .strict()
   .readonly();

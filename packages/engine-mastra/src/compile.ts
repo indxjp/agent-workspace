@@ -96,7 +96,7 @@ export type MastraWireProtocol = (typeof MASTRA_WIRE_PROTOCOLS)[number];
  * its own (an `Agent` requires one), so the adapter names one.
  */
 export const MASTRA_DEFAULT_MODELS: Readonly<Record<'anthropic' | 'openai', string>> = {
-  anthropic: 'claude-sonnet-4-5',
+  anthropic: 'claude-sonnet-5-5',
   openai: 'gpt-5',
 };
 

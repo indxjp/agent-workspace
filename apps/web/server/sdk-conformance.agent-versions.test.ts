@@ -2,7 +2,7 @@
  * SDK conformance, agent / versions: see `sdk-conformance.test-support.ts` for what this suite pins.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { ApiProblemSchema } from '@indx-workspace/contracts';
+import { ApiProblemSchema, PrincipalId } from '@indx-workspace/contracts';
 import { ApiProblemError, createClient } from '@indx-workspace/sdk';
 import { RunDetailResponseSchema, RunResourceSchema } from '@indx-workspace/contracts/runs';
 import {
@@ -50,7 +50,7 @@ const record = {
   summary: 'First version',
   via: 'aw-push' as const,
   body: versionRequest().body,
-  createdByPrincipalId: 'principal-1',
+  createdByPrincipalId: 'a1a1a1a1-0000-4000-8000-000000000004',
   createdAt: new Date('2026-10-01T10:00:00.000Z'),
 };
 
@@ -133,7 +133,7 @@ describe('agent versions (S1-05, issue #443)', () => {
             environment: 'local',
             number: 1,
             reason: 'set',
-            movedByPrincipalId: 'principal-1',
+            movedByPrincipalId: PrincipalId.parse('a1a1a1a1-0000-4000-8000-000000000004'),
             movedAt: new Date('2026-10-01T11:00:00.000Z'),
           },
         ],
@@ -163,7 +163,7 @@ describe('agent versions (S1-05, issue #443)', () => {
           unrestrictedNetwork: false,
         },
       },
-      { principalId: 'principal-1', userId: null },
+      { principalId: 'a1a1a1a1-0000-4000-8000-000000000004', userId: null },
     );
     if (created.kind !== 'created') throw new Error('the memory store creates the agent');
     const store = await createInMemoryAgentVersionStoreProvider({ agents }).forWorkspace(WORKSPACE);
@@ -171,7 +171,7 @@ describe('agent versions (S1-05, issue #443)', () => {
     const checked = await createAgentVersion(
       { ...versionRequest(), dryRun: true },
       created.agent,
-      'principal-1',
+      'a1a1a1a1-0000-4000-8000-000000000004',
       { store },
     );
     expect(AgentVersionCheckResponseSchema.safeParse(checked.body).success).toBe(true);
@@ -196,7 +196,7 @@ function supportTriageAgent() {
     },
     policy: { ...FIXTURE_POLICY, tools: { ...FIXTURE_POLICY.tools, deny: ['mcp__github__*'] } },
     createdBy: null,
-    ownerPrincipalId: 'principal-1',
+    ownerPrincipalId: 'a1a1a1a1-0000-4000-8000-000000000004',
     createdAt: new Date('2026-10-01T10:00:00.000Z'),
     updatedAt: new Date('2026-10-01T10:00:00.000Z'),
   };
@@ -258,7 +258,7 @@ describe('agent versions (S1-05, issue #443)', () => {
     const published: Readonly<Record<string, number>> = AGENT_VERSION_PROBLEM_CODES;
     const seen = new Set<string>();
     for (const [body, registered] of pipelineRefusalBodies()) {
-      const result = await createAgentVersion(body, agent, 'principal-1', {
+      const result = await createAgentVersion(body, agent, 'a1a1a1a1-0000-4000-8000-000000000004', {
         store,
         ...(registered === undefined ? {} : { registered }),
       });

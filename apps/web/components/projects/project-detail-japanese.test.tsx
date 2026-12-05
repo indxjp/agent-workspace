@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { PrincipalId, WorkspaceId } from '@indx-workspace/contracts';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -47,7 +48,7 @@ function englishLeftIn(node: ParentNode, text: string): string[] {
 
 const PROJECT: ProjectResource = {
   id: '11111111-1111-4111-8111-111111111111',
-  workspaceId: '22222222-2222-4222-8222-222222222222',
+  workspaceId: WorkspaceId.parse('22222222-2222-4222-8222-222222222222'),
   name: 'Quarterly report',
   instructions: 'Use the house style.',
   defaultAgentId: null,
@@ -55,7 +56,7 @@ const PROJECT: ProjectResource = {
   defaultModel: null,
   visibility: 'workspace',
   createdBy: '33333333-3333-4333-8333-333333333333',
-  ownerPrincipalId: '44444444-4444-4444-8444-444444444444',
+  ownerPrincipalId: PrincipalId.parse('44444444-4444-4444-8444-444444444444'),
   archivedAt: null,
   createdAt: '2026-11-01T00:00:00.000Z',
   updatedAt: '2026-11-01T00:00:00.000Z',

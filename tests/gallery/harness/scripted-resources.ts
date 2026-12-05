@@ -1,3 +1,4 @@
+import type { AgentId } from '@indx-workspace/contracts';
 import { AgentVersionListResponseSchema } from '@indx-workspace/contracts/agent-versions';
 import {
   FileResourceSchema,
@@ -38,7 +39,7 @@ export function scriptedResourceResponse(
   request: RecordedRequest,
   files: ReadonlyMap<string, Uint8Array>,
   options: ScriptedOptions,
-  agentId: string,
+  agentId: AgentId,
 ): Response | null {
   const { pathname } = request.url;
   if (request.method === 'GET' && pathname === '/api/files') {

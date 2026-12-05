@@ -2,7 +2,13 @@
 import { spawnSync } from 'node:child_process';
 
 import { CLIENT_BACKENDS_SQL } from './postgres-clients.mjs';
-import { AZURITE_IMAGE, FAKE_GCS_SERVER_IMAGE, POSTGRES_IMAGE, SEAWEEDFS_IMAGE } from './pins.mjs';
+import {
+  AZURITE_IMAGE,
+  FAKE_GCS_SERVER_IMAGE,
+  POSTGRES_IMAGE,
+  SEAWEEDFS_IMAGE,
+  SEAWEEDFS_VOLUME_FLAGS,
+} from './pins.mjs';
 import { freePort, waitForS3Health, waitUntil } from './process.mjs';
 
 /** @typedef {ReturnType<typeof import('./cleanup.mjs').createCleanup>} Cleanup */
@@ -134,6 +140,7 @@ export async function startDockerSeaweedfs(cleanup, suffix) {
     '127.0.0.1::8333',
     SEAWEEDFS_IMAGE,
     'mini',
+    ...SEAWEEDFS_VOLUME_FLAGS,
   ]);
   const endpoint = `http://127.0.0.1:${hostPort(name, '8333')}`;
   await waitForS3Health(endpoint);

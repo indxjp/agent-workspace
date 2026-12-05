@@ -52,7 +52,7 @@ describe('the in-process builder origin', () => {
     const { agents, store } = await setUp();
     const result = await createAgentFromVersion(
       fromVersionRequest(),
-      { principalId: PRINCIPAL, ownerPrincipalId: PRINCIPAL, userId: null, actorLabel: 'Ada' },
+      { principalId: PRINCIPAL, ownerPrincipalId: PRINCIPAL, userId: null, actor: 'Ada' },
       { store, agents },
       BUILDER_ORIGIN,
     );
@@ -69,7 +69,7 @@ describe('the in-process builder origin', () => {
         principalId: PRINCIPAL,
         ownerPrincipalId: PRINCIPAL,
         userId: null,
-        actorLabel: 'Ada',
+        actor: 'Ada',
       },
       { store, agents },
       { ...BUILDER_ORIGIN, builderRunId: 'run-7' },
@@ -91,7 +91,7 @@ describe('the in-process builder origin', () => {
     const { agents, store, provider } = await setUp();
     await createAgentFromVersion(
       fromVersionRequest(),
-      { principalId: PRINCIPAL, ownerPrincipalId: PRINCIPAL, userId: null, actorLabel: 'Ada' },
+      { principalId: PRINCIPAL, ownerPrincipalId: PRINCIPAL, userId: null, actor: 'Ada' },
       { store, agents },
       BUILDER_ORIGIN,
     );

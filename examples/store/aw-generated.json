@@ -38,7 +38,7 @@
       "edits": [
         {
           "path": "package.json",
-          "added": "{\"dependencies\":{\"@indx-workspace/app\":\"0.6.12\"}}"
+          "added": "{\"dependencies\":{\"@indx-workspace/app\":\"0.6.14\"}}"
         },
         {
           "path": "package.json",
@@ -66,11 +66,11 @@
         },
         {
           "path": "package.json",
-          "added": "{\"dependencies\":{\"@indx-workspace/contracts\":\"0.6.12\"}}"
+          "added": "{\"dependencies\":{\"@indx-workspace/contracts\":\"0.6.14\"}}"
         },
         {
           "path": "package.json",
-          "added": "{\"dependencies\":{\"@indx-workspace/react\":\"0.6.12\"}}"
+          "added": "{\"dependencies\":{\"@indx-workspace/react\":\"0.6.14\"}}"
         },
         {
           "path": "package.json",
@@ -108,8 +108,8 @@
         "agent-workspace.yaml": "5e58ec4299cd36003e2128c320ba1ddd776d2a8c4ed735efa20f05fd008c9ad5",
         "agents/assistant.ts": "a1219b4df21ed312b247812426408994c80ea61114522f8e909618465de7add1",
         "evals/assistant.yaml": "9580ee564923cd7a5f98ea4688b87c4e4c64eefeaa092633e46c9b136b779481",
-        "package.json": "6d757401180ef11579a6c17f3d1f46378e62b9390245e4873f0356aeff87fb33",
-        "pnpm-workspace.yaml": "bade773569e920bdaef07454c04afdb3459b96ba5682ad294ce3c549af183682",
+        "package.json": "01dac009d72c5038dd9b9b4bbd9920329f08a9d2f0c09f63028d62ed5c8cd3b4",
+        "pnpm-workspace.yaml": "69876e5d00b351b7a5f02423d3f4fbb1542821fa645cd14996df89490d8c375f",
         "skills/refund-policy/SKILL.md": "2927bdc4aa155c9873e4a45c7bcfb660a2bae79b189a5f0e37eac4c3d0c94160",
         "surfaces/main.ts": "52fc111f2ead4d825d40d0f9dabd997f59d678cddbfdf90fb0188280cd19af39"
       },

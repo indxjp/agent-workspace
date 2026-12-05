@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import { agentVersionNotFound } from '../../../agent-versions/problems';
 import { isUuid } from '../../../agents/contract';
 import { agentNotFound, refuseBuiltinWrite } from '../../../agents/handlers';
+import { AgentId, RunId } from '../../../newtypes';
 import type { RunnerPort, TrialResult } from '../../ports';
 import { mayEvaluate, mayRun } from '../checker/access';
 import {
@@ -77,7 +78,7 @@ export class MemoryRunner implements RunnerPort {
       ok: true,
       evaluation: {
         id: crypto.randomUUID(),
-        agentId,
+        agentId: AgentId.fromStore(agentId),
         version,
         passed: cases.length,
         total: cases.length,
@@ -123,7 +124,7 @@ export class MemoryRunner implements RunnerPort {
     this.last = { version, overrideUsd: cappedBudget(budgetUsd) };
     const result: TrialResult = {
       ok: true,
-      runId: crypto.randomUUID(),
+      runId: RunId.parse(crypto.randomUUID()),
       status: 'completed',
       ...capOutput(this.answer),
       costUsd: 0,

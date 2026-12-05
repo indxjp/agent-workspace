@@ -66,12 +66,13 @@ export const UNCONFIGURED_PRICING_JSON = JSON.stringify({
  * S1-23 (#506): contract C7's deployment default model for the local posture, the last layer of the
  * run model ladder (ADR-0103 amendment). It is keyed by provider because the `default` connection may
  * be either: `aw dev` creates an Anthropic one, but leaves an existing one of any provider alone.
- * `claude-sonnet-4-5` is what the setup wizard seeds (ADR-0030) and what the journey's fake Anthropic
- * lists; real Anthropic accepts it. `gpt-5.1` matches the setup's OpenAI seed. No id is set for the
+ * `claude-sonnet-5-5` is what the setup wizard seeds (ADR-0030) and what the journey's fake Anthropic
+ * lists; real Anthropic accepts it (it replaced `claude-sonnet-4-5`, which Anthropic retired on
+ * 2026-11-30, after which every run on it was refused `model_unavailable`). `gpt-5.1` matches the setup's OpenAI seed. No id is set for the
  * providers whose ids are deployment-specific, so an agent on one of those gets the typed refusal.
  */
 export const LOCAL_DEPLOYMENT_DEFAULT_MODELS_JSON = JSON.stringify({
-  anthropic: 'claude-sonnet-4-5',
+  anthropic: 'claude-sonnet-5-5',
   openai: 'gpt-5.1',
 });
 

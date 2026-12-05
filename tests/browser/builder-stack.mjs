@@ -70,7 +70,7 @@ const [anthropic] = createProviderRegistry({
 });
 if (anthropic === undefined) throw new Error('the gateway registers no provider');
 // What first-run setup's discovery finds: the model it seeds the wizard's agent with.
-const SETUP_MODEL = 'claude-sonnet-4-5';
+const SETUP_MODEL = 'claude-sonnet-5-5';
 const upstream = createServer((request, response) => {
   if (
     request.method === 'GET' &&

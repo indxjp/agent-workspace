@@ -76,7 +76,7 @@ export interface DevStatus {
   readonly runtime: { readonly seconds: number; readonly logPath: string };
   /** `admin@example.com (workspace local)`. */
   readonly identity: string;
-  /** `anthropic · claude-sonnet-4-5 · key checked`. */
+  /** `anthropic · claude-sonnet-5-5 · key checked`. */
   readonly model: string;
   /** A second line under {@link model}, so the row fits 80 columns (BH061-070). */
   readonly modelNote?: string;

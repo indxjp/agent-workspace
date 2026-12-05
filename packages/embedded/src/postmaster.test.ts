@@ -169,8 +169,9 @@ describe('startPostmaster', () => {
       expect(fake.calls).toHaveLength(1);
     });
     fake.postmaster.exitWith(1);
+    // The sentence breaks after `not`, as PostgreSQL prints it.
     fake.postmaster.stderr.end(
-      'Execution of PostgreSQL by a user with administrative permissions is not permitted.\n',
+      'Execution of PostgreSQL by a user with administrative permissions is not\npermitted.\n',
     );
     fake.postmaster.stdout.end();
 
@@ -295,8 +296,13 @@ describe('startPostmaster', () => {
 });
 
 describe('startPostmaster from a Windows account with administrator rights (#892)', () => {
+  // PostgreSQL's own text (src/backend/main/main.c), line breaks included, as Windows prints it.
   const REFUSAL =
-    'Execution of PostgreSQL by a user with administrative permissions is not permitted.\n';
+    'Execution of PostgreSQL by a user with administrative permissions is not\r\n' +
+    'permitted.\r\n' +
+    'The server must be started under an unprivileged user ID to prevent\r\n' +
+    'possible system security compromises.  See the documentation for\r\n' +
+    'more information on how to properly start the server.\r\n';
   const winOptions = (onLog: (message: string) => void = () => undefined) => ({
     ...startOptions(onLog),
     binary: path.join('/pg', 'bin', 'postgres.exe'),

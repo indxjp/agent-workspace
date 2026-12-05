@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { IsoDateTimeSchema } from './identifiers.js';
+import { asPrincipalId, asWorkspaceId, IsoDateTimeSchema } from './identifiers.js';
 import { ConnectorIdentitySchema, type ConnectorIdentity } from './identity-assertion.js';
 import { SecretReferenceSchema } from './secret-reference.js';
 import {
@@ -107,7 +107,7 @@ const TOOL_KIND_NULL_KEYS = ['transport', 'command', 'args', 'url', 'authType'] 
 export const ConnectorResourceSchema = z
   .object({
     id: z.string().min(1),
-    workspaceId: z.string().min(1),
+    workspaceId: asWorkspaceId(z.string().min(1)),
     name: z.string().min(1),
     kind: z.enum(CONNECTOR_KINDS).optional(),
     transport: z.enum(CONNECTOR_TRANSPORTS).nullable(),
@@ -120,7 +120,7 @@ export const ConnectorResourceSchema = z
     enabled: z.boolean(),
     /** Legacy human creator attribution, or `null` when an API-key principal created the row. */
     createdBy: z.string().min(1).nullable(),
-    ownerPrincipalId: z.string().min(1),
+    ownerPrincipalId: asPrincipalId(z.string().min(1)),
     createdAt: IsoDateTimeSchema,
     updatedAt: IsoDateTimeSchema,
     /** An `openapi` connector's document summary, base URL, rules and operations. */

@@ -11,7 +11,16 @@
  * Which workspace may be filled: one with an Owner and no member that a demo or a template has. A
  * visitor's demo workspace (it has a guest) and a template (its members are template-owner
  * accounts) are refused, so this never writes over either. The copy is made for the first Owner, who
- * then owns the agents, the stand-ins and the files, and is the agents' one grant.
+ * then owns the agents, the stand-ins and the files, and is the agents' one grant. A filled
+ * workspace is marked (`demo_verification_at`), and keeps approved demo writes (ADR-0169 D3).
+ *
+ * One entry at a time (`entry`, the route's `?entry=<slug>`): the same workspace checks and mark,
+ * then that entry's copy alone. The deploy's refresh (`tests/store/seed/verification.ts`) sends one
+ * request per entry, in order, because copying every entry in one request outgrew Cloud Run's 300 s
+ * request limit. The copies stay sequential, never concurrent: entries share folders
+ * (`template-copy.ts`) and the workspace's preparation (the `default` connection), so two copies
+ * into one workspace at once could race. An entry the deployment holds no template for is
+ * `entry-unknown`; one listed whose template is gone is skipped, as in a full fill.
  */
 import type { DemoEntrySlug } from '@indx-workspace/contracts/demo';
 
@@ -27,9 +36,15 @@ export function createDemoVerification(deps: {
   readonly directory: Pick<DirectoryRoot, 'forWorkspace'>;
   /** The visitor's caps (`AW_DEMO_MAX_TURNS_PER_RUN`, `AW_DEMO_MAX_COST_PER_RUN_USD`). */
   readonly limits: DemoRunLimits;
+  /**
+   * Mark the workspace as the verification workspace (`workspaces.demo_verification_at`, kept from
+   * the first fill), so an approved write to a records stand-in is kept there as in a visitor's
+   * demo (ADR-0169 D3).
+   */
+  readonly markVerificationWorkspace: (workspaceId: string, now: Date) => Promise<void>;
 }): DemoVerificationOperations {
   return {
-    async fill({ workspaceId, now }) {
+    async fill({ workspaceId, now, entry: only }) {
       const members = await deps.directory.forWorkspace(workspaceId).listMemberships();
       if (members.length === 0) return { kind: 'workspace-not-found' };
       const isDemoOrTemplate = members.some(
@@ -37,8 +52,11 @@ export function createDemoVerification(deps: {
       );
       const owner = members.find((member) => member.role === 'owner');
       if (isDemoOrTemplate || owner === undefined) return { kind: 'workspace-refused' };
+      const held = await deps.templateEntries();
+      if (only !== undefined && !held.includes(only)) return { kind: 'entry-unknown' };
+      await deps.markVerificationWorkspace(workspaceId, now);
       const entries: DemoEntrySlug[] = [];
-      for (const entry of await deps.templateEntries()) {
+      for (const entry of only === undefined ? held : [only]) {
         if (!(await deps.templates.exists(entry))) continue;
         await deps.templates.copyIntoVerification({
           entry,

@@ -40,6 +40,8 @@ import {
   type ToolConnectorKind,
 } from '@indx-workspace/contracts/tool-connectors';
 
+import type { PrincipalId, WorkspaceId } from '../newtypes';
+
 export type McpAuthType = ConnectorAuthType;
 export type McpTransport = ConnectorTransport;
 
@@ -70,7 +72,7 @@ export function credentialHeaderValue(authType: McpAuthType, rawValue: string): 
 export interface ConnectorResource {
   readonly kind?: 'mcp';
   readonly id: string;
-  readonly workspaceId: string;
+  readonly workspaceId: WorkspaceId;
   readonly name: string;
   readonly transport: McpTransport;
   readonly command: string | null;
@@ -82,7 +84,7 @@ export interface ConnectorResource {
   readonly enabled: boolean;
   /** Legacy human creator attribution, or `null` when an API-key principal created the row. */
   readonly createdBy: string | null;
-  readonly ownerPrincipalId: string;
+  readonly ownerPrincipalId: PrincipalId;
   readonly createdAt: string;
   readonly updatedAt: string;
   /** The identity opt-in (ADR-0142 D1): the signing secret's name, never its value. */

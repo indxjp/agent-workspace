@@ -6,6 +6,14 @@
 
 import { z } from 'zod';
 
+// @public
+export type AgentId = string & z.core.$brand<'AgentId'>;
+
+// @public
+export const AgentId: Readonly<{
+    parse: (value: unknown) => AgentId;
+}>;
+
 // @public (undocumented)
 export type ApiProblem = z.infer<typeof ApiProblemSchema>;
 
@@ -54,7 +62,7 @@ export type CommonProblemCode = keyof typeof COMMON_PROBLEM_CODES;
 export const CONTRACTS_MINIMUM_VERSION_HEADER = "x-agent-workspace-contracts-minimum";
 
 // @public
-export const CONTRACTS_VERSION = "0.6.13";
+export const CONTRACTS_VERSION = "0.6.14";
 
 // @public
 export const CONTRACTS_VERSION_HEADER = "x-agent-workspace-contracts";
@@ -290,6 +298,22 @@ export function parseContractsVersion(text: string): ContractsVersion | null;
 export function parseInUseReferrers(details: readonly string[]): readonly InUseReferrer[];
 
 // @public
+export type PrincipalId = string & z.core.$brand<'PrincipalId'>;
+
+// @public
+export const PrincipalId: Readonly<{
+    parse: (value: unknown) => PrincipalId;
+}>;
+
+// @public
+export type RunId = string & z.core.$brand<'RunId'>;
+
+// @public
+export const RunId: Readonly<{
+    parse: (value: unknown) => RunId;
+}>;
+
+// @public
 export interface ServedContractsRange {
     // (undocumented)
     readonly current: ContractsVersion;
@@ -298,10 +322,26 @@ export interface ServedContractsRange {
 }
 
 // @public
+export type SessionId = string & z.core.$brand<'SessionId'>;
+
+// @public
+export const SessionId: Readonly<{
+    parse: (value: unknown) => SessionId;
+}>;
+
+// @public
 export const UUID_PATTERN: RegExp;
 
 // @public
 export const UuidSchema: z.ZodString;
+
+// @public
+export type WorkspaceId = string & z.core.$brand<'WorkspaceId'>;
+
+// @public
+export const WorkspaceId: Readonly<{
+    parse: (value: unknown) => WorkspaceId;
+}>;
 
 // (No @packageDocumentation comment for this package)
 

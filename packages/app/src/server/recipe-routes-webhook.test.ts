@@ -1,3 +1,4 @@
+import { RunId, WorkspaceId } from '@indx-workspace/contracts';
 import { fixtures } from '@indx-workspace/sdk/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -26,7 +27,11 @@ afterEach(async () => {
 
 describe('recipeRoutes webhook (#1514)', () => {
   const webhookOf = (id: string, runId: string, at: Date): string => {
-    const run = fixtures.run({ id: runId, workspaceId: FAKE_WORKSPACE_ID, status: 'completed' });
+    const run = fixtures.run({
+      id: RunId.parse(runId),
+      workspaceId: WorkspaceId.parse(FAKE_WORKSPACE_ID),
+      status: 'completed',
+    });
     const { agentId, sessionId, status, endedAt, error, usage, cost, accountingState } = run;
     return JSON.stringify({
       id,

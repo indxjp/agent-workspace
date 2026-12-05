@@ -3,6 +3,14 @@
 One heading per release, newest first. Released in lock-step with `@indx-workspace/contracts`,
 `sdk`, `aw` and `create`, with the same version (ADR-0082).
 
+## 0.6.14 — unreleased
+
+### Added
+
+- `AW_DOCKER_HUB_MIRROR` (a registry host such as `mirror.gcr.io`) makes `create` and `deploy`
+  look up a Docker Hub image's digest at that pull-through mirror first, falling back to Docker
+  Hub. The generated project still pins the Docker Hub repository by digest.
+
 ## 0.6.13 — unreleased
 
 ### Added

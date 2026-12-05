@@ -1,5 +1,5 @@
 import { watchRunForCancellation } from './cancellation-watch';
-import type { RunStore } from './store';
+import type { RunLease, RunStore } from './store';
 
 /**
  * The error a launch concludes with when its cancellation watch saw the run stopped by someone
@@ -17,7 +17,8 @@ export interface HeldRunWatch {
 
 /**
  * Watch a run this launch holds, from `markRunning` to its conclusion (ADR-0151-FU-1440 D1, issue
- * #261). A stop committed by another writer aborts the storage write-back (`interrupted`) and the
+ * #261), renewing the `lease` `markRunning` claimed on every tick (D2 Q1). A renewal that finds the
+ * run no longer under that lease means a stop committed by another writer, which aborts the storage write-back (`interrupted`) and the
  * run's fetch and relay (the returned signal), and raises the runtime's private interrupt. When an
  * interrupt served by this process already did that through the live-run registry, `interrupted`
  * is aborted and the watch does nothing more: `interrupted` is the once-per-launch flag.
@@ -25,6 +26,7 @@ export interface HeldRunWatch {
 export function watchHeldRun(
   store: RunStore,
   runId: string,
+  lease: RunLease,
   intervalMs: number,
   interrupted: AbortController,
   signalRuntime: () => Promise<void>,
@@ -32,7 +34,7 @@ export function watchHeldRun(
   const stoppedElsewhere = new AbortController();
   const stop = watchRunForCancellation({
     runId,
-    readStatus: async (id) => (await store.get(id))?.status ?? null,
+    renew: (id) => store.renewLease(id, lease),
     intervalMs,
     onStopped: () => {
       if (interrupted.signal.aborted) return;

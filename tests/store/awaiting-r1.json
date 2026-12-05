@@ -1,0 +1,4 @@
+{
+  "why": "Live entries that went live before the R1 record existed. It listed the 14 wave-1 entries, whose real-model runs were unit F4 of the Agent Store 100-use-case plan; their records have since been committed (the last, service-desk, in flip wave 2e), so it is empty. On 2026-12-04 the Owner approved one re-add of crm-sales, service-desk, team-chat and wiki (#2528, whose security overrides changed their examples/<app> source); their new R1 records emptied it again. Shrink-only: tests/store/catalog.test.ts fails when this list holds an entry the base branch's list does not, when its length differs from AWAITING_R1_CEILING there, or when a listed entry has its record or is no longer live.",
+  "entries": []
+}

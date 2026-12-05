@@ -114,7 +114,7 @@ export async function ensureBuilderAgent(
     principalId: owner.principalId,
     userId: owner.userId,
     role: owner.role,
-    actor: owner.actorLabel,
+    actor: owner.actor,
   };
   // ponytail: lists every agent per call; add a `findBuiltin` store method if it shows in a profile.
   const findBuilder = async (): Promise<AgentRecord | undefined> =>

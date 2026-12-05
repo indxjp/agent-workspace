@@ -28,6 +28,7 @@ import {
   type CreateRunInput,
   type ListRunsInput,
   type PlatformEventInput,
+  type RunLease,
   type RunListPage,
   type RunRecord,
   type RunStore,
@@ -201,19 +202,25 @@ class RepositoryRunStore implements RunStore {
     return { run: found.run, requestHash: found.requestHash };
   }
 
-  async markRunning(runId: string): Promise<boolean> {
+  async markRunning(runId: string, lease?: RunLease): Promise<boolean> {
     const repository = await this.runRepositoryOf(runId);
     // A run this store does not have is a no-op, exactly as in memory: the launcher marks a run
     // running without first asking whether it still exists.
     if (repository === null) return false;
-    const outcome = await repository.markRunning(runId);
+    const outcome = await repository.markRunning(runId, lease);
     // `moved` is the only outcome that transitioned the row; `no-op` (not queued any more) and
     // `not-found` both mean this call did not, which is what the port promises to report.
     return outcome.kind === 'moved';
   }
 
+  async renewLease(runId: string, lease: RunLease): Promise<boolean> {
+    const repository = await this.runRepositoryOf(runId);
+    if (repository === null) return false;
+    return repository.renewLease(runId, lease);
+  }
+
   async finish(...args: Parameters<RunStore['finish']>): Promise<void> {
-    const [runId, status, error, emitStatusEvent = false, output = null] = args;
+    const [runId, status, error, emitStatusEvent = false, output = null, leaseToken] = args;
 
     // Refused before any lookup, so an invalid status is the same failure whether or not the
     // run exists.
@@ -228,16 +235,17 @@ class RepositoryRunStore implements RunStore {
       error,
       emitStatusEvent ? this.maxEvents : undefined,
       output,
+      leaseToken,
     );
     // The log is closed on `moved` and on `no-op` alike: `no-op` means the run was already
     // terminal, and a log left open on a terminal run is a stream that never ends.
     if (outcome.kind !== 'not-found') this.notifyWaiters(runId);
   }
 
-  async awaitApproval(runId: string, call: ApprovalCall): Promise<void> {
+  async awaitApproval(runId: string, call: ApprovalCall, leaseToken?: string): Promise<void> {
     const repository = await this.runRepositoryOf(runId);
     if (repository === null) return;
-    const outcome = await repository.awaitApproval(runId, call, this.maxEvents);
+    const outcome = await repository.awaitApproval(runId, call, this.maxEvents, leaseToken);
     if (outcome.kind !== 'not-found') this.notifyWaiters(runId);
   }
 

@@ -69,7 +69,7 @@
  * `./agent-versions-write-*.ts`: `movePointer` in `-pointers`, `Rollback` in `-failures`);
  * `./agent-versions-shared.ts` holds what more than one of them uses.
  */
-import type { AgentCreatedByAgent, BuiltinAgentKey } from '@indx-workspace/contracts/agents';
+import type { BuiltinAgentKey } from '@indx-workspace/contracts/agents';
 import type { AgentCreatedAuditDetails } from '@indx-workspace/contracts/observability';
 
 import type { Database } from '../client.js';
@@ -89,7 +89,12 @@ import type {
   StorageGrantRef,
 } from './agent-versions-resolution.js';
 import { agentVersionWrites } from './agent-versions-write.js';
-import type { AgentPermissions, AgentRecord, AgentStoredPolicy } from './agents.js';
+import type {
+  AgentLineageRecord,
+  AgentPermissions,
+  AgentRecord,
+  AgentStoredPolicy,
+} from './agents.js';
 import { requireWorkspaceScope, type WorkspaceScope } from './scope.js';
 
 export {
@@ -292,7 +297,7 @@ export interface CreateAgentWithFirstVersionInput {
     /** Marks the row as this built-in agent in the same insert; absent for an ordinary agent. */
     readonly builtin?: BuiltinAgentKey;
     /** Lineage of an agent made by an agent, written in the same insert (issue #1851). */
-    readonly createdByAgent?: AgentCreatedByAgent & { readonly agentId: string };
+    readonly createdByAgent?: AgentLineageRecord & { readonly agentId: string };
   };
   readonly version: CreateAgentVersionInput;
   readonly environment: AgentVersionEnvironment;

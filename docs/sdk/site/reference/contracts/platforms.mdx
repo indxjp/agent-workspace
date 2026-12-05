@@ -304,7 +304,7 @@ cannot, so text travels as `utf8` and bytes as `base64`. The path rules are the 
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `agentId` | `string` | Yes |  |
+| `agentId` | `string & z.core.$brand<"AgentId">` | Yes |  |
 | `version` | `number` | Yes |  |
 | `platform` | `"aws-agentcore" \| "claude-managed-agents" \| "copilot-studio" \| "m365-declarative-agent" \| "microsoft-foundry" \| "gemini-enterprise" \| "eject-claude-agent-sdk" \| "eject-mastra" \| "eject-openai-agents"` | Yes |  |
 | `files` | `readonly PlatformExportFile[]` | Yes | Every file the target emitted, plus `PLATFORM_REPORT.md`, sorted by `path`. |
@@ -314,7 +314,7 @@ cannot, so text travels as `utf8` and bytes as `base64`. The path rules are the 
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `agentId` | `string` | Yes |  |
+| `agentId` | `string & z.core.$brand<"AgentId">` | Yes |  |
 | `version` | `number` | Yes |  |
 | `platform` | `"aws-agentcore" \| "claude-managed-agents" \| "copilot-studio" \| "m365-declarative-agent" \| "microsoft-foundry" \| "gemini-enterprise" \| "eject-claude-agent-sdk" \| "eject-mastra" \| "eject-openai-agents"` | Yes |  |
 | `files` | `readonly PlatformExportFile[]` | Yes | Every file the target emitted, plus `PLATFORM_REPORT.md`, sorted by `path`. |

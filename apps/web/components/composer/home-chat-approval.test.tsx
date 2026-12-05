@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { RunId } from '@indx-workspace/contracts';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,7 +16,7 @@ import { HomeChat, type HomeChatProps } from './home-chat';
  */
 const ENGINE = 'claude-agent-sdk';
 const PAUSED = 'run-paused';
-const CONTINUATION = '88888888-8888-4888-8888-888888888888';
+const CONTINUATION = RunId.parse('88888888-8888-4888-8888-888888888888');
 
 const frame = (event: string, id: number, data: unknown): string =>
   `event: ${event}\nid: ${String(id)}\ndata: ${JSON.stringify(data)}\n\n`;

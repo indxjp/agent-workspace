@@ -18,6 +18,7 @@ import { AgentFrameSchema, type AgentFrame } from '@indx-workspace/contracts/run
 
 import { finalAnswer } from '../evaluations';
 import { grantsFor, ownerPrincipalIdOf, parseRole } from '../identity';
+import { RunId } from '../newtypes';
 import { upgradeStoredEvent } from './agent-frames';
 import {
   findRunForPrincipal,
@@ -138,7 +139,7 @@ function toItem(row: AgentFeedbackRow): RunFeedbackItem {
     return frame.success ? [frame.data] : [];
   });
   return {
-    runId: row.runId,
+    runId: RunId.fromStore(row.runId),
     rating: row.rating,
     comment: row.comment,
     input: row.input,

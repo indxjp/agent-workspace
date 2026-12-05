@@ -1,3 +1,4 @@
+import { PrincipalId, SessionId, WorkspaceId } from '@indx-workspace/contracts';
 import type { ProjectResource } from '@indx-workspace/contracts/projects';
 import { createClient } from '@indx-workspace/sdk';
 import {
@@ -23,7 +24,7 @@ import {
 const id = '11111111-1111-4111-8111-111111111111';
 const project: ProjectResource = {
   id,
-  workspaceId: '22222222-2222-4222-8222-222222222222',
+  workspaceId: WorkspaceId.parse('22222222-2222-4222-8222-222222222222'),
   name: 'Launch',
   instructions: null,
   defaultAgentId: null,
@@ -31,7 +32,7 @@ const project: ProjectResource = {
   defaultModel: null,
   visibility: 'private',
   createdBy: '33333333-3333-4333-8333-333333333333',
-  ownerPrincipalId: '44444444-4444-4444-8444-444444444444',
+  ownerPrincipalId: PrincipalId.parse('44444444-4444-4444-8444-444444444444'),
   archivedAt: null,
   createdAt: '2026-10-01T00:00:00.000Z',
   updatedAt: '2026-10-01T00:00:00.000Z',
@@ -214,7 +215,10 @@ describe('countArchiveImpact', () => {
         ? jsonResponse(200, {
             sessions: [
               fixtures.session({ projectId: id }),
-              fixtures.session({ id: '55555555-5555-4555-8555-555555555555', projectId: null }),
+              fixtures.session({
+                id: SessionId.parse('55555555-5555-4555-8555-555555555555'),
+                projectId: null,
+              }),
             ],
             projectKey: 'workspace',
             nextCursor: null,

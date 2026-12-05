@@ -200,14 +200,14 @@ The register is in `scripts/check-licenses.mjs`; this is what it holds today.
 
 | Package pattern | Licence matched | Scope | Reviewer | Expires | Why |
 | --- | --- | --- | --- | --- | --- |
-| `@img/sharp-libvips-*` | `LGPL-3.0-or-later` | prod | Owner (D-01) | 2026-12-02 | Prebuilt libvips, loaded dynamically and unmodified by `sharp`, itself an *optional* dependency of Next.js. Weak copyleft: notice and a source offer, no disclosure of our source. |
-| `@img/sharp-win32-*` | `Apache-2.0 AND LGPL-3.0-or-later` | prod | Owner (D-01) | 2026-12-02 | The same libvips, bundled into the platform package rather than split out. Never present in a published Linux image. |
-| `@img/sharp-wasm32` | `Apache-2.0 AND LGPL-3.0-or-later AND MIT` | prod | Owner (D-01) | 2026-12-02 | The same libvips compiled to wasm, plus the MIT Emscripten runtime. Resolved only where no native binding exists. |
-| `caniuse-lite` | `CC-BY-4.0` | prod | Owner (D-01) | 2026-12-02 | Browser-support data shipped inside Next.js. Attribution-only; satisfied by `NOTICE`. |
-| `@anthropic-ai/claude-agent-sdk` | `Unknown` | prod | Owner (D-13) | 2026-12-02 | Proprietary — see §7. Must be installed unmodified from npm at image build time, never vendored or patched. |
-| `@anthropic-ai/claude-agent-sdk-*` | `Unknown` | prod | Owner (D-13) | 2026-12-02 | The per-platform compiled `claude` binary the SDK resolves through eight `optionalDependencies`. Same terms. |
+| `@img/sharp-libvips-*` | `LGPL-3.0-or-later` | prod | Owner (D-01) | 2027-03-02 | Prebuilt libvips, loaded dynamically and unmodified by `sharp`, itself an *optional* dependency of Next.js. Weak copyleft: notice and a source offer, no disclosure of our source. |
+| `@img/sharp-win32-*` | `Apache-2.0 AND LGPL-3.0-or-later` | prod | Owner (D-01) | 2027-03-02 | The same libvips, bundled into the platform package rather than split out. Never present in a published Linux image. |
+| `@img/sharp-wasm32` | `Apache-2.0 AND LGPL-3.0-or-later AND MIT` | prod | Owner (D-01) | 2027-03-02 | The same libvips compiled to wasm, plus the MIT Emscripten runtime. Resolved only where no native binding exists. |
+| `caniuse-lite` | `CC-BY-4.0` | prod | Owner (D-01) | 2027-03-02 | Browser-support data shipped inside Next.js. Attribution-only; satisfied by `NOTICE`. |
+| `@anthropic-ai/claude-agent-sdk` | `Unknown` | prod | Owner (D-13) | 2027-03-02 | Proprietary — see §7. Must be installed unmodified from npm at image build time, never vendored or patched. |
+| `@anthropic-ai/claude-agent-sdk-*` | `Unknown` | prod | Owner (D-13) | 2027-03-02 | The per-platform compiled `claude` binary the SDK resolves through eight `optionalDependencies`. Same terms. |
 
-The 2026-12-02 expiry is R-16's own re-verification date (probe date + 90 days). The gate fails on an
+The first expiry, 2026-12-02, was R-16's own re-verification date (probe date + 90 days); the Owner renewed all six unchanged on 2026-12-02 for another 90 days, to 2027-03-02. The gate fails on an
 expired exception by design, so the date enforces itself rather than relying on anyone remembering.
 
 **The `licence` column is compared, not decorative.** An exception clears a package only for the exact

@@ -104,7 +104,7 @@ Value: `2048`
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `id` | `string` | Yes |  |
-| `workspaceId` | `string` | Yes |  |
+| `workspaceId` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
 | `url` | `string` | Yes |  |
 | `events` | `("run.completed" \| "run.failed" \| "run.cancelled")[]` | Yes |  |
 | `createdAt` | `string` | Yes |  |
@@ -116,7 +116,7 @@ One webhook as the list and the create answer render it. The secret is never par
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `id` | `string` | Yes |  |
-| `workspaceId` | `string` | Yes |  |
+| `workspaceId` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
 | `url` | `string` | Yes |  |
 | `events` | `("run.completed" \| "run.failed" \| "run.cancelled")[]` | Yes |  |
 | `createdAt` | `string` | Yes |  |
@@ -128,8 +128,8 @@ One webhook as the list and the create answer render it. The secret is never par
 | `id` | `string` | Yes |  |
 | `type` | `"run.completed" \| "run.failed" \| "run.cancelled"` | Yes |  |
 | `createdAt` | `string` | Yes |  |
-| `workspaceId` | `string` | Yes |  |
-| `data` | `Readonly<{ run: Readonly<{ error: string \| null; id: string; status: "completed" \| "failed" \| "queued" \| "running" \| "awaiting_approval" \| "cancelled"; agentId: string; cost: Readonly<{ amount: string; currency: string; priceTableVersion: string \| null; }>; sessionId: string; endedAt: string \| null; usage: Readonly<{ inputTokens: number; outputTokens: number; cacheReadInputTokens: number; cacheCreationInputTokens: number; totalTokens: number; toolCalls: number; }>; accountingState: "failed" \| "unavailable" \| "pending" \| "partial" \| "complete"; }>; }>` | Yes |  |
+| `workspaceId` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
+| `data` | `Readonly<{ run: Readonly<{ error: string \| null; id: string & z.core.$brand<"RunId">; status: "completed" \| "failed" \| "queued" \| "running" \| "awaiting_approval" \| "cancelled"; agentId: string & z.core.$brand<"AgentId">; cost: Readonly<{ amount: string; currency: string; priceTableVersion: string \| null; }>; sessionId: string & z.core.$brand<"SessionId">; endedAt: string \| null; usage: Readonly<{ inputTokens: number; outputTokens: number; cacheReadInputTokens: number; cacheCreationInputTokens: number; totalTokens: number; toolCalls: number; }>; accountingState: "failed" \| "unavailable" \| "pending" \| "partial" \| "complete"; }>; }>` | Yes |  |
 
 ## WebhookEventRunSchema
 
@@ -139,11 +139,11 @@ The payload carries no prompt, output or transcript (ADR Consequences).
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `error` | `null \| string` | Yes | The safe public failure text, or `null` while the run is live or ended well. |
-| `id` | `string` | Yes |  |
+| `id` | `string & z.core.$brand<"RunId">` | Yes |  |
 | `status` | `"completed" \| "failed" \| "queued" \| "running" \| "awaiting_approval" \| "cancelled"` | Yes |  |
-| `agentId` | `string` | Yes |  |
+| `agentId` | `string & z.core.$brand<"AgentId">` | Yes |  |
 | `cost` | `Readonly<{ amount: string; currency: string; priceTableVersion: string \| null; }>` | Yes |  |
-| `sessionId` | `string` | Yes |  |
+| `sessionId` | `string & z.core.$brand<"SessionId">` | Yes |  |
 | `endedAt` | `null \| string` | Yes |  |
 | `usage` | `Readonly<{ inputTokens: number; outputTokens: number; cacheReadInputTokens: number; cacheCreationInputTokens: number; totalTokens: number; toolCalls: number; }>` | Yes |  |
 | `accountingState` | `"failed" \| "unavailable" \| "pending" \| "partial" \| "complete"` | Yes |  |
@@ -159,8 +159,8 @@ status the `type` names.
 | `id` | `string` | Yes |  |
 | `type` | `"run.completed" \| "run.failed" \| "run.cancelled"` | Yes |  |
 | `createdAt` | `string` | Yes |  |
-| `workspaceId` | `string` | Yes |  |
-| `data` | `Readonly<{ run: Readonly<{ error: string \| null; id: string; status: "completed" \| "failed" \| "queued" \| "running" \| "awaiting_approval" \| "cancelled"; agentId: string; cost: Readonly<{ amount: string; currency: string; priceTableVersion: string \| null; }>; sessionId: string; endedAt: string \| null; usage: Readonly<{ inputTokens: number; outputTokens: number; cacheReadInputTokens: number; cacheCreationInputTokens: number; totalTokens: number; toolCalls: number; }>; accountingState: "failed" \| "unavailable" \| "pending" \| "partial" \| "complete"; }>; }>` | Yes |  |
+| `workspaceId` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
+| `data` | `Readonly<{ run: Readonly<{ error: string \| null; id: string & z.core.$brand<"RunId">; status: "completed" \| "failed" \| "queued" \| "running" \| "awaiting_approval" \| "cancelled"; agentId: string & z.core.$brand<"AgentId">; cost: Readonly<{ amount: string; currency: string; priceTableVersion: string \| null; }>; sessionId: string & z.core.$brand<"SessionId">; endedAt: string \| null; usage: Readonly<{ inputTokens: number; outputTokens: number; cacheReadInputTokens: number; cacheCreationInputTokens: number; totalTokens: number; toolCalls: number; }>; accountingState: "failed" \| "unavailable" \| "pending" \| "partial" \| "complete"; }>; }>` | Yes |  |
 
 ## WebhookEventType
 

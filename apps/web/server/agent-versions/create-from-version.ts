@@ -33,14 +33,14 @@
  * `unknown-principal` throws: the caller is an authenticated principal of this workspace, so the
  * store refusing it is a broken invariant (`500 internal_error`).
  */
-import type { AgentCreatedByAgent, BuiltinAgentKey } from '@indx-workspace/contracts/agents';
+import type { BuiltinAgentKey } from '@indx-workspace/contracts/agents';
 import {
   CreateAgentFromVersionRequestSchema,
   type AgentVersionCheckResponse,
   type CreateAgentFromVersionResponse,
 } from '@indx-workspace/contracts/agent-versions';
 
-import { toAgentResource } from '../agents/contract';
+import { toAgentResource, type AgentLineageRecord } from '../agents/contract';
 import type { WorkspaceAgentStore } from '../agents/store';
 import type { ApiResult } from '../http/result';
 import { toAgentVersionResource } from './contract';
@@ -57,7 +57,7 @@ import {
 } from './problems';
 import { builderNameRefusal } from '../agents/builder-name';
 import type { RequestCeiling } from '../policy-ceiling/ceiling';
-import type { Role } from '../identity';
+import type { Caller } from '../identity';
 import type { ToolBundleLookup } from '../tool-bundles/handlers';
 import type { StorageConnectionLookup } from './storage-grants';
 import type { WorkspaceAgentVersionStore } from './store';
@@ -65,26 +65,24 @@ import type { WorkspaceAgentVersionStore } from './store';
 /** The environment a created agent's first version is pointed at (slice 1 has only `local`). */
 const FIRST_ENVIRONMENT = 'local';
 
-/** Who creates the agent: its owner principal, and the user `created_by` names (or `null`). */
 /**
- * Who creates the agent. `principalId` is the principal that acted, recorded as the first
- * version's `createdByPrincipalId`; `ownerPrincipalId` owns the agent (`Principal.ownerPrincipalId`:
- * the same principal except for a local runtime key, which writes for the member it acts for,
- * issue #509, S1-24).
+ * Who creates the agent, as the fields of {@link Caller} the save reads. `principalId` is the
+ * principal that acted, recorded as the first version's `createdByPrincipalId`; `ownerPrincipalId`
+ * owns the agent (the same principal except for a local runtime key, which writes for the member it
+ * acts for, issue #509, S1-24); `actor` is the audit label of the `storage-grant-changed` and
+ * `agent-created` rows. `role` decides whether a reserved name may be given (#1851); absent is a
+ * Member. A Principal passes as it is; the platform's own writes (the Builder) build one.
  */
-export interface CreateFromVersionOwner {
-  readonly principalId: string;
-  readonly ownerPrincipalId: string;
-  readonly userId: string | null;
-  /** The actor's workspace role, which decides whether a reserved name may be given (#1851); absent is a Member. */
-  readonly role?: Role | undefined;
-  /** The actor's audit label, for the `storage-grant-changed` row of the first version. */
-  readonly actorLabel: string;
-  /** Marks the new agent as this built-in, in the insert that creates it (#1848). */
-  readonly builtin?: BuiltinAgentKey;
-  /** The agent that makes this one, with the run and version it acted in (#1851); absent for a person. */
-  readonly createdByAgent?: AgentCreatedByAgent & { readonly agentId: string };
-}
+export type CreateFromVersionOwner = Pick<
+  Caller,
+  'principalId' | 'ownerPrincipalId' | 'userId' | 'actor'
+> &
+  Partial<Pick<Caller, 'role'>> & {
+    /** Marks the new agent as this built-in, in the insert that creates it (#1848). */
+    readonly builtin?: BuiltinAgentKey;
+    /** The agent that makes this one, with the run and version it acted in (#1851); absent for a person. */
+    readonly createdByAgent?: AgentLineageRecord & { readonly agentId: string };
+  };
 
 export interface CreateAgentFromVersionDependencies {
   readonly store: WorkspaceAgentVersionStore;
@@ -192,7 +190,7 @@ export async function createAgentFromVersion(
           subjectLabel: definition.agent.name,
           actorPrincipalId: owner.principalId,
           actorUserId: owner.userId,
-          actorLabel: owner.actorLabel,
+          actorLabel: owner.actor,
         },
         ...(origin?.builderRunId === undefined
           ? {}
@@ -200,7 +198,7 @@ export async function createAgentFromVersion(
               agentCreatedAudit: {
                 actorPrincipalId: owner.principalId,
                 actorUserId: owner.userId,
-                actorLabel: owner.actorLabel,
+                actorLabel: owner.actor,
                 details: {
                   builderRunId: origin.builderRunId,
                   ...(owner.createdByAgent === undefined

@@ -258,6 +258,23 @@ export const runs = pgTable(
     idempotencyKey: text('idempotency_key'),
     /** The SHA-256 of the start request a key was first used with; set exactly when the key is. */
     idempotencyRequestHash: text('idempotency_request_hash'),
+    /**
+     * The run lease (ADR-0151-FU-1440 D2): a random per-claim token the launcher mints, set by the
+     * same update that moves the run out of `queued`. Only its holder may succeed the run
+     * (`running → completed` or `awaiting_approval`); every stop clears it. Internal: it is never
+     * read into a run record, so no response, log line or problem envelope can carry it. NULL for a
+     * queued or stopped run, and for a run claimed before this column or by a previous revision
+     * (Q5). "A lease exists only while live" is not a check yet: a previous-revision stop leaves it
+     * set, so the check and its backfill land one release later (Q5, the ADR's declared gap 3).
+     */
+    leaseToken: uuid('lease_token'),
+    /**
+     * When the lease lapses unless its holder renews it: the claim and each renewal of the
+     * holder's cancellation watch set it to `now() + ttl`, by the database clock. The stale sweep
+     * also fails a `running` row whose lease has lapsed, beside its age rule. No index: that age
+     * rule already reads the `running` rows without one, and the lease clause reads the same rows.
+     */
+    leaseExpiresAt: timestamp('lease_expires_at', { withTimezone: true, mode: 'date' }),
     startedAt: timestamp('started_at', { withTimezone: true, mode: 'date' }),
     endedAt: timestamp('ended_at', { withTimezone: true, mode: 'date' }),
     inputTokens: integer('input_tokens').notNull().default(0),

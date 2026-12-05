@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { IsoDateTimeSchema, UuidSchema } from './identifiers.js';
+import { asWorkspaceId, IsoDateTimeSchema, UuidSchema } from './identifiers.js';
 import { RunResourceSchema, type RunStatus, type TERMINAL_RUN_STATUSES } from './runs.js';
 
 /**
@@ -108,7 +108,7 @@ const WebhookEventTypesSchema = z
 export const WebhookEndpointSchema = z
   .object({
     id: UuidSchema,
-    workspaceId: UuidSchema,
+    workspaceId: asWorkspaceId(UuidSchema),
     url: WebhookUrlSchema,
     events: WebhookEventTypesSchema,
     createdAt: IsoDateTimeSchema,
@@ -179,7 +179,7 @@ export const WebhookEventSchema = z
     id: UuidSchema,
     type: z.enum(WEBHOOK_EVENT_TYPES),
     createdAt: IsoDateTimeSchema,
-    workspaceId: UuidSchema,
+    workspaceId: asWorkspaceId(UuidSchema),
     data: z.object({ run: WebhookEventRunSchema }).strict().readonly(),
   })
   .strict()

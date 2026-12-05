@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { AgentResourceSchema } from './agents.js';
-import { IsoDateTimeSchema } from './identifiers.js';
+import { asPrincipalId, IsoDateTimeSchema } from './identifiers.js';
 import { AgentEnvironmentSchema, AgentVersionNumberSchema } from './agent-versions/vocabulary.js';
 import { AgentVersionDraftSchema, AgentVersionResourceSchema } from './agent-versions/body.js';
 
@@ -107,7 +107,7 @@ export const AgentPointerMoveSchema = z
     environment: AgentEnvironmentSchema,
     number: AgentVersionNumberSchema,
     reason: z.enum(AGENT_POINTER_MOVE_REASONS),
-    movedByPrincipalId: z.string().min(1).nullable(),
+    movedByPrincipalId: asPrincipalId(z.string().min(1)).nullable(),
     movedAt: IsoDateTimeSchema,
   })
   .strict()

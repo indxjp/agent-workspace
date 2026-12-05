@@ -2,6 +2,7 @@
  * Issue #2075, ADR-0161's 2026-11-01 amendment (DI10): the app's `app-backend` endpoint client
  * under `aw dev`, against a stateful double of the endpoint-client routes through the SDK.
  */
+import { AgentId, PrincipalId } from '@indx-workspace/contracts';
 import { randomBytes } from 'node:crypto';
 
 import type { EndpointClientResource } from '@indx-workspace/contracts/endpoint-clients';
@@ -19,8 +20,8 @@ import {
 } from './app-backend.js';
 
 const AT = '2026-11-01T10:00:00.000Z';
-const AGENT_A = '1a9d6c1e-4f3a-4b2c-9d8e-7f6a5b4c3d2e';
-const AGENT_B = '2b9d6c1e-4f3a-4b2c-9d8e-7f6a5b4c3d2e';
+const AGENT_A = AgentId.parse('1a9d6c1e-4f3a-4b2c-9d8e-7f6a5b4c3d2e');
+const AGENT_B = AgentId.parse('2b9d6c1e-4f3a-4b2c-9d8e-7f6a5b4c3d2e');
 const CLIENT_ID = '3c9d6c1e-4f3a-4b2c-9d8e-7f6a5b4c3d2e';
 
 function endpointClient(overrides: Partial<EndpointClientResource> = {}): EndpointClientResource {
@@ -30,7 +31,7 @@ function endpointClient(overrides: Partial<EndpointClientResource> = {}): Endpoi
     kind: 'app-backend',
     agentIds: [AGENT_A],
     toolNames: null,
-    actsForPrincipalId: '4d9d6c1e-4f3a-4b2c-9d8e-7f6a5b4c3d2e',
+    actsForPrincipalId: PrincipalId.parse('4d9d6c1e-4f3a-4b2c-9d8e-7f6a5b4c3d2e'),
     apiKeyIds: [],
     redirectUris: [],
     oidcAudience: 'desk',
@@ -42,7 +43,7 @@ function endpointClient(overrides: Partial<EndpointClientResource> = {}): Endpoi
   };
 }
 
-function agent(id: string, name: string) {
+function agent(id: AgentId, name: string) {
   return fixtures.agent({ id, name });
 }
 

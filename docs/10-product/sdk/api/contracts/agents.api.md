@@ -103,7 +103,7 @@ export type AgentCreatedByAgent = z.infer<typeof AgentCreatedByAgentSchema>;
 
 // @public
 export const AgentCreatedByAgentSchema: z.ZodReadonly<z.ZodObject<{
-    agentId: z.ZodNullable<z.ZodString>;
+    agentId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "AgentId", "out">>;
     version: z.ZodNumber;
     runId: z.ZodString;
 }, z.core.$strict>>;
@@ -321,8 +321,8 @@ export type AgentListResponse = z.infer<typeof AgentListResponseSchema>;
 // @public
 export const AgentListResponseSchema: z.ZodReadonly<z.ZodObject<{
     agents: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
-        id: z.ZodString;
-        workspaceId: z.ZodString;
+        id: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         name: z.ZodString;
         instructions: z.ZodString;
         modelConnectionId: z.ZodNullable<z.ZodString>;
@@ -338,12 +338,12 @@ export const AgentListResponseSchema: z.ZodReadonly<z.ZodObject<{
             unrestrictedNetwork: z.ZodBoolean;
         }, z.core.$strict>>;
         createdBy: z.ZodNullable<z.ZodString>;
-        ownerPrincipalId: z.ZodString;
+        ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
         builtin: z.ZodOptional<z.ZodEnum<{
             builder: "builder";
         }>>;
         createdByAgent: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
-            agentId: z.ZodNullable<z.ZodString>;
+            agentId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "AgentId", "out">>;
             version: z.ZodNumber;
             runId: z.ZodString;
         }, z.core.$strict>>>;
@@ -675,8 +675,8 @@ export const AgentResourceAssignmentsSchema: z.ZodReadonly<z.ZodObject<{
 
 // @public
 export const AgentResourceSchema: z.ZodReadonly<z.ZodObject<{
-    id: z.ZodString;
-    workspaceId: z.ZodString;
+    id: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
+    workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
     name: z.ZodString;
     instructions: z.ZodString;
     modelConnectionId: z.ZodNullable<z.ZodString>;
@@ -692,12 +692,12 @@ export const AgentResourceSchema: z.ZodReadonly<z.ZodObject<{
         unrestrictedNetwork: z.ZodBoolean;
     }, z.core.$strict>>;
     createdBy: z.ZodNullable<z.ZodString>;
-    ownerPrincipalId: z.ZodString;
+    ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
     builtin: z.ZodOptional<z.ZodEnum<{
         builder: "builder";
     }>>;
     createdByAgent: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
-        agentId: z.ZodNullable<z.ZodString>;
+        agentId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "AgentId", "out">>;
         version: z.ZodNumber;
         runId: z.ZodString;
     }, z.core.$strict>>>;
@@ -835,8 +835,8 @@ export type CreateAgentWithAssignmentsResponse = z.infer<typeof CreateAgentWithA
 // @public (undocumented)
 export const CreateAgentWithAssignmentsResponseSchema: z.ZodReadonly<z.ZodObject<{
     agent: z.ZodReadonly<z.ZodObject<{
-        id: z.ZodString;
-        workspaceId: z.ZodString;
+        id: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         name: z.ZodString;
         instructions: z.ZodString;
         modelConnectionId: z.ZodNullable<z.ZodString>;
@@ -852,12 +852,12 @@ export const CreateAgentWithAssignmentsResponseSchema: z.ZodReadonly<z.ZodObject
             unrestrictedNetwork: z.ZodBoolean;
         }, z.core.$strict>>;
         createdBy: z.ZodNullable<z.ZodString>;
-        ownerPrincipalId: z.ZodString;
+        ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
         builtin: z.ZodOptional<z.ZodEnum<{
             builder: "builder";
         }>>;
         createdByAgent: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
-            agentId: z.ZodNullable<z.ZodString>;
+            agentId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "AgentId", "out">>;
             version: z.ZodNumber;
             runId: z.ZodString;
         }, z.core.$strict>>>;

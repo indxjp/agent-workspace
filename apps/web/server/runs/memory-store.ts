@@ -27,6 +27,7 @@ import {
   type CreateRunInput,
   type ListRunsInput,
   type PlatformEventInput,
+  type RunLease,
   type RunListPage,
   type RunOutput,
   type RunRecord,
@@ -280,6 +281,12 @@ export class InMemoryRunStore implements RunStore {
   readonly #records = new Map<string, RunRecord>();
   /** `workspace principal key` → the run id and request hash it was first used with. */
   readonly #keys = new Map<string, { readonly runId: string; readonly requestHash: string }>();
+  /**
+   * Run id → the token of its lease (ADR-0151-FU-1440 D2), held apart from the records so no
+   * record can carry it. Its expiry is not modelled: only the stale sweep reads it, and the sweep
+   * is a PostgreSQL query.
+   */
+  readonly #leases = new Map<string, string>();
   readonly #events: RunEventLog;
   readonly #now: () => Date;
 
@@ -324,6 +331,7 @@ export class InMemoryRunStore implements RunStore {
       this.#events.close(paused.id);
       if (appended.kind !== 'appended') return Promise.reject(new Error(appended.reason));
       this.#records.set(paused.id, { ...paused, status: 'completed', pendingApproval: null });
+      this.#leases.delete(paused.id);
     }
     const record: RunRecord = {
       id: input.id,
@@ -390,10 +398,11 @@ export class InMemoryRunStore implements RunStore {
     );
   }
 
-  markRunning(runId: string): Promise<boolean> {
+  markRunning(runId: string, lease?: RunLease): Promise<boolean> {
     const record = this.#records.get(runId);
     if (record === undefined) return Promise.resolve(false);
     if (!runMayMove(record.status, 'running')) return Promise.resolve(false);
+    if (lease !== undefined) this.#leases.set(runId, lease.token);
     const startedAt = this.#now();
     // ADR-0151: approved calls are consumed in the same step that leaves `queued`, as the
     // repository store does.
@@ -407,12 +416,26 @@ export class InMemoryRunStore implements RunStore {
     return Promise.resolve(true);
   }
 
+  renewLease(runId: string, lease: RunLease): Promise<boolean> {
+    const record = this.#records.get(runId);
+    return Promise.resolve(record?.status === 'running' && this.#leases.get(runId) === lease.token);
+  }
+
+  /**
+   * The repository's holder-only guard: a success of a `running` run needs its lease token, and
+   * no token matches only a run with no lease (ADR-0151-FU-1440 D2 Q4, Q5).
+   */
+  #refusesSuccess(record: RunRecord, leaseToken: string | undefined): boolean {
+    return record.status === 'running' && this.#leases.get(record.id) !== leaseToken;
+  }
+
   finish(
     runId: string,
     status: RunStatus,
     error: string | null,
     emitStatusEvent = false,
     output: RunOutput | null = null,
+    leaseToken?: string,
   ): Promise<void> {
     if (!isTerminalRunStatus(status)) {
       return Promise.reject(new Error(`${status} is not a terminal run status`));
@@ -425,6 +448,9 @@ export class InMemoryRunStore implements RunStore {
     // The repository's rule (part 09 step 1): a terminal run stays put, and a pause resolves only
     // to `completed` or `cancelled`, so `failed` on a paused run is a no-op as it is in PostgreSQL.
     if (!runMayMove(record.status, status)) return Promise.resolve();
+    if (status === 'completed' && this.#refusesSuccess(record, leaseToken)) {
+      return Promise.resolve();
+    }
     if (record.status === 'awaiting_approval') this.#events.reopen(runId);
     if (emitStatusEvent) {
       const appended = this.#events.write(runId, RUN_STATUS_EVENT, { status, error });
@@ -442,13 +468,18 @@ export class InMemoryRunStore implements RunStore {
       error,
       output,
     });
+    this.#leases.delete(runId);
     this.#events.close(runId);
     return Promise.resolve();
   }
 
-  awaitApproval(runId: string, call: ApprovalCall): Promise<void> {
+  awaitApproval(runId: string, call: ApprovalCall, leaseToken?: string): Promise<void> {
     const record = this.#records.get(runId);
-    if (record === undefined || !runMayMove(record.status, 'awaiting_approval')) {
+    if (
+      record === undefined ||
+      !runMayMove(record.status, 'awaiting_approval') ||
+      this.#refusesSuccess(record, leaseToken)
+    ) {
       return Promise.resolve();
     }
     const appended = this.#events.write(runId, RUN_STATUS_EVENT, {
@@ -462,6 +493,7 @@ export class InMemoryRunStore implements RunStore {
       endedAt: this.#now(),
       pendingApproval: call,
     });
+    this.#leases.delete(runId);
     this.#events.close(runId);
     return Promise.resolve();
   }

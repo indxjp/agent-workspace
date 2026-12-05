@@ -394,6 +394,17 @@ export class ApprovalDecisionError extends Error {
   }
 }
 
+/**
+ * A run lease claim or renewal (ADR-0151-FU-1440 D2): the holder's random per-claim token and how
+ * long the lease lasts unless renewed. The token is internal: no run record, response, log line
+ * or problem envelope carries it.
+ */
+export interface RunLease {
+  readonly token: string;
+  /** A positive whole number of milliseconds, counted from the store's own clock. */
+  readonly ttlMs: number;
+}
+
 export interface RunStore {
   /**
    * Throws {@link ApprovalDecisionError} when `decides` names a run that is not awaiting approval
@@ -425,21 +436,37 @@ export interface RunStore {
    * while a run is still queued makes it terminal before anything is posted to a runtime (issue
    * #235, `docs/adr/SDK-03-RUN-235-an-interrupt-is-a-control-plane-transition.md`) — which is a
    * fact only the transition itself knows, and a separate read back would race with it.
+   *
+   * With `lease`, the same step claims the run's lease (ADR-0151-FU-1440 D2 Q2). Without it the
+   * run has no lease, as when a previous revision claimed it.
    */
-  markRunning(runId: string): Promise<boolean>;
-  /** Move a run to a terminal status. When requested, commit its status event in the same step. */
+  markRunning(runId: string, lease?: RunLease): Promise<boolean>;
+  /**
+   * Renew the run's lease for `lease.ttlMs` more, in one step guarded on the token and on the run
+   * still `running`: the holder's cancellation watch tick (Q1). `false` means the holder no longer
+   * drives the run: it stopped underneath it, its lease is not this token's, or it does not exist.
+   */
+  renewLease(runId: string, lease: RunLease): Promise<boolean>;
+  /**
+   * Move a run to a terminal status. When requested, commit its status event in the same step.
+   * `completed` on a `running` run is a no-op unless `leaseToken` is the run's lease token, or both
+   * are absent (a run a previous revision claimed); `failed` and `cancelled` are open to any caller.
+   * Every stop clears the lease (ADR-0151-FU-1440 D2 Q4, Q5).
+   */
   finish(
     runId: string,
     status: RunStatus,
     error: string | null,
     emitStatusEvent?: boolean,
     output?: RunOutput | null,
+    leaseToken?: string,
   ): Promise<void>;
   /**
    * Pause a running run for a human decision (ADR-0145): status `awaiting_approval`, the call it
-   * waits on stored, and the `run.status` event committed with it. No-op unless the run is running.
+   * waits on stored, and the `run.status` event committed with it. No-op unless the run is running,
+   * and, like `finish`'s `completed`, unless `leaseToken` matches the run's lease.
    */
-  awaitApproval(runId: string, call: ApprovalCall): Promise<void>;
+  awaitApproval(runId: string, call: ApprovalCall, leaseToken?: string): Promise<void>;
   /**
    * Write the resolved model/provider/connection onto the run row (issue #129), before the run is
    * handed to a runtime, so a queued or failed run identifies what it attempted. A no-op if the

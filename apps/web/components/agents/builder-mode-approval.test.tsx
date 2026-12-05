@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { AgentId } from '@indx-workspace/contracts';
 import { act, type ComponentProps } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -36,7 +37,8 @@ vi.mock('../../lib/browser-client', () => ({
 }));
 
 const AGENT_ID = '0b7f4f0e-6a38-4d6c-9d0e-0c7a1f5a8c11';
-const BUILDER = { id: 'b1', name: 'Builder' };
+const BUILDER_ID = AgentId.parse('00000000-0000-4000-8000-0000000000b1');
+const BUILDER = { id: BUILDER_ID, name: 'Builder' };
 const USER = { initials: 'A', name: 'Alex' };
 
 const asksForTrial: AgentEvent = {

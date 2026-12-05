@@ -168,14 +168,14 @@ the same limits, as `StartRunRequest.outputSchema` (ADR-0143).
 | `id` | `string` | Yes |  |
 | `name` | `string` | Yes |  |
 | `kind` | `"webhook" \| "schedule"` | Yes |  |
-| `agentId` | `string` | Yes |  |
+| `agentId` | `string & z.core.$brand<"AgentId">` | Yes |  |
 | `prompt` | `string` | Yes |  |
 | `cron` | `null \| string` | Yes |  |
 | `timezone` | `null \| string` | Yes |  |
 | `enabled` | `false \| true` | Yes |  |
 | `outputSchema` | `null \| UpdateTriggerRequest` | Yes |  |
 | `subject` | `null \| string` | Yes |  |
-| `ownerPrincipalId` | `string` | Yes |  |
+| `ownerPrincipalId` | `string & z.core.$brand<"PrincipalId">` | Yes |  |
 | `hasSecret` | `false \| true` | Yes |  |
 | `hasZoomSecretToken` | `false \| true` | Yes |  |
 | `lastFiredAt` | `null \| string` | Yes |  |
@@ -194,14 +194,14 @@ One trigger as every item of `GET /api/triggers` and the body of the single rout
 | `id` | `string` | Yes |  |
 | `name` | `string` | Yes |  |
 | `kind` | `"webhook" \| "schedule"` | Yes |  |
-| `agentId` | `string` | Yes |  |
+| `agentId` | `string & z.core.$brand<"AgentId">` | Yes |  |
 | `prompt` | `string` | Yes |  |
 | `cron` | `null \| string` | Yes |  |
 | `timezone` | `null \| string` | Yes |  |
 | `enabled` | `false \| true` | Yes |  |
 | `outputSchema` | `null \| UpdateTriggerRequest` | Yes |  |
 | `subject` | `null \| string` | Yes |  |
-| `ownerPrincipalId` | `string` | Yes |  |
+| `ownerPrincipalId` | `string & z.core.$brand<"PrincipalId">` | Yes |  |
 | `hasSecret` | `false \| true` | Yes |  |
 | `hasZoomSecretToken` | `false \| true` | Yes |  |
 | `lastFiredAt` | `null \| string` | Yes |  |

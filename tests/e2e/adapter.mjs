@@ -203,7 +203,7 @@ export const runners = {
         name: `E2E resource agent ${state.marker}`,
         instructions: 'Read the assigned E2E file, use the assigned E2E skill and call echo.',
         modelConnectionId: state.modelConnectionId,
-        model: process.env['E2E_MODEL'] ?? 'claude-sonnet-4-5',
+        model: process.env['E2E_MODEL'] ?? 'claude-sonnet-5-5',
         runtimeProfileId: state.runtimeProfileId,
         permissions: {
           readFiles: true,

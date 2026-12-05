@@ -153,7 +153,7 @@ export type RuntimeProfileListResponse = z.infer<typeof RuntimeProfileListRespon
 export const RuntimeProfileListResponseSchema: z.ZodReadonly<z.ZodObject<{
     runtimeProfiles: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
         id: z.ZodString;
-        workspaceId: z.ZodString;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         name: z.ZodString;
         driver: z.ZodEnum<{
             local: "local";
@@ -199,7 +199,7 @@ export type RuntimeProfileResource = z.infer<typeof RuntimeProfileResourceSchema
 // @public
 export const RuntimeProfileResourceSchema: z.ZodReadonly<z.ZodObject<{
     id: z.ZodString;
-    workspaceId: z.ZodString;
+    workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
     name: z.ZodString;
     driver: z.ZodEnum<{
         local: "local";

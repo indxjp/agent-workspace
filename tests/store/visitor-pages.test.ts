@@ -3,6 +3,7 @@
  * browser's own demo session, the allowance first, the guest role's own runs. The platform is a fake
  * keyed by the visitor's cookie, so a second visitor can be shown to reach only their own runs.
  */
+import { RunId } from '@indx-workspace/contracts';
 import type { AgentWorkspaceClient } from '@indx-workspace/sdk';
 import { fixtures } from '@indx-workspace/sdk/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -13,10 +14,12 @@ const PLATFORM = 'https://aw.example';
 const NOW = new Date('2026-11-16T12:00:00Z');
 const FUTURE = '2026-11-17T12:00:00.000Z';
 const PAST = '2026-11-16T11:00:00.000Z';
+const RUN_OF_FIRST = RunId.parse('00000000-0000-4000-8000-00000000f001');
+const RUN_OF_SECOND = RunId.parse('00000000-0000-4000-8000-00000000f002');
 
 interface Demo {
   readonly expiresAt: string;
-  readonly runs: readonly string[];
+  readonly runs: readonly RunId[];
   /** The status the runs list answers with instead of the runs, when it refuses. */
   readonly runsRefusal?: number;
 }
@@ -57,7 +60,7 @@ function stubPlatform(demos: Readonly<Record<string, Demo>>) {
   return { calls, jar };
 }
 
-const run = (id: string) => fixtures.run({ id, status: 'completed' });
+const run = (id: RunId) => fixtures.run({ id, status: 'completed' });
 const runIds = (client: AgentWorkspaceClient) =>
   client.runs.list({ limit: 50 }).then((page) => page.runs.map((each) => each.id));
 
@@ -66,18 +69,18 @@ afterEach(() => vi.unstubAllGlobals());
 describe('the visitor pages read as the visitor', () => {
   it("shows a visitor their own demo workspace's runs, and a second visitor only their own", async () => {
     const { jar } = stubPlatform({
-      first: { expiresAt: FUTURE, runs: ['run-of-first'] },
-      second: { expiresAt: FUTURE, runs: ['run-of-second'] },
+      first: { expiresAt: FUTURE, runs: [RUN_OF_FIRST] },
+      second: { expiresAt: FUTURE, runs: [RUN_OF_SECOND] },
     });
     jar.cookie = 'first';
     expect(await readAsVisitor(PLATFORM, runIds, NOW)).toEqual({
       kind: 'ok',
-      value: ['run-of-first'],
+      value: [RUN_OF_FIRST],
     });
     jar.cookie = 'second';
     expect(await readAsVisitor(PLATFORM, runIds, NOW)).toEqual({
       kind: 'ok',
-      value: ['run-of-second'],
+      value: [RUN_OF_SECOND],
     });
   });
 
@@ -107,7 +110,7 @@ describe('the visitor pages read as the visitor', () => {
   });
 
   it('is ended once the expiry has passed, and never reads', async () => {
-    const { jar } = stubPlatform({ me: { expiresAt: PAST, runs: ['r'] } });
+    const { jar } = stubPlatform({ me: { expiresAt: PAST, runs: [RUN_OF_FIRST] } });
     jar.cookie = 'me';
     const read = vi.fn();
     expect(await readAsVisitor(PLATFORM, read, NOW)).toEqual({ kind: 'ended' });

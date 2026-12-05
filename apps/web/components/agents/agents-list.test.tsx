@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { AgentId, PrincipalId, WorkspaceId } from '@indx-workspace/contracts';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -16,8 +17,8 @@ vi.mock('../shares/share-dialog', () => ({ ShareDialog: () => null }));
 
 function agent(id: string, name: string, builtin?: 'builder'): AgentResource {
   return {
-    id,
-    workspaceId: 'w1',
+    id: AgentId.parse(id),
+    workspaceId: WorkspaceId.parse('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
     name,
     instructions: `${name} instructions`,
     modelConnectionId: null,
@@ -30,7 +31,7 @@ function agent(id: string, name: string, builtin?: 'builder'): AgentResource {
       unrestrictedNetwork: false,
     },
     createdBy: null,
-    ownerPrincipalId: 'p1',
+    ownerPrincipalId: PrincipalId.parse('a1a1a1a1-0000-4000-8000-000000000003'),
     ...(builtin === undefined ? {} : { builtin }),
     createdAt: '2026-11-01T00:00:00.000Z',
     updatedAt: '2026-11-01T00:00:00.000Z',
@@ -64,9 +65,9 @@ async function renderList(agents: AgentResource[]): Promise<string> {
 describe('AgentsListScreen and the built-in Builder (UX-26)', () => {
   it('lists the workspace agents and leaves the Builder out, count included', async () => {
     const text = await renderList([
-      agent('a1', 'Research'),
-      agent('b1', 'builder', 'builder'),
-      agent('a2', 'Support'),
+      agent('00000000-0000-4000-8000-0000000000a1', 'Research'),
+      agent('00000000-0000-4000-8000-0000000000b1', 'builder', 'builder'),
+      agent('00000000-0000-4000-8000-0000000000a2', 'Support'),
     ]);
     expect(text).toContain('Research');
     expect(text).toContain('Support');
@@ -75,7 +76,9 @@ describe('AgentsListScreen and the built-in Builder (UX-26)', () => {
   });
 
   it('says the workspace has no agents yet when the Builder is the only one', async () => {
-    const text = await renderList([agent('b1', 'builder', 'builder')]);
+    const text = await renderList([
+      agent('00000000-0000-4000-8000-0000000000b1', 'builder', 'builder'),
+    ]);
     expect(text).toContain('This workspace has no agents yet.');
     expect(text).toContain('0 agents');
     expect(text).not.toContain('builder instructions');

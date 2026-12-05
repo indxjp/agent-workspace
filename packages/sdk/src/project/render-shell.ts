@@ -40,7 +40,10 @@ const RUNTIME_OVERRIDES: readonly (readonly [string, string])[] = [
   ['@modelcontextprotocol/core@>=2.0.0 <2.3.0', '^2.3.0'],
   ['@modelcontextprotocol/node@>=2.0.0 <2.1.0', '2.1.1'],
   ['@hono/node-server@>=1.19.10 <2.1.3', '^2.1.3'],
-  ['minimatch@>=10.0.0 <11.0.1', '^11.0.3'],
+  ['minimatch@>=10.0.0 <11.0.8', '^11.0.8'],
+  ['cross-spawn@>=7.0.0 <7.1.0', '^7.1.1'],
+  ['ws@>=8.0.0 <8.23.0', '^8.23.0'],
+  ['fast-xml-parser@>=5.0.0 <5.12.1', '^5.12.1'],
 ];
 
 /**

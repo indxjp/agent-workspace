@@ -56,7 +56,7 @@ export type EmailLinkVerifiedResponse = z.infer<typeof EmailLinkVerifiedResponse
 
 // @public
 export const EmailLinkVerifiedResponseSchema: z.ZodReadonly<z.ZodObject<{
-    workspaceId: z.ZodString;
+    workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
     workspaceSlug: z.ZodString;
     role: z.ZodLiteral<"guest">;
     created: z.ZodBoolean;

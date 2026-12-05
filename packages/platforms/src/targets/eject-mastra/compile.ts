@@ -37,7 +37,7 @@ import { EJECT_PINS, EJECT_SDK_PACKAGES } from '../eject/versions.js';
 
 const TARGET_ID = 'eject-mastra';
 const SKILLS_DIRECTORY = '.mastra/skills';
-const DEFAULT_MODEL = 'anthropic/claude-sonnet-4-5';
+const DEFAULT_MODEL = 'anthropic/claude-sonnet-5-5';
 const PROVIDER_KEYS = { anthropic: 'ANTHROPIC_API_KEY', openai: 'OPENAI_API_KEY' } as const;
 
 type PortableTool = PortableAgent['tools'][number];
@@ -337,7 +337,7 @@ const README_SECTION = [
   '## Mastra',
   '',
   'The agent is a Mastra `Agent`. `src/agent.ts` exports `createAgent()`, which holds the workspace tools each permission enables, the MCP servers, the skills and the subagents; `.mastra/skills/` holds the skills.',
-  'The model is routed by Mastra from `<provider>/<id>`; an agent that names none runs on `anthropic/claude-sonnet-4-5`. Set the key of each provider in `.env`.',
+  'The model is routed by Mastra from `<provider>/<id>`; an agent that names none runs on `anthropic/claude-sonnet-5-5`. Set the key of each provider in `.env`.',
   'A remote MCP server is reached over streamable HTTP, with a fall back to SSE.',
 ].join('\n');
 

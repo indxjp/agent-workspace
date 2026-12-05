@@ -27,7 +27,7 @@ export type DeleteModelConnectionResponse = z.infer<typeof DeleteModelConnection
 export const DeleteModelConnectionResponseSchema: z.ZodReadonly<z.ZodObject<{
     deleted: z.ZodLiteral<true>;
     referencedBy: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
-        agentId: z.ZodString;
+        agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
         agentName: z.ZodString;
     }, z.core.$strict>>>>;
 }, z.core.$strict>>;

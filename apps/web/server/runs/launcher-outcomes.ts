@@ -54,6 +54,11 @@ export async function conclude(conclusion: {
   readonly target: RuntimeLaunchTarget | undefined;
   readonly output?: RunOutput | null;
   readonly approval?: ApprovalCall | null;
+  /**
+   * The launch's lease token, for a success (`completed`, a pause): the store refuses one from a
+   * launch that no longer holds the run (ADR-0151-FU-1440 D2 Q4). A stop needs none.
+   */
+  readonly leaseToken?: string;
 }): Promise<void> {
   const {
     store,
@@ -65,12 +70,14 @@ export async function conclude(conclusion: {
     target,
     output = null,
     approval = null,
+    leaseToken,
   } = conclusion;
   const runId = context.run.id;
   await releaseRunSandboxesBestEffort(options, context, target);
   // A pause is a stop, not an ending (ADR-0145): the run keeps its sandbox-free state and waits.
-  if (approval === null) await store.finish(runId, status, failureMessage, true, output);
-  else await store.awaitApproval(runId, approval);
+  if (approval === null)
+    await store.finish(runId, status, failureMessage, true, output, leaseToken);
+  else await store.awaitApproval(runId, approval, leaseToken);
   // Read back after `finish`: whatever the gateway's (separately-processed) usage settlement has
   // landed by now is what this terminal measurement reports. `Number.isFinite` is the positive
   // assertion — an unparsable or non-numeric stored value reports `null` rather than `NaN`.
@@ -224,6 +231,7 @@ async function pauseForApproval(
   outcome: Extract<RelayOutcome, { kind: 'awaiting_approval' }>,
   startedAtMs: number,
   target: RuntimeLaunchTarget | undefined,
+  leaseToken: string,
 ): Promise<void> {
   const engine = EngineIdSchema.safeParse(context.run.engine);
   const appended = engine.success
@@ -261,6 +269,7 @@ async function pauseForApproval(
     target: target,
     output: null,
     approval: outcome.call,
+    leaseToken,
   });
 }
 
@@ -276,13 +285,14 @@ async function concludeRelayed(
   persistenceFailure: string | null,
   startedAtMs: number,
   target: RuntimeLaunchTarget | undefined,
+  leaseToken: string,
 ): Promise<void> {
   const publicOutcomeFailure =
     outcome.kind === 'completed' || outcome.kind === 'awaiting_approval'
       ? null
       : publicOutcomeMessage(options, context, outcome);
   if (outcome.kind === 'awaiting_approval' && persistenceFailure === null) {
-    await pauseForApproval(store, options, context, outcome, startedAtMs, target);
+    await pauseForApproval(store, options, context, outcome, startedAtMs, target, leaseToken);
   } else if (
     outcome.kind === 'completed' &&
     persistenceFailure === null &&
@@ -311,6 +321,7 @@ async function concludeRelayed(
       options: options,
       target: target,
       output: outcome.output,
+      leaseToken,
     });
   } else if (outcome.kind === 'cancelled') {
     // Issue #235: the runner itself reported the interrupt — either this replica's own
@@ -367,6 +378,8 @@ export async function concludeHeldRun(
     readonly lifetimeFailure: string | null;
     readonly startedAtMs: number;
     readonly target: RuntimeLaunchTarget | undefined;
+    /** The lease the launch claimed, for a success. */
+    readonly leaseToken: string;
   },
 ): Promise<void> {
   const { persistenceFailure, startedAtMs, target } = run;
@@ -401,6 +414,7 @@ export async function concludeHeldRun(
       persistenceFailure,
       startedAtMs,
       target,
+      run.leaseToken,
     );
   }
 }

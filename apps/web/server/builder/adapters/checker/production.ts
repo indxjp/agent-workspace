@@ -74,7 +74,7 @@ export function createChecker(deps: CheckerDependencies): CheckerPort {
               ownerPrincipalId: principal.ownerPrincipalId,
               userId: principal.userId,
               role: principal.role,
-              actorLabel: 'Builder',
+              actor: 'Builder',
             },
             { ...pipeline, store, agents },
           ),

@@ -22,10 +22,16 @@ import {
   problemWithDetail as problem,
   type ApiResult,
 } from '../http/result';
+import { PrincipalId, WorkspaceId } from '../newtypes';
 import { authorise } from '../rbac/http';
 
 /** A stored row as the repository returns it; `details` stays `unknown` until parsed. */
-type AuditEventRow = Omit<AuditEvent, 'createdAt' | 'builderRunId'> & {
+type AuditEventRow = Omit<
+  AuditEvent,
+  'createdAt' | 'builderRunId' | 'workspaceId' | 'actorPrincipalId'
+> & {
+  readonly workspaceId: string;
+  readonly actorPrincipalId: string | null;
   readonly createdAt: Date;
   readonly details: unknown;
 };
@@ -47,9 +53,10 @@ function toAuditEvent(row: AuditEventRow) {
   const builderRunId = details?.success === true ? details.data.builderRunId : undefined;
   return {
     id: row.id,
-    workspaceId: row.workspaceId,
+    workspaceId: WorkspaceId.fromStore(row.workspaceId),
     actorUserId: row.actorUserId,
-    actorPrincipalId: row.actorPrincipalId,
+    actorPrincipalId:
+      row.actorPrincipalId === null ? null : PrincipalId.fromStore(row.actorPrincipalId),
     actorLabel: row.actorLabel,
     action: row.action,
     subjectId: row.subjectId,

@@ -118,7 +118,7 @@ describe.skipIf(!hasDatabase)('CheckerPort on PostgreSQL', () => {
     if (store === null) throw new Error('the workspace exists');
     const created = await createAgentFromVersion(
       fromVersionRequest({ name: 'Existing' }),
-      { principalId, ownerPrincipalId: principalId, userId, actorLabel: 'seed' },
+      { principalId, ownerPrincipalId: principalId, userId, actor: 'seed' },
       { store, agents: agentStores().forWorkspace(workspaceId) },
     );
     expect(created.status).toBe(201);

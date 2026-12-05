@@ -3,7 +3,7 @@
  * ladder (`../compose/run-request.ts#resolveModelForRun`).
  *
  * A deployment may name one default model id per model provider in `AW_DEPLOYMENT_DEFAULT_MODELS`,
- * a JSON object such as `{"anthropic":"claude-sonnet-4-5","openai":"gpt-5.1"}`. The ladder uses it
+ * a JSON object such as `{"anthropic":"claude-sonnet-5-5","openai":"gpt-5.1"}`. The ladder uses it
  * only when the agent names a model connection but no model, and neither the project nor the
  * workspace names a default: the run then gets the agent's connection plus this id for that
  * connection's provider. It is keyed by provider because the connection an agent names may be any

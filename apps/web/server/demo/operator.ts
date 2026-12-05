@@ -63,17 +63,21 @@ type DemoVerificationOutcome =
   /** No workspace has the id (or it has no member). */
   | { readonly kind: 'workspace-not-found' }
   /** A visitor's demo workspace, a template, or a workspace with no Owner: never filled. */
-  | { readonly kind: 'workspace-refused' };
+  | { readonly kind: 'workspace-refused' }
+  /** The one entry asked for is not among the entries the deployment holds a template for. */
+  | { readonly kind: 'entry-unknown' };
 
 /**
- * The real-model verification workspace fill (`provision/verification.ts`): every template copied
- * into an ordinary workspace as a visitor's demo copy is made. `null` where the deployment cannot
- * hold a template.
+ * The real-model verification workspace fill (`provision/verification.ts`): every template, or the
+ * one `entry` names, copied into an ordinary workspace as a visitor's demo copy is made. `null`
+ * where the deployment cannot hold a template.
  */
 export interface DemoVerificationOperations {
   fill(input: {
     readonly workspaceId: string;
     readonly now: Date;
+    /** Copy this entry only (`?entry=<slug>`); every entry when absent. */
+    readonly entry?: DemoEntrySlug;
   }): Promise<DemoVerificationOutcome>;
 }
 

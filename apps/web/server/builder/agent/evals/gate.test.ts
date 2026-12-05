@@ -1,3 +1,4 @@
+import { AgentId } from '@indx-workspace/contracts';
 import { BUILDER_EVAL_PASS_SCORE } from '@indx-workspace/contracts/builder';
 import type { EvalCaseFile, EvaluationResource } from '@indx-workspace/contracts/evaluations';
 import { describe, expect, it } from 'vitest';
@@ -22,7 +23,7 @@ function fixture(total: number, failing: readonly string[]) {
   const passed = total - failing.length;
   const report: EvaluationResource = {
     id: '00000000-0000-4000-8000-000000000001',
-    agentId: '00000000-0000-4000-8000-000000000002',
+    agentId: AgentId.parse('00000000-0000-4000-8000-000000000002'),
     version: 1,
     score: passed / total,
     passed,

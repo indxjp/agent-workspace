@@ -243,10 +243,15 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
 
+  # After the claims, not beside them: the ubuntu lane's clean machine is on the host network of an
+  # ms-a2 host whose runners share one network namespace (#1875), and both jobs start `aw dev` with
+  # the embedded PostgreSQL on 25432. Run together, whichever binds second fails with `port 25432 is
+  # already in use`, on a claim chosen by timing (README.md:90 on 23 Nov, portal.mdx:10 and
+  # your-stack.mdx:76 on 30 Nov). A failed claim does not skip the use cases.
   use-cases:
     name: the ten use cases
-    needs: resolve
-    if: github.repository_owner == 'INDXDev'
+    needs: [resolve, claims]
+    if: github.repository_owner == 'INDXDev' && (!cancelled() && needs.resolve.result == 'success')
     runs-on: [self-hosted, ms-a2]
     timeout-minutes: 150
     steps:

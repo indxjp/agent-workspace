@@ -40,6 +40,7 @@ import {
   type WorkspaceConnectorsProbeSource,
   type WorkspaceConnectorsStore,
 } from './store';
+import { PrincipalId, WorkspaceId } from '../newtypes';
 
 /** A tool connector row; `credential` is the raw value, kept only in this process's memory. */
 interface StoredToolConnector extends Omit<
@@ -84,7 +85,7 @@ interface StoredConnector {
 function toResource(row: StoredConnector): ConnectorResource {
   return {
     id: row.id,
-    workspaceId: row.workspaceId,
+    workspaceId: WorkspaceId.fromStore(row.workspaceId),
     name: row.name,
     transport: row.transport,
     command: row.command,
@@ -94,7 +95,7 @@ function toResource(row: StoredConnector): ConnectorResource {
     hasCredential: row.credential !== null,
     enabled: row.enabled,
     createdBy: row.createdBy,
-    ownerPrincipalId: row.ownerPrincipalId,
+    ownerPrincipalId: PrincipalId.fromStore(row.ownerPrincipalId),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
     ...identityOf(row.identitySecretName),

@@ -1,3 +1,4 @@
+import { RunId } from '@indx-workspace/contracts';
 import { createClient } from '@indx-workspace/sdk';
 import {
   fetchDouble,
@@ -10,8 +11,8 @@ import { describe, expect, it } from 'vitest';
 import { USER_FILTER_PROBE_ID } from './history';
 import { loadCatalog, loadRunDetail, loadRunPage, probeUserFilter } from './run-requests-model';
 
-const RUN_ID = 'a1111111-1111-4111-8111-111111111111';
-const CHILD_ID = 'a2222222-2222-4222-8222-222222222222';
+const RUN_ID = RunId.parse('a1111111-1111-4111-8111-111111111111');
+const CHILD_ID = RunId.parse('a2222222-2222-4222-8222-222222222222');
 const problem = (status: number, code: string, message: string) =>
   jsonResponse(status, { error: { code, message } });
 

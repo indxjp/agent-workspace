@@ -18,8 +18,8 @@
  * than fail the request: the control-plane transition (terminal status, token revocation) is the
  * security boundary and always happens. When the interrupt lands on the replica holding the run,
  * this signal stops the runtime at once. When it lands anywhere else, the holder's cancellation
- * watch (`cancellation-watch.ts`, started by the launcher) reads the committed status within one
- * interval and raises the same {@link signalRuntimeInterrupt} — the durable cross-replica path
+ * watch (`cancellation-watch.ts`, started by the launcher) finds its lease renewal refused by the
+ * committed status within one interval and raises the same {@link signalRuntimeInterrupt} — the durable cross-replica path
  * (`docs/adr/ADR-0151-FU-1440-*.md` D1). The handle's `onInterrupt` is the once-per-launch flag
  * that keeps the watch from signalling a second time. See
  * `docs/adr/SDK-03-RUN-235-an-interrupt-is-a-control-plane-transition.md`.

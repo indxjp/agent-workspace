@@ -1,7 +1,13 @@
 import { z } from 'zod';
 
 import { AGENT_NAME_MAX_LENGTH } from './agents.js';
-import { IsoDateTimeSchema, UuidSchema } from './identifiers.js';
+import {
+  asAgentId,
+  asPrincipalId,
+  asWorkspaceId,
+  IsoDateTimeSchema,
+  UuidSchema,
+} from './identifiers.js';
 import { TOOL_NAME_MAX_LENGTH } from './tool-connectors.js';
 
 /**
@@ -157,20 +163,30 @@ export type CreateAgentTeamRequest = z.infer<typeof CreateAgentTeamRequestSchema
 
 /** One member of a saved version. */
 export const AgentTeamMemberSchema = z
-  .object({ name: AgentTeamMemberNameSchema, agentId: UuidSchema, agentVersionId: UuidSchema })
+  .object({
+    name: AgentTeamMemberNameSchema,
+    agentId: asAgentId(UuidSchema),
+    agentVersionId: UuidSchema,
+  })
   .strict()
   .readonly();
 export type AgentTeamMember = z.infer<typeof AgentTeamMemberSchema>;
+
+/** A saved version's lead: an {@link AgentTeamPin} whose agent id is an `AgentId`. */
+const AgentTeamLeadSchema = z
+  .object({ agentId: asAgentId(UuidSchema), agentVersionId: UuidSchema })
+  .strict()
+  .readonly();
 
 /** One saved, immutable team version (spec 04 §5.18). `createdBy` is the user, as on agents. */
 export const AgentTeamVersionSchema = z
   .object({
     id: UuidSchema,
     teamId: UuidSchema,
-    workspaceId: UuidSchema,
+    workspaceId: asWorkspaceId(UuidSchema),
     version: AgentTeamVersionNumberSchema,
     mode: AgentTeamModeSchema,
-    lead: AgentTeamPinSchema,
+    lead: AgentTeamLeadSchema,
     members: z.array(AgentTeamMemberSchema).min(1).max(AGENT_TEAM_MEMBERS_MAX).readonly(),
     createdBy: UuidSchema.nullable(),
     createdAt: IsoDateTimeSchema,
@@ -183,11 +199,11 @@ export type AgentTeamVersion = z.infer<typeof AgentTeamVersionSchema>;
 export const AgentTeamResourceSchema = z
   .object({
     id: UuidSchema,
-    workspaceId: UuidSchema,
+    workspaceId: asWorkspaceId(UuidSchema),
     name: z.string().min(1),
     description: z.string().nullable(),
     latestVersion: AgentTeamVersionSchema.nullable(),
-    ownerPrincipalId: UuidSchema,
+    ownerPrincipalId: asPrincipalId(UuidSchema),
     createdBy: UuidSchema.nullable(),
     createdAt: IsoDateTimeSchema,
     updatedAt: IsoDateTimeSchema,
