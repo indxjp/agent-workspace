@@ -23,6 +23,8 @@ export async function executeHeldRun(launch: {
   readonly startedAtMs: number;
   readonly interrupted: AbortController;
   readonly watch: HeldRunWatch;
+  /** The lease `markRunning` claimed: only its holder may succeed the run (ADR-0151-FU-1440 Q4). */
+  readonly leaseToken: string;
   readonly maxRunDurationMs: number | null;
   readonly lifetimeLabel: string;
 }): Promise<void> {
@@ -34,6 +36,7 @@ export async function executeHeldRun(launch: {
     startedAtMs,
     interrupted,
     watch,
+    leaseToken,
     maxRunDurationMs,
     lifetimeLabel,
   } = launch;
@@ -157,5 +160,6 @@ export async function executeHeldRun(launch: {
     lifetimeFailure: lifetimeExpired ? lifetimeFailure : null,
     startedAtMs,
     target,
+    leaseToken,
   });
 }

@@ -1,6 +1,6 @@
 {
   "name": "@indx-workspace/embedded",
-  "version": "0.6.13",
+  "version": "0.6.14",
   "private": true,
   "description": "The Agent Workspace local runtime: web, gateway and runner in one Node process over an embedded PostgreSQL. `aw dev` resolves and forks its `./launch` export.",
   "license": "Apache-2.0",
@@ -84,7 +84,7 @@
     "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "ws": "8.22.1",
+    "ws": "8.23.2",
     "yaml": "2.9.1",
     "zod": "4.6.7"
   },

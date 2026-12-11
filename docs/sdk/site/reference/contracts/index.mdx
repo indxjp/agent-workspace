@@ -5,6 +5,12 @@ description: "The @indx-workspace/contracts root entry: identifiers and the erro
 
 <Note>This page is generated from `packages/contracts/src/identifiers.ts`, `packages/contracts/src/index.ts`, `packages/contracts/src/mcp-server-config.ts`, `packages/contracts/src/problem.ts`, `packages/contracts/src/version.ts` by `scripts/docs/generate-sdk-reference.mjs`. Do not edit it by hand — run `pnpm docs:generate`.</Note>
 
+## AgentId
+
+Makes an `AgentId` type from a string: a test fixture, an id read from your own store.
+
+Value: ``Object.freeze({ /** Checks that `value` is a UUID and brands it. Throws a `ZodError` when it is not. */ parse: (value: unknown): AgentId => asAgentId(UuidSchema).parse(value), })``
+
 ## ApiProblem
 
 | Name | Type | Required | Description |
@@ -97,7 +103,7 @@ Value: `'x-agent-workspace-contracts-minimum'`
 
 The version of `@indx-workspace/contracts` this build is; equal to its `package.json` version.
 
-Value: `'0.6.13'`
+Value: `'0.6.14'`
 
 ## CONTRACTS_VERSION_HEADER
 
@@ -281,6 +287,18 @@ Read the referrers back out of a `409 <resource>_in_use` problem's `details`.
 parseInUseReferrers(details: readonly string[]): readonly InUseReferrer[]
 ```
 
+## PrincipalId
+
+Makes a `PrincipalId` type from a string: a test fixture, an id read from your own store.
+
+Value: ``Object.freeze({ /** Checks that `value` is a UUID and brands it. Throws a `ZodError` when it is not. */ parse: (value: unknown): PrincipalId => asPrincipalId(UuidSchema).parse(value), })``
+
+## RunId
+
+Makes a `RunId` type from a string: a test fixture, an id read from your own store.
+
+Value: ``Object.freeze({ /** Checks that `value` is a UUID and brands it. Throws a `ZodError` when it is not. */ parse: (value: unknown): RunId => asRunId(UuidSchema).parse(value), })``
+
 ## ServedContractsRange
 
 The range a server serves, inclusive at both ends, compared on `major.minor`.
@@ -289,6 +307,12 @@ The range a server serves, inclusive at both ends, compared on `major.minor`.
 | --- | --- | --- | --- |
 | `minimum` | `ContractsVersion` | Yes |  |
 | `current` | `ContractsVersion` | Yes |  |
+
+## SessionId
+
+Makes a `SessionId` type from a string: a test fixture, an id read from your own store.
+
+Value: ``Object.freeze({ /** Checks that `value` is a UUID and brands it. Throws a `ZodError` when it is not. */ parse: (value: unknown): SessionId => asSessionId(UuidSchema).parse(value), })``
 
 ## UUID_PATTERN
 
@@ -303,3 +327,9 @@ Value: `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i`
 A resource identifier as the API mints it.
 
 `string`
+
+## WorkspaceId
+
+Makes a `WorkspaceId` type from a string: a test fixture, an id read from your own store.
+
+Value: ``Object.freeze({ /** Checks that `value` is a UUID and brands it. Throws a `ZodError` when it is not. */ parse: (value: unknown): WorkspaceId => asWorkspaceId(UuidSchema).parse(value), })``

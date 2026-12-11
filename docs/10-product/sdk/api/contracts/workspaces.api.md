@@ -55,7 +55,7 @@ export const WorkspaceListResponseSchema: z.ZodReadonly<z.ZodObject<{
             viewer: "viewer";
             guest: "guest";
         }>;
-        id: z.ZodString;
+        id: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         slug: z.ZodString;
         name: z.ZodString;
         publicSharingEnabled: z.ZodBoolean;
@@ -75,7 +75,7 @@ export const WorkspaceMembershipResponseSchema: z.ZodReadonly<z.ZodObject<{
             viewer: "viewer";
             guest: "guest";
         }>;
-        id: z.ZodString;
+        id: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         slug: z.ZodString;
         name: z.ZodString;
         publicSharingEnabled: z.ZodBoolean;
@@ -97,7 +97,7 @@ export const WorkspaceMembershipViewSchema: z.ZodReadonly<z.ZodObject<{
         viewer: "viewer";
         guest: "guest";
     }>;
-    id: z.ZodString;
+    id: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
     slug: z.ZodString;
     name: z.ZodString;
     publicSharingEnabled: z.ZodBoolean;
@@ -111,7 +111,7 @@ export type WorkspaceResource = z.infer<typeof WorkspaceResourceSchema>;
 
 // @public
 export const WorkspaceResourceSchema: z.ZodReadonly<z.ZodObject<{
-    id: z.ZodString;
+    id: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
     slug: z.ZodString;
     name: z.ZodString;
     publicSharingEnabled: z.ZodBoolean;
@@ -123,7 +123,7 @@ export const WorkspaceResourceSchema: z.ZodReadonly<z.ZodObject<{
 // @public
 export const WorkspaceResponseSchema: z.ZodReadonly<z.ZodObject<{
     workspace: z.ZodReadonly<z.ZodObject<{
-        id: z.ZodString;
+        id: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         slug: z.ZodString;
         name: z.ZodString;
         publicSharingEnabled: z.ZodBoolean;
@@ -154,7 +154,7 @@ export const WorkspaceSwitchResponseSchema: z.ZodReadonly<z.ZodObject<{
             viewer: "viewer";
             guest: "guest";
         }>;
-        id: z.ZodString;
+        id: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         slug: z.ZodString;
         name: z.ZodString;
         publicSharingEnabled: z.ZodBoolean;

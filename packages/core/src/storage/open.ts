@@ -1,10 +1,12 @@
 /**
  * `openObjectStore` — the one way a deployment reaches a cloud backend (the storage design, §02:
  * each cloud's library is loaded only when that cloud is used). Every backend module is imported
- * dynamically here, so a local-disk install never loads the AWS, Azure or Google Cloud libraries.
+ * dynamically by its descriptor (`backend-kinds.ts`), so a local-disk install never loads the AWS,
+ * Azure or Google Cloud libraries.
  */
 import type { StorageLocation } from '@indx-workspace/contracts/storage-url';
 
+import { storageBackend } from './backend-kinds.js';
 import {
   scopedObjectStoreProvider,
   type ObjectStore,
@@ -60,60 +62,10 @@ export function openRootObjectStore(
   return openBackend(location, prefixOf(location), options);
 }
 
-async function openBackend(
+function openBackend(
   location: StorageLocation,
   keyPrefix: string,
   options: OpenObjectStoreOptions,
 ): Promise<ObjectStore> {
-  switch (location.kind) {
-    case 'file': {
-      const { createLocalFilesystemObjectStore } = await import('./local-fs-store.js');
-      // A `file` root is the directory itself (callers pass a per-area root for an area store).
-      return createLocalFilesystemObjectStore(location.root);
-    }
-    case 's3': {
-      const { createS3ObjectStoreFromConfig } = await import('./s3-store.js');
-      const { accessKeyId, secretAccessKey, sessionToken } = options.credentials ?? {};
-      return createS3ObjectStoreFromConfig({
-        bucket: location.bucket,
-        region: location.region ?? 'us-east-1',
-        ...(location.endpoint === undefined ? {} : { endpoint: location.endpoint }),
-        ...(location.publicEndpoint === undefined
-          ? {}
-          : { publicEndpoint: location.publicEndpoint }),
-        ...(accessKeyId === undefined ? {} : { accessKeyId }),
-        ...(secretAccessKey === undefined ? {} : { secretAccessKey }),
-        ...(sessionToken === undefined ? {} : { sessionToken }),
-        forcePathStyle: location.forcePathStyle,
-        ...(options.createBucketIfMissing === undefined
-          ? {}
-          : { createBucketIfMissing: options.createBucketIfMissing }),
-        keyPrefix,
-      });
-    }
-    case 'gcs': {
-      const { createGcsObjectStoreFromConfig } = await import('./gcs-store.js');
-      return createGcsObjectStoreFromConfig({
-        bucket: location.bucket,
-        keyPrefix,
-        ...(location.projectId === undefined ? {} : { projectId: location.projectId }),
-        ...(options.timeoutMs === undefined ? {} : { timeoutMs: options.timeoutMs }),
-      });
-    }
-    case 'azblob': {
-      const { createAzureBlobObjectStoreFromConfig } = await import('./azure-blob-store.js');
-      return createAzureBlobObjectStoreFromConfig({
-        serviceUrl: location.serviceUrl,
-        container: location.container,
-        keyPrefix,
-        ...(options.managedIdentityClientId === undefined
-          ? {}
-          : { managedIdentityClientId: options.managedIdentityClientId }),
-      });
-    }
-    default: {
-      const unreachable: never = location;
-      throw new Error(`Unsupported storage location: ${JSON.stringify(unreachable)}`);
-    }
-  }
+  return storageBackend(location).open(location, keyPrefix, options);
 }

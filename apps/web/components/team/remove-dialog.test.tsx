@@ -1,3 +1,4 @@
+import { PrincipalId } from '@indx-workspace/contracts';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
@@ -14,7 +15,7 @@ import { RemoveMemberDialog } from './remove-dialog';
  */
 const MEMBER: MembershipResource = {
   id: 'membership-2',
-  principalId: '22222222-2222-4222-8222-222222222222',
+  principalId: PrincipalId.parse('22222222-2222-4222-8222-222222222222'),
   userId: 'user-2',
   email: 'kenji.sato@example.test',
   name: 'Kenji Sato',

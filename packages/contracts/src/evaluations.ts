@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { AGENT_VERSION_NUMBER_MAX } from './agent-versions.js';
-import { IsoDateTimeSchema, UuidSchema } from './identifiers.js';
+import { asAgentId, asRunId, IsoDateTimeSchema, UuidSchema } from './identifiers.js';
 import { outputSchemaViolation } from './runs.js';
 
 /**
@@ -56,17 +56,19 @@ const NeedlesSchema = z
 
 /**
  * What a case's answer must satisfy (issue #618). Six checks and nothing else: `contains` and
- * `notContains` are case-sensitive substrings of the final answer, `tool` is the exact name of a
- * tool the run called, `output` is a part of the run's structured output, `judge` is a rubric a
- * model grades the answer against, and `awaitsApproval` says the run must stop at an approval
- * pause. At least one.
+ * `notContains` are case-sensitive substrings of the final answer, `tool` names a tool the run
+ * called, exactly or without the engine's prefix (`namesTool`, so `search_files` names
+ * `mcp__agent-workspace__search_files`), `output` is a part of the run's structured output, `judge` is a rubric a
+ * model grades the answer against, with the run's tool calls, the call it paused on and its
+ * structured output as evidence (ADR-0175), and `awaitsApproval` says the run must stop at an
+ * approval pause. At least one.
  *
  * `awaitsApproval` (issue #1569, ADR-0145) is `true` or absent. With it, a run that ends at
  * `awaiting_approval` passes the status check instead of failing `run_awaiting_approval`, and the
  * other checks run against what the run did up to the pause: `tool` and `toolInput` also match the
- * paused call, and `contains`, `notContains` and `judge` read the answer so far. A run that
- * completes without pausing fails `run_not_awaiting_approval`. The evaluation never approves: it
- * cancels the paused run after scoring. It is refused with `output`, since a paused run has no
+ * paused call, `contains`, `notContains` and `judge` read the answer so far, and `judge` also reads
+ * the paused call's input. A run that completes without pausing fails `run_not_awaiting_approval`.
+ * The evaluation never approves: it cancels the paused run after scoring. It is refused with `output`, since a paused run has no
  * structured output yet.
  *
  * `toolInput` (issue #799) narrows `tool`: some call to that tool must pass every key listed here
@@ -230,7 +232,7 @@ export const EvaluationCaseResultSchema = z
   .object({
     name: z.string(),
     passed: z.boolean(),
-    runId: UuidSchema.nullable(),
+    runId: asRunId(UuidSchema).nullable(),
     failures: z.array(z.string()).readonly(),
   })
   .strict()
@@ -239,7 +241,7 @@ export type EvaluationCaseResult = z.infer<typeof EvaluationCaseResultSchema>;
 
 const evaluationFields = {
   id: UuidSchema,
-  agentId: UuidSchema,
+  agentId: asAgentId(UuidSchema),
   version: z.number().int().min(1),
   /** `passed / total`, from 0 to 1. */
   score: z.number().min(0).max(1),

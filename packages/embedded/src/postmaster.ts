@@ -173,9 +173,15 @@ const READY_LOG = 'database system is ready to accept connections';
 /**
  * What a Windows postmaster prints, and then exits, when its account has administrator rights
  * (BH061-003, #892). `postgres.exe` checks this itself; `pg_ctl` starts it with a restricted token
- * that drops those rights, which {@link startPostmaster} falls back to.
+ * that drops those rights, which {@link startPostmaster} falls back to. PostgreSQL breaks the
+ * sentence across two lines (`... is not` then `permitted.`, with `\r\n` on Windows), so any run
+ * of whitespace may stand between the two words.
  */
-const ADMINISTRATOR_LOG = 'by a user with administrative permissions is not permitted';
+const ADMINISTRATOR_LOG = /by a user with administrative permissions is not\s+permitted/u;
+
+/** The longest form of that message the output tail must keep, should it arrive split. */
+const ADMINISTRATOR_LOG_LENGTH = 'by a user with administrative permissions is not\r\npermitted'
+  .length;
 
 /** How long a failed start waits for the postmaster's last output after it exited. */
 const LAST_OUTPUT_MS = 500;
@@ -323,8 +329,8 @@ function watchOutput(child: PostmasterChild, onLog: (message: string) => void): 
         // The ready line may arrive split across two chunks.
         const seen = tail + text;
         if (seen.includes(READY_LOG)) resolve();
-        if (seen.includes(ADMINISTRATOR_LOG)) administrator = true;
-        tail = seen.slice(-Math.max(READY_LOG.length, ADMINISTRATOR_LOG.length));
+        if (ADMINISTRATOR_LOG.test(seen)) administrator = true;
+        tail = seen.slice(-Math.max(READY_LOG.length, ADMINISTRATOR_LOG_LENGTH));
       });
     }
   });

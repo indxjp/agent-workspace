@@ -1,3 +1,4 @@
+import { AgentId, PrincipalId } from '@indx-workspace/contracts';
 import { captureLog } from '../telemetry/capture-log';
 import { log as webLogger } from '../telemetry/logger';
 import type { AgentVersionToolBundle } from '@indx-workspace/contracts/agent-versions';
@@ -20,8 +21,8 @@ const WORKSPACE = '22222222-2222-4222-8222-222222222222';
 const OTHER_WORKSPACE = '55555555-5555-4555-8555-555555555555';
 const CLIENT = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
 const OTHER_CLIENT = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
-const AGENT = '33333333-3333-4333-8333-333333333333';
-const SECOND_AGENT = '44444444-4444-4444-8444-444444444444';
+const AGENT = AgentId.parse('33333333-3333-4333-8333-333333333333');
+const SECOND_AGENT = AgentId.parse('44444444-4444-4444-8444-444444444444');
 const KEY_ID = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 const SECRET = 'ak_live_SECRETSECRETSECRETSECRETSECRET00';
 const GRANT = 'awg.grant-payload.grant-signature';
@@ -93,7 +94,7 @@ function client(overrides: Partial<EndpointClientResource> = {}): EndpointClient
     kind: 'mcp-project',
     agentIds: [AGENT],
     toolNames: null,
-    actsForPrincipalId: '77777777-7777-4777-8777-777777777777',
+    actsForPrincipalId: PrincipalId.parse('77777777-7777-4777-8777-777777777777'),
     apiKeyIds: [KEY_ID],
     redirectUris: [],
     oidcAudience: null,

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { StartRunRequestSchema } from '@indx-workspace/contracts/runs';
 import { clearApplicationContext } from '../application-context';
 import { installTestDomains, resetTestRunApi } from '../application-context-fixtures';
@@ -7,6 +7,7 @@ import { AGENT, errorCode, install, post, PRINCIPAL, SESSION, WORKSPACE } from '
 
 afterEach(() => {
   resetTestRunApi();
+  vi.unstubAllEnvs();
 });
 
 async function configureOwnedAgent(ownerPrincipalId: string): Promise<string> {
@@ -242,6 +243,41 @@ describe('POST /api/agents/:id/runs', () => {
     const response = await startRun(post(AGENT, { prompt: 'hi', subject: 'user-1' }), AGENT);
     expect(response.status).toBe(202);
     expect(harness.launched[0]?.subject).toBe('user-1');
+  });
+
+  // `aw chat --as` on `aw dev` sends the subject with the local runtime key: an admin API key that
+  // acts for the member who started `aw dev` (`cli-auth/local-credential.ts`). The rule reads only
+  // the credential, never the deployment posture, so neither posture widens or narrows it.
+  it('takes a "subject" from the local runtime key and refuses it from that member, in either posture', async () => {
+    const member = '88888888-8888-4888-8888-888888888888';
+    const localKey = {
+      ...PRINCIPAL,
+      ownerPrincipalId: member,
+      role: 'admin' as const,
+      via: 'api-key' as const,
+      kind: 'api_key' as const,
+    };
+    const session = { ...PRINCIPAL, principalId: member, ownerPrincipalId: member };
+    const postures = [
+      { AW_DEPLOYMENT_POSTURE: 'local', HOST: '127.0.0.1' },
+      { AW_DEPLOYMENT_POSTURE: 'production', HOST: '0.0.0.0' },
+    ];
+    for (const posture of postures) {
+      for (const [name, value] of Object.entries(posture)) vi.stubEnv(name, value);
+      const byKey = install({ authenticate: () => Promise.resolve(localKey) });
+      const keyStart = await startRun(post(AGENT, { prompt: 'hi', subject: 'C-1001' }), AGENT);
+      expect(keyStart.status, posture.AW_DEPLOYMENT_POSTURE).toBe(202);
+      expect(byKey.launched[0]?.subject).toBe('C-1001');
+      for (const via of ['session', 'user-token'] as const) {
+        const byMember = install({
+          authenticate: () => Promise.resolve({ ...session, via, kind: 'membership' as const }),
+        });
+        const memberStart = await startRun(post(AGENT, { prompt: 'hi', subject: 'C-1001' }), AGENT);
+        expect(memberStart.status, `${posture.AW_DEPLOYMENT_POSTURE} ${via}`).toBe(403);
+        expect(await errorCode(memberStart)).toBe('run_subject_forbidden');
+        expect(byMember.launched).toHaveLength(0);
+      }
+    }
   });
 
   it('hands a valid "fileScope" to the launch, and answers 400 invalid_body for a bad one', async () => {

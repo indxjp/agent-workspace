@@ -17,7 +17,7 @@ export const ENGINE_PACKAGES: Readonly<Record<EngineId, Readonly<Record<string, 
     '@ai-sdk/anthropic': '4.0.94',
     '@openai/agents': '0.21.0',
     '@openai/agents-extensions': '0.21.0',
-    ws: '8.22.1',
+    ws: '8.23.2',
   },
   pi: {
     '@earendil-works/pi-agent-core': '1.4.0',

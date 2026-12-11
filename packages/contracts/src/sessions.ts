@@ -1,7 +1,13 @@
 import { z } from 'zod';
 
 import { EngineIdSchema } from './engines.js';
-import { IsoDateTimeSchema } from './identifiers.js';
+import {
+  asAgentId,
+  asPrincipalId,
+  asSessionId,
+  asWorkspaceId,
+  IsoDateTimeSchema,
+} from './identifiers.js';
 
 export const SESSION_STATUSES = ['active', 'archived'] as const;
 export type SessionStatus = (typeof SESSION_STATUSES)[number];
@@ -20,12 +26,12 @@ export type SessionStatus = (typeof SESSION_STATUSES)[number];
  */
 export const SessionResourceSchema = z
   .object({
-    id: z.string().min(1),
-    workspaceId: z.string().min(1),
-    agentId: z.string().min(1),
+    id: asSessionId(z.string().min(1)),
+    workspaceId: asWorkspaceId(z.string().min(1)),
+    agentId: asAgentId(z.string().min(1)),
     /** Legacy human attribution; `null` for a session owned by an API-key principal. */
     userId: z.string().nullable(),
-    ownerPrincipalId: z.string().min(1),
+    ownerPrincipalId: asPrincipalId(z.string().min(1)),
     projectId: z.string().nullable(),
     engineSessionId: z.string().nullable(),
     /**

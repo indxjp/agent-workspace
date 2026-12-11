@@ -4,8 +4,8 @@
  * Two run stores over one database stand for two replicas. Replica A launches the run and holds
  * its stream; replica B serves the interrupt the way `interruptRun` in `run-api.ts` does it — the
  * terminal status, then the token revocation — and its live-run registry has no entry for the run,
- * so it signals nothing. The run must still stop: A's cancellation watch reads the committed
- * status and interrupts the runtime it holds.
+ * so it signals nothing. The run must still stop: A's cancellation watch finds its lease renewal
+ * refused by the committed status and interrupts the runtime it holds.
  *
  * Runs whenever `TEST_DATABASE_URL` names a database (`pnpm test` provides one, through Docker or
  * the embedded-postgres fallback); skipped, by name, otherwise.

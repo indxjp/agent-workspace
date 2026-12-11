@@ -39,6 +39,7 @@ import {
 import { SURFACE_TITLE_MAX_LENGTH } from '@indx-workspace/contracts/setup';
 
 import { MAX_REQUEST_BODY_BYTES } from '../agents/http';
+import { AgentId, PrincipalId, WorkspaceId } from '../newtypes';
 
 /** The most bytes one JSON code unit can take on the wire: the `\uXXXX` escape. */
 const JSON_WORST_CASE_BYTES_PER_CODE_UNIT = 6;
@@ -144,7 +145,7 @@ export interface AgentPointerMoveRow {
   readonly environment: AgentPointerMove['environment'];
   readonly number: number;
   readonly reason: AgentPointerMove['reason'];
-  readonly movedByPrincipalId: AgentPointerMove['movedByPrincipalId'];
+  readonly movedByPrincipalId: string | null;
   readonly movedAt: Date;
 }
 
@@ -166,13 +167,13 @@ export function toAgentVersionResource(record: AgentVersionRow): AgentVersionRes
   }
   return {
     id: record.id,
-    agentId: record.agentId,
-    workspaceId: record.workspaceId,
+    agentId: AgentId.fromStore(record.agentId),
+    workspaceId: WorkspaceId.fromStore(record.workspaceId),
     number: record.number,
     summary: record.summary,
     via: record.via,
     body: body.data,
-    createdByPrincipalId: record.createdByPrincipalId,
+    createdByPrincipalId: PrincipalId.fromStore(record.createdByPrincipalId),
     createdAt: record.createdAt.toISOString(),
   };
 }
@@ -192,7 +193,8 @@ export function toAgentPointerMove(record: AgentPointerMoveRow): AgentPointerMov
     environment: record.environment,
     number: record.number,
     reason: record.reason,
-    movedByPrincipalId: record.movedByPrincipalId,
+    movedByPrincipalId:
+      record.movedByPrincipalId === null ? null : PrincipalId.fromStore(record.movedByPrincipalId),
     movedAt: record.movedAt.toISOString(),
   };
 }

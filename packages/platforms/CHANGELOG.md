@@ -4,6 +4,12 @@ One heading per release, newest first. Each lists what was **added**, **deprecat
 **removed**; a removal names the release that deprecated it. Released in lock-step with
 `@indx-workspace/contracts`, with the same version.
 
+## 0.6.14 — unreleased
+
+### Changed
+
+- `eject-mastra` gives an agent that names no model `anthropic/claude-sonnet-5-5`, in place of the retired `anthropic/claude-sonnet-4-5`.
+
 ## 0.6.13 — unreleased
 
 ### Changed

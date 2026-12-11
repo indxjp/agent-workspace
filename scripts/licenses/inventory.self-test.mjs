@@ -50,7 +50,7 @@ export function checkExceptionLifecycle({ check, checkContains, field, reg }) {
     'LGPL-3.0-or-later': [{ name: '@img/sharp-libvips-linux-x64', versions: ['1.3.3'] }],
   };
   const beforeExpiry = Date.parse('2026-09-03');
-  const afterExpiry = Date.parse('2027-01-01');
+  const afterExpiry = Date.parse('2027-04-01');
   check(
     'the shipped register clears the real prod tree',
     evaluateInventory(sdkTree, { scope: 'prod', now: beforeExpiry }),
@@ -64,7 +64,7 @@ export function checkExceptionLifecycle({ check, checkContains, field, reg }) {
   checkContains(
     'an expired exception says so',
     field(evaluateInventory(sdkTree, { scope: 'prod', now: afterExpiry }), 'why'),
-    'expired 2026-12-02',
+    'expired 2027-03-02',
   );
   const noExpiryTree = {
     'LGPL-3.0-or-later': [{ name: '@img/sharp-libvips-linux-x64', versions: ['1.3.3'] }],

@@ -193,7 +193,11 @@ export function createAnthropicToolsHandler(requests, toolRequests, bodies = [])
     const tools = Array.isArray(body?.tools) ? body.tools : [];
     const toolNames = tools.map((tool) => tool?.name).filter((name) => typeof name === 'string');
     const messages = Array.isArray(body?.messages) ? body.messages : [];
-    const last = messages.at(-1);
+    // The turn being answered: the last message that is not a mid-conversation `system` message.
+    // Claude Code appends its per-turn context as one after the user's message for models that
+    // take them (claude-sonnet-5-5 does; claude-sonnet-4-5 did not), so `messages.at(-1)` would
+    // read that, see no question and no tool result, and answer without calling the tool.
+    const last = messages.filter((message) => message?.role !== 'system').at(-1);
     const blocks = last?.role === 'user' ? blocksOf(last) : [];
     const result = blocks.find((block) => block?.type === 'tool_result');
     const nonce = lastNonce(messages);

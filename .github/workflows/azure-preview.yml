@@ -23,9 +23,9 @@ on:
         type: choice
         options: [apply, destroy]
       enable_dynamic_sessions:
-        description: Provision the billable custom-container sandbox pool
+        description: Provision the billable custom-container sandbox pool (bills 24/7 while it exists)
         required: true
-        default: true
+        default: false
         type: boolean
       session_pool_generation:
         description: Optional 1-8 lowercase alphanumeric token to blue/green replace the Dynamic Sessions pool

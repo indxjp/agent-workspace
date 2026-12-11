@@ -12,6 +12,7 @@ import { describeLifetime } from './launcher-deadlines';
 import { launcherSettings, type LauncherSettings } from './launcher-settings';
 import { prepareRuntime } from './launcher-prepare';
 import { executeHeldRun } from './launcher-execution';
+import { RUN_LEASE_TTL_MS } from './cancellation-watch';
 
 export { type RunnerLauncherOptions, type RuntimeWorkspaceLifecycle } from './launcher-contract';
 
@@ -66,16 +67,19 @@ async function launchRuntime(
     // credential is still live", docs/adr/SDK-03-RUN-235-*.md). So nothing is sent, the
     // credential this launch minted is revoked, and the run is finalised through the same
     // `conclude` as every other outcome. `releaseLiveRun` still runs in the `finally` below.
-    if (!(await store.markRunning(runId))) {
+    // The same step claims the run's lease for this launch (ADR-0151-FU-1440 D2 Q2).
+    const lease = { token: settings.ids.newId(), ttlMs: RUN_LEASE_TTL_MS };
+    if (!(await store.markRunning(runId, lease))) {
       await abandonInterruptedLaunch(store, options, context, startedAtMs, target);
       return;
     }
-    // From here until this launch writes its own stop, a stop committed by anyone else (an
-    // interrupt served by a replica that does not hold this run) stops the runtime. The
-    // `queued` window before this point is `markRunning`'s, above.
+    // From here until this launch writes its own stop, the watch renews the lease, and a stop
+    // committed by anyone else (an interrupt served by a replica that does not hold this run)
+    // stops the runtime. The `queued` window before this point is `markRunning`'s, above.
     const watch = watchHeldRun(
       store,
       runId,
+      lease,
       settings.cancellationWatchIntervalMs,
       interrupted,
       () => signalRuntimeInterrupt(base, runId, runtimeHeaders, settings.doFetch),
@@ -95,6 +99,7 @@ async function launchRuntime(
       startedAtMs,
       interrupted,
       watch,
+      leaseToken: lease.token,
       maxRunDurationMs,
       lifetimeLabel,
     });

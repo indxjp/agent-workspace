@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { PrincipalId } from '@indx-workspace/contracts';
 import type { EndpointClientResource } from '@indx-workspace/contracts/endpoint-clients';
 import { createInMemoryAgentVersionStoreProvider } from '../agent-versions/memory-store';
 import { versionRequest } from '../agent-versions/fixtures';
@@ -13,7 +14,7 @@ import { buildPortableProject, type PortableProjectSources } from './project';
 
 export const WORKSPACE = '66666666-6666-4666-8666-666666666666';
 
-export const PRINCIPAL = '36377a6a-7a0b-4610-8efc-d31547dcc38a';
+export const PRINCIPAL = PrincipalId.parse('36377a6a-7a0b-4610-8efc-d31547dcc38a');
 
 export const SECRET_SENTINEL = 'sk-sentinel-DO-NOT-LEAK-0123456789';
 

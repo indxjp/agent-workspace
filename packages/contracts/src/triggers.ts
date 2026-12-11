@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { IsoDateTimeSchema, UuidSchema } from './identifiers.js';
+import { asAgentId, asPrincipalId, IsoDateTimeSchema, UuidSchema } from './identifiers.js';
 import { IDENTITY_SUBJECT_MAX_LENGTH } from './identity-assertion.js';
 import { NAME_KEY_PATTERN } from './project-file.js';
 import { MAX_PROMPT_CHARS, outputSchemaViolation } from './runs.js';
@@ -103,14 +103,14 @@ export const TriggerResourceSchema = z
     id: UuidSchema,
     name: TriggerNameSchema,
     kind: z.enum(TRIGGER_KINDS),
-    agentId: UuidSchema,
+    agentId: asAgentId(UuidSchema),
     prompt: z.string(),
     cron: z.string().min(1).nullable(),
     timezone: z.string().min(1).nullable(),
     enabled: z.boolean(),
     outputSchema: TriggerOutputSchemaSchema.nullable(),
     subject: TriggerSubjectSchema.nullable(),
-    ownerPrincipalId: UuidSchema,
+    ownerPrincipalId: asPrincipalId(UuidSchema),
     hasSecret: z.boolean(),
     hasZoomSecretToken: z.boolean(),
     lastFiredAt: IsoDateTimeSchema.nullable(),

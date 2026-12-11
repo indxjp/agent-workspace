@@ -1,3 +1,4 @@
+import { AgentId, PrincipalId, WorkspaceId } from '@indx-workspace/contracts';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -436,18 +437,18 @@ describe('resolveNamedAssignments', () => {
 });
 
 describe('projectProvidedGroups', () => {
-  const AGENT_ID = 'agent-1';
+  const AGENT_ID = AgentId.parse('00000000-0000-4000-8000-0000000000a1');
   function project(overrides: Partial<ProjectResource>): ProjectResource {
     return {
       id: 'p1',
-      workspaceId: 'w1',
+      workspaceId: WorkspaceId.parse('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
       name: 'Support',
       instructions: null,
       defaultAgentId: AGENT_ID,
       defaultModelConnectionId: null,
       defaultModel: null,
       visibility: 'workspace',
-      ownerPrincipalId: 'principal-1',
+      ownerPrincipalId: PrincipalId.parse('a1a1a1a1-0000-4000-8000-000000000004'),
       createdBy: 'u1',
       archivedAt: null,
       createdAt: new Date(0).toISOString(),
@@ -464,7 +465,11 @@ describe('projectProvidedGroups', () => {
     const groups = projectProvidedGroups(
       [
         project({ id: 'p1', name: 'Support', fileIds: ['f1'], mcpServerIds: ['c1'] }),
-        project({ id: 'p2', name: 'Other agent’s project', defaultAgentId: 'agent-2' }),
+        project({
+          id: 'p2',
+          name: 'Other agent’s project',
+          defaultAgentId: AgentId.parse('00000000-0000-4000-8000-0000000000a2'),
+        }),
       ],
       AGENT_ID,
       files,

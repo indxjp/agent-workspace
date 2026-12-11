@@ -45,6 +45,9 @@ on:
       - scripts/release/**
       - infra/release/**
       - tests/e2e/build-deploy-journey/**
+      # The journey's tool-calling fake model, which it serves as api.anthropic.com.
+      - tests/e2e/tool-sandbox-provider.mjs
+      - tests/journey/fake-anthropic-tools.mjs
       - packages/platforms/**
       - packages/aw/src/commands/platforms**
       - packages/cli/src/publish/**
@@ -188,7 +191,7 @@ jobs:
             exit 0
           fi
           # A release PR changes what a release ships or verifies, or this journey itself.
-          pattern='^(docs/release/|scripts/release/|infra/release/|tests/e2e/build-deploy-journey/|\.github/workflows/journey-live\.yml$)'
+          pattern='^(docs/release/|scripts/release/|infra/release/|tests/e2e/build-deploy-journey/|tests/e2e/tool-sandbox-provider\.mjs$|tests/journey/fake-anthropic-tools\.mjs$|\.github/workflows/journey-live\.yml$)'
           changed="$(git diff --name-only origin/main...HEAD)"
           if grep -Eq "$pattern" <<<"$changed"; then
             echo "applies=true" >> "$GITHUB_OUTPUT"

@@ -42,7 +42,7 @@ export function record(overrides: Partial<FakeRequestRecord>): FakeRequestRecord
     at: '2026-10-02T00:00:00.000Z',
     method: 'POST',
     path: '/v1/messages',
-    model: 'claude-sonnet-4-5',
+    model: 'claude-sonnet-5-5',
     stream: true,
     reply: `Fake Anthropic reply to ${NONCE}: the generated project answered.`,
     apiKey: KEY,

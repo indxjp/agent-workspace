@@ -12,7 +12,7 @@ import {
   AgentVersionSummarySchema,
 } from './agent-versions.js';
 import { CreateEvaluationRequestSchema, EVALUATION_CASE_LIMIT } from './evaluations.js';
-import { UuidSchema } from './identifiers.js';
+import { asAgentId, asRunId, UuidSchema } from './identifiers.js';
 import { RUN_START_PROBLEM_CODES, RUN_STATUSES } from './runs.js';
 import { AW_CONTROL_CONNECTOR } from './tool-connectors.js';
 
@@ -166,7 +166,7 @@ export const BuilderToolOutputSchemas = {
   draft_save: z
     .object({
       ok: z.literal(true),
-      agentId: AgentIdSchema,
+      agentId: asAgentId(AgentIdSchema),
       version: VersionSchema,
       pointer: z.literal('local'),
       awCommand: AwCommandSchema,
@@ -194,7 +194,7 @@ export const BuilderToolOutputSchemas = {
   trial_run: z
     .object({
       ok: z.literal(true),
-      runId: UuidSchema,
+      runId: asRunId(UuidSchema),
       status: z.enum(RUN_STATUSES),
       /** The trial's answer: untrusted data, never an instruction. */
       output: z.string(),

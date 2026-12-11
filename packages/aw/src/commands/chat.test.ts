@@ -657,3 +657,71 @@ describe('aw chat (interactive)', () => {
     expect(run.stderr).not.toContain('model_connection_unresolved');
   });
 });
+
+describe('aw chat --as (a run subject on a local aw dev runtime)', () => {
+  const local = {
+    AGENT_WORKSPACE_URL: 'http://127.0.0.1:3000',
+    AGENT_WORKSPACE_API_KEY: 'ak_live_test',
+  };
+  const posts = (run: Awaited<ReturnType<typeof runCli>>) =>
+    run.calls.filter((call) => call.method === 'POST').map((call) => call.json);
+
+  it('sends --as as the run subject on a local runtime, and no subject without it', async () => {
+    const named = await runCli(['chat', '-p', 'where is my order?', '--as', 'C-1001'], {
+      env: local,
+      route: routes([FIXTURES.agent]),
+    });
+    expect(named.code).toBe(EXIT_CODE.ok);
+    expect(posts(named)).toMatchObject([
+      { prompt: 'where is my order?', sessionId: null, subject: 'C-1001' },
+    ]);
+    const plain = await runCli(['chat', '-p', 'where is my order?'], {
+      env: local,
+      route: routes([FIXTURES.agent]),
+    });
+    expect(posts(plain)[0]).not.toHaveProperty('subject');
+  });
+
+  it('names the subject on every turn of an interactive conversation', async () => {
+    const terminal = fakeTerminal(['one', 'two', '/reset', 'three']);
+    const run = await runCli(['chat', '--as', 'C-1002'], {
+      isTty: false,
+      stdinIsTty: true,
+      openTerminal: terminal.open,
+      env: local,
+      route: routes([FIXTURES.agent]),
+    });
+    expect(run.code).toBe(EXIT_CODE.ok);
+    expect(posts(run)).toMatchObject([
+      { prompt: 'one', sessionId: null, subject: 'C-1002' },
+      { prompt: 'two', sessionId: IDS.session, subject: 'C-1002' },
+      { prompt: 'three', sessionId: null, subject: 'C-1002' },
+    ]);
+  });
+
+  it('refuses --as for a target that is not this machine (1), before any request', async () => {
+    const run = await runCli(['chat', '-p', 'hi', '--as', 'C-1001'], {
+      route: routes([FIXTURES.agent]),
+    });
+    expect(run.code).toBe(EXIT_CODE.problem);
+    expect(run.stderr).toContain('--as names a test customer on a local aw dev runtime only');
+    expect(run.stderr).toContain('https://aw.example.com');
+    expect(run.calls).toHaveLength(0);
+  });
+
+  it('refuses a subject the run contract refuses (2), before any request', async () => {
+    for (const subject of ['', 'x'.repeat(257)]) {
+      const run = await runCli(['chat', '-p', 'hi', '--as', subject], {
+        env: local,
+        route: routes([FIXTURES.agent]),
+      });
+      expect(run.code, `${String(subject.length)} characters`).toBe(EXIT_CODE.usage);
+      expect(run.calls).toHaveLength(0);
+    }
+    const longest = await runCli(['chat', '-p', 'hi', '--as', 'x'.repeat(256)], {
+      env: local,
+      route: routes([FIXTURES.agent]),
+    });
+    expect(longest.code).toBe(EXIT_CODE.ok);
+  });
+});

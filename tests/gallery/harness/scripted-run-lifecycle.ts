@@ -1,3 +1,4 @@
+import { AgentId, RunId, SessionId } from '@indx-workspace/contracts';
 import {
   RunApprovalRequestSchema,
   StartRunRequestSchema,
@@ -27,7 +28,7 @@ export type ScriptedStart = {
 };
 
 export function createScriptedRunLifecycle(
-  agent: { readonly id: string },
+  agent: { readonly id: AgentId },
   files: Map<string, Uint8Array>,
   settings: {
     readonly script: Script;
@@ -63,8 +64,8 @@ export function createScriptedRunLifecycle(
   };
 
   async function begin(body: ScriptedStart): Promise<RunResource> {
-    const runId = randomUUID();
-    const sessionId = body.sessionId ?? randomUUID();
+    const runId = RunId.parse(randomUUID());
+    const sessionId = SessionId.parse(body.sessionId ?? randomUUID());
     const outputSchema = body.outputSchema ?? null;
     const subject = body.subject ?? null;
     const approved = body.approvedToolCalls ?? [];

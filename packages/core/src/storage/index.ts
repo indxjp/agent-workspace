@@ -70,6 +70,7 @@ export {
 // deployment uses; re-exporting their values here would load every cloud library with this barrel
 // (the storage design, §02). Their types cost nothing at run time.
 export { openObjectStore, openRootObjectStore, type OpenObjectStoreOptions } from './open.js';
+export { storageBackend } from './backend-kinds.js';
 export {
   ConnectionStoreError,
   openConnectionStore,

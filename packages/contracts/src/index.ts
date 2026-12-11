@@ -8,7 +8,17 @@
  * Nothing here depends on a database, a framework, or a runtime other than `zod`; the package is
  * importable from a browser, a Node service, and an edge runtime alike.
  */
-export { IsoDateTimeSchema, UUID_PATTERN, UuidSchema, isUuid } from './identifiers.js';
+export {
+  IsoDateTimeSchema,
+  UUID_PATTERN,
+  UuidSchema,
+  isUuid,
+  AgentId,
+  PrincipalId,
+  RunId,
+  SessionId,
+  WorkspaceId,
+} from './identifiers.js';
 export {
   ApiProblemBareCodeSchema,
   ApiProblemDetailSchema,

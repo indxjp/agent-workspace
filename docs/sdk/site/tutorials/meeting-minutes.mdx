@@ -487,7 +487,12 @@ key; how the gallery tests a use case, and what each tier proves, is on the
     # which signs the createTask caller
     aw files upload transcripts/2026-10-02_生産会議.txt data/transcripts/2026-10-02_生産会議.txt
     aw push --yes
+    aw chat meeting-minutes --as "伊藤 美咲" -p "transcripts/2026-10-02_生産会議.txt の議事録を作ってください"
     ```
+    `--as "伊藤 美咲"` names the clerk who keeps the minutes, the tracker's test person, as the run's
+    `subject`, so the tracker's identity assertion carries her; without it the run is refused with
+    `connector_identity_unsupported`. `aw chat --as` works only against the local `aw dev` runtime;
+    in production your backend starts the run with an API key and `runs.start({ subject })`.
     The grant on `transcripts` resolves once a file is uploaded into it, so the folder needs no `aw files mkdir`. If `aw dev` refused the agent with `agent_definition_references_missing [file:transcripts]` before the upload, `aw push --yes` syncs it, and so does saving the agent file again.
   </Step>
   <Step title="Check that the run may execute the date script">

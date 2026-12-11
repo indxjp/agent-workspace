@@ -56,7 +56,7 @@ export const CliTokenResponseSchema: z.ZodReadonly<z.ZodObject<{
             viewer: "viewer";
             guest: "guest";
         }>;
-        id: z.ZodString;
+        id: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         slug: z.ZodString;
         name: z.ZodString;
         publicSharingEnabled: z.ZodBoolean;

@@ -105,7 +105,7 @@ provider is configured), and the catalog entry whose demo the visitor chose. The
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `workspaceId` | `string` | Yes |  |
+| `workspaceId` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
 | `workspaceSlug` | `string` | Yes |  |
 | `role` | `"guest"` | Yes |  |
 | `created` | `false \| true` | Yes |  |
@@ -118,7 +118,7 @@ workspace younger than `DEMO_WORKSPACE_LIFETIME_SECONDS` and the link returned t
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `workspaceId` | `string` | Yes |  |
+| `workspaceId` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
 | `workspaceSlug` | `string` | Yes |  |
 | `role` | `"guest"` | Yes |  |
 | `created` | `false \| true` | Yes |  |

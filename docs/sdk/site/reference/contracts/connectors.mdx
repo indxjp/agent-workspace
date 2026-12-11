@@ -117,7 +117,7 @@ The body of `GET /api/connectors`: every connector of the caller's workspace.
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `id` | `string` | Yes |  |
-| `workspaceId` | `string` | Yes |  |
+| `workspaceId` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
 | `name` | `string` | Yes |  |
 | `transport` | `null \| "http" \| "sse" \| "stdio"` | Yes |  |
 | `command` | `null \| string` | Yes |  |
@@ -127,7 +127,7 @@ The body of `GET /api/connectors`: every connector of the caller's workspace.
 | `hasCredential` | `false \| true` | Yes | Whether a credential is on file — never the credential itself. |
 | `enabled` | `false \| true` | Yes |  |
 | `createdBy` | `null \| string` | Yes | Legacy human creator attribution, or `null` when an API-key principal created the row. |
-| `ownerPrincipalId` | `string` | Yes |  |
+| `ownerPrincipalId` | `string & z.core.$brand<"PrincipalId">` | Yes |  |
 | `createdAt` | `string` | Yes |  |
 | `updatedAt` | `string` | Yes |  |
 | `kind` | `undefined \| "mcp" \| "openapi" \| "postgres"` | No |  |
@@ -162,7 +162,7 @@ says whether one is on file and `.strict()` refuses a body that carries the valu
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `id` | `string` | Yes |  |
-| `workspaceId` | `string` | Yes |  |
+| `workspaceId` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
 | `name` | `string` | Yes |  |
 | `transport` | `null \| "http" \| "sse" \| "stdio"` | Yes |  |
 | `command` | `null \| string` | Yes |  |
@@ -172,7 +172,7 @@ says whether one is on file and `.strict()` refuses a body that carries the valu
 | `hasCredential` | `false \| true` | Yes | Whether a credential is on file — never the credential itself. |
 | `enabled` | `false \| true` | Yes |  |
 | `createdBy` | `null \| string` | Yes | Legacy human creator attribution, or `null` when an API-key principal created the row. |
-| `ownerPrincipalId` | `string` | Yes |  |
+| `ownerPrincipalId` | `string & z.core.$brand<"PrincipalId">` | Yes |  |
 | `createdAt` | `string` | Yes |  |
 | `updatedAt` | `string` | Yes |  |
 | `kind` | `undefined \| "mcp" \| "openapi" \| "postgres"` | No |  |

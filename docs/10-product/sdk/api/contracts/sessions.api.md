@@ -30,11 +30,11 @@ export type SessionListResponse = z.infer<typeof SessionListResponseSchema>;
 // @public
 export const SessionListResponseSchema: z.ZodReadonly<z.ZodObject<{
     sessions: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
-        id: z.ZodString;
-        workspaceId: z.ZodString;
-        agentId: z.ZodString;
+        id: z.core.$ZodBranded<z.ZodString, "SessionId", "out">;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
+        agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
         userId: z.ZodNullable<z.ZodString>;
-        ownerPrincipalId: z.ZodString;
+        ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
         projectId: z.ZodNullable<z.ZodString>;
         engineSessionId: z.ZodNullable<z.ZodString>;
         engine: z.ZodNullable<z.ZodEnum<{
@@ -61,11 +61,11 @@ export type SessionResource = z.infer<typeof SessionResourceSchema>;
 
 // @public
 export const SessionResourceSchema: z.ZodReadonly<z.ZodObject<{
-    id: z.ZodString;
-    workspaceId: z.ZodString;
-    agentId: z.ZodString;
+    id: z.core.$ZodBranded<z.ZodString, "SessionId", "out">;
+    workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
+    agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
     userId: z.ZodNullable<z.ZodString>;
-    ownerPrincipalId: z.ZodString;
+    ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
     projectId: z.ZodNullable<z.ZodString>;
     engineSessionId: z.ZodNullable<z.ZodString>;
     engine: z.ZodNullable<z.ZodEnum<{
@@ -87,11 +87,11 @@ export const SessionResourceSchema: z.ZodReadonly<z.ZodObject<{
 // @public
 export const SessionResponseSchema: z.ZodReadonly<z.ZodObject<{
     session: z.ZodReadonly<z.ZodObject<{
-        id: z.ZodString;
-        workspaceId: z.ZodString;
-        agentId: z.ZodString;
+        id: z.core.$ZodBranded<z.ZodString, "SessionId", "out">;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
+        agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
         userId: z.ZodNullable<z.ZodString>;
-        ownerPrincipalId: z.ZodString;
+        ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
         projectId: z.ZodNullable<z.ZodString>;
         engineSessionId: z.ZodNullable<z.ZodString>;
         engine: z.ZodNullable<z.ZodEnum<{

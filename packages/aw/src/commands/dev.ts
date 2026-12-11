@@ -28,7 +28,7 @@ async function runDev(context: LocalCommandContext): Promise<void> {
   const logFile = path.join(cwd, '.aw', 'logs', 'runtime.log');
   const agents = loaded?.agents ?? [];
   const surfaces = agents.flatMap((agent) => agent.body.surfaces.map(({ name }) => name));
-  // BH061-072: stopping takes seconds (up to the 10 s grace); say so at once, on a line of its own
+  // BH061-072: stopping takes seconds (up to the 15 s grace); say so at once, on a line of its own
   // rather than after the terminal's `^C`.
   const onInterrupt = (): void => {
     io.stderr('\nstopping the local runtime…\n');

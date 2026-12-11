@@ -5,6 +5,7 @@
  * in a unit test) and why the Instructions field's `<textarea>` has to be spelled so a source scan
  * cannot see it.
  */
+import { AgentId, PrincipalId, WorkspaceId } from '@indx-workspace/contracts';
 import { readFileSync } from 'node:fs';
 
 import { createElement } from 'react';
@@ -22,6 +23,8 @@ import {
 } from './resource-editor';
 import type { CatalogModel } from '../models/catalog';
 import type { ModelCatalogState } from '../models/model-selector';
+
+const AGENT_A1 = AgentId.parse('00000000-0000-4000-8000-0000000000a1');
 
 describe('AgentsListScreen', () => {
   it('renders the page head before the fetch effect has run (server / initial render)', () => {
@@ -571,7 +574,7 @@ describe('ProjectProvidedResources', () => {
   it('renders nothing while projects are still loading', () => {
     const html = renderToStaticMarkup(
       createElement(ProjectProvidedResources, {
-        agentId: 'a1',
+        agentId: AGENT_A1,
         projectsState: { kind: 'loading' },
         files: null,
         connectors: null,
@@ -583,7 +586,7 @@ describe('ProjectProvidedResources', () => {
   it('renders nothing when no project uses this agent as its default agent', () => {
     const html = renderToStaticMarkup(
       createElement(ProjectProvidedResources, {
-        agentId: 'a1',
+        agentId: AGENT_A1,
         projectsState: { kind: 'ready', projects: [] },
         files: null,
         connectors: null,
@@ -595,20 +598,20 @@ describe('ProjectProvidedResources', () => {
   it('renders the project name and its file/connector names read-only, with no editing control', () => {
     const html = renderToStaticMarkup(
       createElement(ProjectProvidedResources, {
-        agentId: 'a1',
+        agentId: AGENT_A1,
         projectsState: {
           kind: 'ready',
           projects: [
             {
               id: 'p1',
-              workspaceId: 'w1',
+              workspaceId: WorkspaceId.parse('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
               name: 'Support project',
               instructions: null,
-              defaultAgentId: 'a1',
+              defaultAgentId: AGENT_A1,
               defaultModelConnectionId: null,
               defaultModel: null,
               visibility: 'workspace',
-              ownerPrincipalId: 'principal-1',
+              ownerPrincipalId: PrincipalId.parse('a1a1a1a1-0000-4000-8000-000000000004'),
               createdBy: 'u1',
               archivedAt: null,
               createdAt: new Date(0).toISOString(),
@@ -635,7 +638,7 @@ describe('AgentResourcesEditor', () => {
   it('renders all four resource groups in order: files, skills, connectors, then project-provided', () => {
     const html = renderToStaticMarkup(
       createElement(AgentResourcesEditor, {
-        agentId: 'a1',
+        agentId: AGENT_A1,
         assignments: { files: [], skillIds: [], connectorIds: [], storageGrants: [] },
         permissions: WRITE_ALLOWED,
         catalogsState: { kind: 'loading' },
@@ -654,7 +657,7 @@ describe('AgentResourcesEditor', () => {
   it('surfaces a catalog load failure as an alert rather than silently mislabelling every grant missing', () => {
     const html = renderToStaticMarkup(
       createElement(AgentResourcesEditor, {
-        agentId: 'a1',
+        agentId: AGENT_A1,
         assignments: {
           files: [{ fileId: 'f1', access: 'read' }],
           skillIds: [],

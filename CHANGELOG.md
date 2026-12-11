@@ -465,6 +465,91 @@ login`. `aw deploy` refuses a state bucket owned by another project, stops a des
   about 21 hours) under the same `webhook-id`.
 - `contracts`: the route table lists `webhooks.list`, `webhooks.create` and `webhooks.remove`, and
   the OpenAPI document carries them.
+- In an Agent Store demo, a write tool a seed declares as recorded now keeps the change once the
+  visitor approves the paused call: the platform writes it into the visitor's own records stand-in
+  before the continuation run starts, so the next read in that demo workspace returns it, no other
+  visitor's workspace sees it, and it is deleted with the workspace. A write nobody approved, or
+  whose arguments are not a valid calendar event, task, access change or booking, changes nothing
+  and is answered with a typed error (ADR-0169).
+- The Agent Store's verification workspace now keeps an approved write to a demo records stand-in
+  as a visitor's demo does: `PUT /api/demo/verification/{workspaceId}` marks the workspace it fills
+  (`workspaces.demo_verification_at`, migration 0110, set on the first fill only), so the real-model
+  verification and the daily production test see the change after approval. No other ordinary
+  workspace keeps one (ADR-0169).
+- The marketing site (lp.agentworkspace.indx.jp) introduces the Agent Store: its live agents by area
+  of work, how a store agent is tried, customized and installed, an agent's listing, the example
+  apps' handwritten line counts and the seven docs chapters in order. Its entries, counts and line
+  counts are read from the store catalog when the site is built (`scripts/sites/store-data.mjs`).
+- The marketing site has a Japanese version under `/ja/`, built from the English pages and the
+  strings in `sites/lp/_i18n/ja/` (`scripts/sites/i18n.mjs`); a header switch moves between the
+  two, and `tests/sites/i18n.test.ts` fails when an English string has no Japanese one.
+- A skill script can import the built-in table reader by its package path,
+  `@indx-workspace/builtin-skills/office-reader/scripts/lib/table.mjs`. It reads a CSV (strict
+  RFC 4180) or an `.xlsx` sheet into typed rows, with whole, decimal and date columns, and refuses a stray
+  quote, a row of the wrong width, an unreadable number, an `.xlsx` error cell, a number that is only
+  part of a merged range or a date cell outside a `date` column, naming the row, the column and the
+  value. Its companion `lib/cli.mjs` parses the script's arguments and prints the result or a typed
+  refusal. `run_skill_script` resolves the package path to the placed `office-reader` skill, so the
+  same import works in the repository and in a run. It refuses a skill that is not byte for byte
+  the shipped one (ADR-0173).
+- office-reader's `.xlsx` output lists each sheet's date-formatted cells (`dates`) and error cells
+  (`errors`), and says whether the workbook uses the 1904 date system (`date1904`). An error cell's
+  value is now the error's text (`#DIV/0!`) instead of `null`.
+- A second built-in skill, `office-writer`, writes Word (`.docx`), PowerPoint (`.pptx`) and Excel
+  (`.xlsx`) files from a typed JSON model: headings, paragraphs, lists and tables; slides with a
+  title, bullets and a table; sheets of typed cells, dates included. Its one script runs through
+  `run_skill_script`, so each write waits for approval, and it never replaces an existing file
+  (ADR-0167).
+- `run_skill_script` can hand a script the answer of an earlier tool call of the same run: the model
+  passes `input: { fromToolUse: "<tool call id>" }`, and the engine writes that answer, exactly as
+  the model received it, to a file the script can read and cannot change, named in
+  `SKILL_SCRIPT_INPUT`. The model no longer copies a tool's records into the arguments, where it
+  could alter them and where 8 KiB was the limit. An id the run received no answer to, an error
+  answer and an answer over 2 MiB are refused. A continuation of an approval also holds the answers
+  of the session it resumes, so an approved call runs on the answer its approved id names. A
+  subagent's answers are never handed to a script. The same on every engine that offers the tool
+  (ADR-0176).
+- A skill script can import the built-in public-source reader,
+  `@indx-workspace/builtin-skills/office-reader/scripts/lib/public-source.mjs`. It returns the
+  answer's `asOf` and its records as `{ id, ...fields }`, and refuses an answer that is not the
+  public-source tool's, a cut one (`truncated: true`), a record without an id and a repeated id.
+- Agent Store: Policy Q&A (policy-qa) and NDA checker (nda) are live, each with a passing real-model (R1) record for
+  its current source, JA and EN recordings of its moment made against the scripted model, and screenshots of its
+  result.
+- Agent Store: Meeting prep brief (meeting-prep), Deal risk monitor (deal-risk), SLA watcher (sla-watch), Stand-up
+  digest (standup), Project status (project-status) and Attendance check (attendance) are live, each with a passing
+  real-model (R1) record for its current source, JA and EN recordings of its moment made against the scripted model,
+  and screenshots of its result.
+- Agent Store: FAQ chat (faq-bot), Market research (market), Inspection report checker (inspection), Ad compliance
+  (ad-compliance), Expense audit (expense), Invoice matching (invoice), Counterparty screening (screening), Screening
+  assistant (screening-hr) and Code reviewer (code-review) are live, each with a passing real-model (R1) record for its
+  current source, JA and EN recordings of its moment made against the scripted model, and screenshots of its result.
+- Agent Store: Budget variance (budget), Incident triage (incident), Onboarding flow (onboarding) and Access requests
+  (account-requests) are live, each with a passing real-model (R1) record for its current source, JA and EN
+  recordings of its moment made against the scripted model, and screenshots of its result. The recordings of the
+  entries that write a record behind approval use a records stand-in that keeps a write only once it is approved.
+- Agent Store: Proposal drafter (proposal), Returns desk (returns), New-joiner guide (newcomer), Document
+  translator (translator), Terminology checker (glossary), Work instruction writer (work-instruction),
+  Interview summary (interview), Release notes (release-notes) and Announcement writer (announce) are live,
+  each with a passing real-model (R1) record for its current source, JA and EN recordings of its moment made
+  against the scripted model, and screenshots of its result. The recordings of the document entries run the
+  real `office-writer` script after the approval, so the Word or PowerPoint file they show is one it wrote.
+- Agent Store: Privacy impact (privacy) is live, with a passing real-model (R1) record for its current source, JA
+  and EN recordings of its moment made against the scripted model (the real `office-writer` script renders the
+  Word assessment after the approval), and screenshots of its result. Its page no longer asks when it will be
+  available.
+- The Agent Store's Try it section draws an entry's result charts (ADR-0168) under the answer: the
+  catalog entry's demo declares the run's output schema, the demo chat asks for it and keeps the
+  typed answer, and a recorded turn keeps it too, so its replay draws the same charts. The budget
+  entry declares its schema.
+- Agent Store catalog: a live entry may carry `next: { source, demo }`, a rebuild staged in its own `use-cases/<slug>`.
+  The staging deploy seeds the rebuild and the real-model verification (R1) runs on it, while visitors and the
+  promotion check keep the current source. A repoint that moves `next` into place keeps the record R1 made, so the
+  entry is never live without a passing record for its current source (ADR-0174).
+- `PUT /api/demo/verification/{workspaceId}` (Agent Store operator route, `AW_DEMO_OPERATOR_TOKEN` bearer) copies
+  every seeded demo template into an ordinary workspace exactly as a visitor's demo copy is made, so the real-model
+  verification (R1) and the daily production test run what a visitor gets. A visitor's demo workspace, a template or
+  a workspace with no Owner is refused.
 
 ### Changed
 
@@ -829,6 +914,98 @@ login`. `aw deploy` refuses a state bucket owned by another project, stops a des
   every visitor shared one rate-limit bucket and runnable public links refused to run, and a
   malformed idle stop meant no run limit, so a Cloudflare Container could stop in the middle of a
   run. Unset values and `0` for the proxy count work as before.
+- Next.js is 16.4.6 in the web app, the app kit, embedded and the examples, and the app kit
+  template pins it, so a generated app no longer ships Next.js 16.4.3 (GHSA-mfr8-8qww-v76h,
+  GHSA-vc7v-qv4w-wrv8).
+- CI runs only what a change reaches. A `plan` job asks `nx affected` (task-based, with
+  `production` and `code` inputs) which of build, typecheck and lint, and which test shards, a
+  pull request or merge-queue group needs, and `CI success` accepts a skipped job only where the
+  plan said so. The root `tests/` tree is split into Nx projects with declared inputs
+  (`pnpm test-inputs:check`), its files run in parallel except the two `next dev` suites, and
+  the assertions about the committed tree moved into `pnpm docs:check` and the new
+  `pnpm policy:check`. ADR-0053 Amendments 2026-11-19 to 2026-11-19f record each step and where
+  every moved or removed test's guarantee remains.
+- Main's push, the nightly, merge-queue groups and same-repository pull requests may write the Nx
+  remote cache; fork pull requests stay read-only (ADR-0110 Amendment 2026-11-19). The cache
+  server must be redeployed after this change merges (docs/40-operate/operations/ci.md, "Remote
+  cache rollout"). The server's own defaults stay main-only; `infra/nx-cache/deploy-gcp.sh` sets
+  the wider policy and refuses to unless the repository's fork pull request settings are off.
+- The Isolation kind lanes and dependency audit leave the pull request, journey-live, Helm and
+  internal checks run only under their paths, and Dependabot opens grouped updates weekly. A
+  weekly `ci-budget.yml` holds CI minutes and wall clock to the budget in
+  `docs/40-operate/operations/ci-budget.md`, measured by the new
+  `node scripts/ci/metrics/report.mjs`.
+- The README and the developer docs describe the release as it ships: the Agent Store and its
+  install path (a new "Agent Store" page), what sets Agent Workspace apart and where to check each
+  claim, the seven-chapter reading order, `aw dev status` and `aw dev stop`, the console password
+  that is never printed, Cloud Run's live-verified sandbox, the `kubernetes` and `vercel`
+  `aw deploy` targets, and Claude on Vertex AI as a model provider. Pages that pinned fixed 0.6.9
+  issues as known problems no longer do.
+- An evaluation case's `judge` now grades the run, not only its answer: the judge prompt also holds,
+  as evidence, every tool call of the run with its input and status (`completed`, `error`, `failed`
+  or `no_result`), the call the run stopped on for approval, and the run's structured output, each
+  always present and `(none)` when empty (ADR-0175). A rubric can therefore check the content of a
+  paused `Write`, the arguments of a gated call, or that a tool was not called. The evidence is
+  JSON with `<`, `>` and `&` escaped, so nothing in it can close its section, and the judge's system
+  instruction names it as data, never instructions. A section tag inside the answer, the input or
+  the rubric reaches the judge as inert `&lt;…&gt;` text, so a reply cannot forge a section. Each call, the paused call and the structured
+  output are cut at 8,000 characters with a marker, and the calls together at 32,000. `aw eval`, the
+  SDK and the Builder use the same server path; the evaluation contracts are unchanged.
+- A failed real-model verification record (R1, the daily production test) now says what the turn
+  did: the tools it called in order, the calls that waited for a person and the engine's stop
+  reason, and an approval moment says whether the write ran without approval, was called but refused
+  or failed, or was never called.
+  The evidence keeps no transcript, so this is what tells a gate that did not hold from an agent
+  that stopped early.
+- The project form, a project's detail screen and a skill's detail screen are in Japanese for a
+  Japanese reader: the project form's fields, hints, visibility choices, default agent and default
+  model (on the create form and the detail screen), the detail screen's heading, archived notice,
+  assigned resources, Cancel and Save changes, the archive and restore section and its
+  confirmation (including the count of affected sessions and runs), the discard-changes prompt,
+  and the skill detail screen's labels, files and revisions line, Back and Save changes. Each
+  screen carries `lang`. Project, agent, file, connector, model connection and skill names, a
+  skill's stored text, the `aw skills publish` command and the server's own messages are shown as
+  they are. English is unchanged (UX-15 in #2086).
+- The Projects, Skills and Connectors screens are in Japanese for a Japanese reader: the Projects
+  list (heading, the archived filter, New project, each row's badges and summary, the empty state
+  and the create form's buttons), the Skills list (heading, the create form, Enabled and Disabled,
+  the empty state), the Connectors list and Add connector (every field, the authentication choices,
+  Test connection, Save and Cancel, and the test result), and the line under the workspace name in
+  the sidebar. Each screen carries `lang`. Project, skill and connector names, transport names and
+  a failed test's server message are shown as they are. English is unchanged (UX-15 in #2086).
+- A launching replica now holds its run under a lease (`runs.lease_token` and
+  `runs.lease_expires_at`, migration 0111, expand only). Its cancellation watch renews the lease
+  every 2 seconds for 10 seconds, so the stale-run sweep fails a `running` run whose replica died
+  once the lease lapses instead of at the maximum run duration, which still bounds every run. Only
+  the lease holder can complete a run or pause it for approval; an interrupt, the sweep and an
+  approval expiry still stop it from any replica. The API is unchanged (ADR-0151-FU-1440).
+- On the Runtimes screen, a registered runtime's disabled reason ("No runtime connection is
+  configured.", "The runtime image is not reachable.") is in Japanese for a Japanese reader. The
+  server still sends the English reason; the screen words it from the entry's connection and image
+  flags, and shows any other reason as it came. English is unchanged (UX-15 in #2086).
+- A new sign-in session no longer carries the unused `role` claim; the role has always been read
+  from the membership on every request. Sessions from earlier releases keep working until they
+  expire. 0.6.13 already accepts a session without the claim, so a rollback to 0.6.13 is safe; a
+  rollback to 0.6.12 or earlier signs people out once.
+- The Agent Store (`examples/store`) looks and reads like an app store: an icon per agent on its
+  area's colour, tiles with a Try button, a featured card, a four-step "How it works" band (find,
+  try, make it yours, install in your cloud), a "What this store shows" band whose handwritten
+  line counts come from the apps benchmark, and a detail page with a facts row, safety labels and
+  the steps from the page to a company's own cloud. Every count still comes from the catalog.
+- Agent Store: ten more live entries (quotation, customer-inquiry, manual-search, cad-drafting, quality-defect,
+  maintenance, ringi-review, excel-consolidation, team-chat, meeting-minutes) carry a passing real-model (R1) record
+  for their current source, so their cards say they were verified with real Claude.
+- Agent Store: service-desk's latest real-model (R1) record, which says what the turn did; the entry stays awaiting a
+  passing record.
+- The budget use case (AN) reads its export with office-reader's built-in table reader and command
+  line (ADR-0173) instead of its own CSV parser. Its numbers on the shipped exports are unchanged.
+  It now also computes an `.xlsx` export (the first sheet) and reads a quoted `"1,000"` as 1000. It
+  refuses an error cell, a date-formatted cell and an amount in merged cells instead of guessing,
+  and prints a refusal as `{ error, message, row?, column?, value? }` on stderr with exit code 1 (2
+  for an unknown option, an option with no value, a threshold that is not a percent or a wrong
+  number of files). The month column must be text (`2026-09`): a month Excel stored as a date is
+  refused, and the agent asks for that column as text. The AN template's skill and instructions
+  describe the same contract, so a new AN entry starts on the reader.
 
 ### Removed
 
@@ -845,6 +1022,8 @@ login`. `aw deploy` refuses a state bucket owned by another project, stops a des
   `PROVISIONAL_PRICES_CHECKED_ON`.
 - The `adopt`, `copy`, `copy-dry-run` and `finalize` stages of the move off the old object naming. They ran on the release after 0.6.11, which this release requires as an upgrade stop. `AW_STORAGE_MIGRATE=off` still turns off the skills adopt pass; any other value runs it.
 - The server no longer reads the old object naming: the catalog service opens, signs, renames and deletes a file or a session-state blob only by its object id, the old per-area session-state blob store is gone, and the storage cleanup lists only the new naming. Its report and `GET /api/cron/storage-cleanup` no longer carry `legacyOrphans`. The upgrade guard of this release proves no row needs the old naming; an old object left in the bucket is never read or removed.
+- The server no longer reads skills in their old forms: a skill's files are read and written only as its catalog rows, and its record, pending delete and built-in digest only from its catalog row. Skills kept as bare objects (`skills/<name>/…`, `skill-revisions/<name>/<n>/…`), and the `skill-meta/`, `skill-deletes/` and `skill-builtin/` objects of earlier releases, are no longer read, moved or deleted. The upgrade guard every install has passed (0.6.13 and later) proves no skill needs them; an object of theirs left in the bucket stays there untouched.
+- The skills adopt pass that ran at start-up, and with it `AW_STORAGE_MIGRATE`, which no longer has any effect.
 
 ### Fixed
 
@@ -1278,6 +1457,69 @@ model_connection_incomplete` naming the field (for example `config.apiVersion`),
   and an agent's memory file was never saved. The switch now allows edits inside the workspace. A
   read-only file grant still keeps its files read-only, a write outside the workspace is still
   refused, and a stored approval rule on `Write` or `Edit` still asks first.
+- Cloud Run sandboxes (`cloud-run-service`, the gcp-cloudrun module) now mirror each run's
+  transcript and offer `search_files`: the runner manager hands every sandbox
+  `AW_SESSION_MIRROR_URL` from the new `RUNTIME_SESSION_MIRROR_URL` setting, and the gateway's
+  internal load balancer serves the control plane's four run routes, so a `none` sandbox reaches
+  them without any new network destination (ADR-0172).
+- First-run setup seeds `claude-sonnet-5-5` (or its newest dated release) as the Anthropic default model, and an agent on the Mastra engine that names no model runs on it. Both used `claude-sonnet-4-5`, which Anthropic retired on 2026-11-30.
+- A visitor's demo workspace, and the verification workspace `PUT /api/demo/verification/{id}` fills, now
+  get a current Test Runtime pass of the deployment's runtime driver when the copy is made: the
+  instance's own current pass, carried with its own expiry, or a Test Runtime run for the workspace
+  when the instance holds none. Before, a run there on any instance but one that had passed Test
+  Runtime itself was refused with `runtime_not_verified`, and the guest cannot run Test Runtime.
+- An evaluation case's `expect.tool` matches a tool called with the engine's prefix: `tool: search_files` now passes when Claude reports `mcp__agent-workspace__search_files`, as a surface's `toolResults` key already did. The prefixed name still matches.
+- `POST /api/agents/:id/platform-exports` and `.../platform-archives` read an assigned skill's files from its catalog rows, where every skill is kept. They read the old bare-object form before, so an exported skill could be reported as having no files.
+- The proposal drafter use case (`use-cases/proposal`) now always finds its sources with
+  `search_files` (in parallel, one call per requirement area) before reading them, and never picks
+  a source by listing the library, so every source its outline cites is one a search found (R1
+  run 44891928173 found no `search_files` call).
+- The returns desk, terminology checker and document translator use cases (`use-cases/returns`,
+  `use-cases/glossary`, `use-cases/translator`) now go on to their approval-gated write in the
+  same turn as the table or translation they show, instead of ending after it, and say which
+  requests ask for the file (R1 run 44985488322 found the write never called).
+- A failed real-model verification record (R1, and the daily production test's maintenance
+  reason) now says whether the turn ended on a question or a statement, never quoting the answer,
+  so an agent that asked for a go-ahead in prose can be told from one that stopped silently.
+- `run_skill_script` now creates each missing folder a script may write (the run's `outputs/` and
+  the read-write directory grants, never a file grant, and nothing under a parent that resolves
+  outside the run directory) before it starts the script. Node's permission model reads a write path that
+  does not exist yet as a single file, so a script could create `outputs/` but write nothing in it:
+  every approved `office-writer` render into a fresh session was refused with
+  `output_not_writable` (R1 run 44985488322).
+- The document drafting use cases `newcomer`, `work-instruction`, `privacy`, `interview`,
+  `release-notes` and `announce` now always find their sources with `search_files` before reading
+  them, and never pick a source by listing the folder (R1 run 44985488322 found no `search_files`
+  call).
+- A failed real-model verification record now names the code each failed call answered with, such
+  as `run_skill_script!(output_not_writable)`, so a record tells why a call failed.
+- Agent Store: a live card says "verified with real Claude" only from a real-model record of the source it runs now
+  (its source hash, generated at build time into `source-hashes.generated.ts`). A record made for another source,
+  such as a rebuild staged as `next` (ADR-0174), no longer changes the card.
+- Refilling the Agent Store's verification workspace (`PUT /api/demo/verification/{workspaceId}`) now brings every
+  copy to its current template: an agent's instructions, permissions and assignments, a skill's files and a stand-in's
+  tools and records are updated in place, and the sample files are reset to the template's (#2407). Before, a refill
+  kept every agent, skill and stand-in an earlier fill had made, so the real-model verification ran against the
+  copies of the first fill. A refill also clears the approved writes the verification stand-ins kept, so each
+  real-model run starts from the seeded records. A visitor's demo keeps its approved writes across a refresh, including
+  one after a deploy that changes the stand-in's code, while the stand-in still records that write.
+- Two demo entries that name the same connector now each get their own stand-in in one workspace (the second is named
+  `<connector>-<entry>`), with their own tools and records. Before, the second entry ran on the first one's stand-in.
+- An Agent Store demo copy now offers its agent the connector tools its first suggested prompt needs. The template
+  seed declares each `openapiTool`'s admitted operations from its own document, and the gallery `mcp()` connectors'
+  read tools answer from the entries' fixtures (past defect reports, the authority matrix, the assignable members).
+  Before, those connectors only offered a `send` stand-in. An `openapiTool`'s writes (`createQuote`, `createCase`,
+  `postComment`, `createTask`, `logResolution`) wait for a person's approval in the copy, as they do on the platform.
+- Store: the landing copy of every entry that is live, or about to go live, no longer carries an FAQ answer saying the agent is not live yet. The detail page already shows a coming-soon entry's status (its badge and launch-notice section), so the copy no longer repeats it, and `tests/store/landing.test.ts` fails when a live entry's copy says it is not live, in Japanese or English.
+- Agent Store: the privacy review use case's sample design memo (`use-cases/privacy`) plants its
+  test member's phone number and email address in the ranges set aside for fiction
+  (`090-0000-2286`, `@example.com`), so the sample-data check that every live entry passes accepts
+  it; the planted personal data is still there for the agent to spot.
+- The sample-data check that refuses a real-looking email address or phone number now runs on
+  every coming-soon entry seeded with its code too, so it fails before that entry's R1 run rather
+  than at its flip.
+- Agent Store: service-desk's first suggested prompt asks for a priority and in-progress status,
+  which its sample records can answer, instead of an owner they name only by an opaque id.
 
 ### Added
 
@@ -1701,6 +1943,39 @@ secret rotate` and `update --redirect-uri`; `/signin?next=` is honoured for same
   still allowed. Other names such as `WEBHOOK_STRIPE_SIGNING_SECRET` stay ordinary secrets. A
   delivery attempt that fails inside the platform (an unreadable secret or run) now counts as a
   failed attempt and ends `failed` after the usual 8 attempts instead of being claimed forever.
+- An approval gate on an MCP connector (`requireApproval: mcp__<connector>__<tool>`) now keeps
+  guarding the write after the connector is renamed, or when a same-named tool connector moves it to
+  its `connector-<id>` key. The gate was stored under the connector's name, so in either case it
+  matched no tool and the write ran without waiting for a person. A save now stores the gate by the
+  connector's id, as it already stored tool rules (a demo template's seed included); a run points every gate at the connector's key in
+  that run, a gate an earlier version stored by name included; and a run in which a gate on one of
+  its connectors would still match none of its tools is refused with `approval_gate_unresolved`
+  instead of starting without the gate (ADR-0145, amendment #2439). A gate an earlier version stored
+  by name, on a connector renamed since, cannot be linked to it: save the agent again with the gate
+  on the new name.
+- A demo copy's approval gates now follow its stand-ins by id. A stand-in that cannot keep the
+  template connector's name (`tracker-incident` when another entry's stand-in holds `tracker`,
+  ADR-0171 D3) kept a gate written on the old name, which matched none of its tools, so the write
+  it guarded (the incident entry's `create_task`, the meeting minutes entry's `createTask`) ran
+  without waiting for a person. The copy now writes each gate on the stand-in's id, and compose
+  points a gate written on a connector's id at the connector's key in the run, as it already did for
+  tool rules.
+- A `deny` that an agent version saved before #1109 holds by an MCP connector's name
+  (`mcp__<connector>__<tool>`) now still denies the connector's tool when a same-named tool
+  connector moves the connector to its `connector-<id>` key: the run adds the connector's key to the
+  rule. In the same case a name-form `autoApprove` or `tools.base` entry is dropped instead of
+  granting the tool connector that now holds the name. Save the agent again to store its rules by
+  connector id, which also keeps them after a rename (#2446).
+- A Claude Agent SDK agent that grants the built-in `office-writer` skill can no longer `Write` or
+  `Edit` a file under `outputs/`. The run's deliverable reaches `outputs/` only through the
+  `office-writer` script, whose `run_skill_script` call waits for a person's approval (ADR-0167 D5,
+  #2388). Its document model is still written to the session folder without asking.
+- Sign-in sessions, workspace-selection and invitation cookies, OIDC sign-in transactions and
+  `aw login` device codes are now verified only with their own purpose key derived from
+  `SESSION_SECRET`. 0.6.13 still accepted a token signed with the raw secret for one release, so an
+  upgrade signed nobody out; that fallback is removed. A deployment upgrading straight from 0.6.12
+  or earlier signs its users out once, and a sign-in, invitation or `aw login` in flight during that
+  upgrade must be started again.
 
 ## 0.1.0 — release candidate
 

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { IsoDateTimeSchema, UuidSchema } from './identifiers.js';
+import { asRunId, IsoDateTimeSchema, UuidSchema } from './identifiers.js';
 
 /** The ratings a visitor may give one run's answer (C19; ADR-0108 SD10, issue #537). */
 export const RUN_FEEDBACK_RATINGS = ['up', 'down'] as const;
@@ -51,7 +51,7 @@ export type RunFeedbackListQuery = z.infer<typeof RunFeedbackListQuerySchema>;
  */
 export const RunFeedbackItemSchema = z
   .object({
-    runId: UuidSchema,
+    runId: asRunId(UuidSchema),
     rating: z.enum(RUN_FEEDBACK_RATINGS),
     comment: z.string().nullable(),
     input: z.string().nullable(),

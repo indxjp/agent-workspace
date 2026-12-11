@@ -60,7 +60,7 @@ test('checks a platform, downloads its bundle and copies the publish command', a
       name,
       instructions: 'Seed',
       modelConnectionId: null,
-      model: 'claude-sonnet-4-5',
+      model: 'claude-sonnet-5-5',
       permissions: {
         readFiles: true,
         writeFiles: false,

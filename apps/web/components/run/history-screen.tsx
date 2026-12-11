@@ -95,8 +95,10 @@ import {
 const CARD = 'rounded-(--radius) border border-border bg-surface shadow-(--shadow)';
 const CALLOUT_DANGER =
   'flex items-start gap-[11px] rounded-(--radius) border border-danger bg-danger-soft p-[14px] text-[13px] text-danger';
+// `max-w-full`: a native <select> is as wide as its longest option, so a long project or agent
+// name pushed the filter row, and the page, past a phone's width.
 const CONTROL =
-  'h-8 rounded-(--radius-sm) border border-border-strong bg-surface px-2.5 text-[13px] text-text focus:border-accent focus:outline-2 focus:-outline-offset-1 focus:outline-accent';
+  'h-8 max-w-full rounded-(--radius-sm) border border-border-strong bg-surface px-2.5 text-[13px] text-text focus:border-accent focus:outline-2 focus:-outline-offset-1 focus:outline-accent';
 const BTN =
   'inline-flex h-8 items-center justify-center gap-[7px] whitespace-nowrap rounded-(--radius-sm) border px-[13px] text-[13px] font-medium no-underline';
 const BTN_DEFAULT = 'border-border-strong bg-surface text-text';
@@ -466,7 +468,7 @@ function FilterBar({
 }>) {
   return (
     <div className="flex flex-wrap items-end gap-3">
-      <label className="text-[13px]">
+      <label className="max-w-full min-w-0 text-[13px]">
         <span className="mb-1 block text-[11.5px] font-semibold tracking-[.04em] text-muted uppercase">
           {strings.searchThisPage}
         </span>
@@ -481,7 +483,7 @@ function FilterBar({
         />
       </label>
 
-      <label className="text-[13px]">
+      <label className="max-w-full min-w-0 text-[13px]">
         <span className="mb-1 block text-[11.5px] font-semibold tracking-[.04em] text-muted uppercase">
           {strings.status}
         </span>
@@ -502,7 +504,7 @@ function FilterBar({
         </select>
       </label>
 
-      <label className="text-[13px]">
+      <label className="max-w-full min-w-0 text-[13px]">
         <span className="mb-1 block text-[11.5px] font-semibold tracking-[.04em] text-muted uppercase">
           {strings.agent}
         </span>
@@ -522,7 +524,7 @@ function FilterBar({
         </select>
       </label>
 
-      <label className="text-[13px]">
+      <label className="max-w-full min-w-0 text-[13px]">
         <span className="mb-1 block text-[11.5px] font-semibold tracking-[.04em] text-muted uppercase">
           {strings.project}
         </span>
@@ -543,7 +545,7 @@ function FilterBar({
       </label>
 
       {showUserFilter ? (
-        <label className="text-[13px]">
+        <label className="max-w-full min-w-0 text-[13px]">
           <span className="mb-1 block text-[11.5px] font-semibold tracking-[.04em] text-muted uppercase">
             {strings.startedBy}
           </span>

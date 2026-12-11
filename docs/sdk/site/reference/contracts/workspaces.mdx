@@ -87,7 +87,7 @@ The body of `GET /api/workspaces/:id` and `POST /api/workspaces`.
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `role` | `"builder" \| "owner" \| "admin" \| "viewer" \| "guest"` | Yes |  |
-| `id` | `string` | Yes |  |
+| `id` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
 | `slug` | `string` | Yes |  |
 | `name` | `string` | Yes |  |
 | `publicSharingEnabled` | `false \| true` | Yes |  |
@@ -103,7 +103,7 @@ the body of `GET /api/workspaces/:id`, and the `201` of `POST /api/workspaces`.
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `role` | `"builder" \| "owner" \| "admin" \| "viewer" \| "guest"` | Yes |  |
-| `id` | `string` | Yes |  |
+| `id` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
 | `slug` | `string` | Yes |  |
 | `name` | `string` | Yes |  |
 | `publicSharingEnabled` | `false \| true` | Yes |  |
@@ -115,7 +115,7 @@ the body of `GET /api/workspaces/:id`, and the `201` of `POST /api/workspaces`.
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | Yes |  |
+| `id` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
 | `slug` | `string` | Yes |  |
 | `name` | `string` | Yes |  |
 | `publicSharingEnabled` | `false \| true` | Yes |  |
@@ -129,7 +129,7 @@ A workspace as `PATCH /api/workspaces/:id` renders it. Dates are ISO-8601 string
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | Yes |  |
+| `id` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
 | `slug` | `string` | Yes |  |
 | `name` | `string` | Yes |  |
 | `publicSharingEnabled` | `false \| true` | Yes |  |

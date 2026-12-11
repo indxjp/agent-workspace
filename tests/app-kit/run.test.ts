@@ -11,10 +11,12 @@ import {
   casesOf,
   ciRunSteps,
   pkcePair,
+  PORT_IN_USE,
   readmeCommands,
   removeWorkDirectory,
   SIGN_IN_PROOF_ROUTE,
   signInProofRoute,
+  startDevOnFreePorts,
   TEMPLATE_CASES,
 } from './run.mjs';
 
@@ -109,5 +111,83 @@ describe('the app-kit E2E helpers (issue #1510)', () => {
     }
     expect(route).toContain('aw.auth.exchange');
     expect(route).toContain('redirect_uri: redirectUri');
+  });
+
+  describe('aw dev on ports another job takes after the check (#2558)', () => {
+    /** The refusal `aw dev` printed in the 9 Dec nightly, word for word. */
+    const REFUSAL =
+      'error: the local runtime cannot start; nothing was started. These ports are not free:\n' +
+      '  port 3500 (web) is already in use: stop the process that holds it, or set environments.local.port in agent-workspace.yaml to a free port below 49152\n';
+
+    /** A stand-in for `startDev`: it exits with `stderr`, or is ready when there is none. */
+    function fakeDev(stderr: string | undefined) {
+      const dev = {
+        output: { stdout: '', stderr: stderr ?? '' },
+        stopped: false,
+        waitFor() {
+          return stderr === undefined
+            ? Promise.resolve()
+            : Promise.reject(new Error(`aw dev exited before it was ready:\n${stderr}`));
+        },
+        stop() {
+          dev.stopped = true;
+          return Promise.resolve();
+        },
+      };
+      return dev;
+    }
+
+    /** Runs the helper over `outcomes`, one per start; returns what it started on and with. */
+    function startWith(outcomes: (string | undefined)[], attempts?: number) {
+      let reserved = 0;
+      const devs: ReturnType<typeof fakeDev>[] = [];
+      const run = startDevOnFreePorts({
+        reserve: () => {
+          reserved += 1;
+          return Promise.resolve({ devEnv: {}, devArgs: ['--port', String(3499 + reserved)] });
+        },
+        start: () => {
+          const dev = fakeDev(outcomes[devs.length]);
+          devs.push(dev);
+          return dev;
+        },
+        until: () => true,
+        ...(attempts === undefined ? {} : { attempts }),
+      });
+      return { run, devs, reserved: () => reserved };
+    }
+
+    it("recognises aw dev's refusal of a port another process holds, and nothing else", () => {
+      expect(PORT_IN_USE.test(REFUSAL)).toBe(true);
+      expect(
+        PORT_IN_USE.test(
+          '  port 3500 (web) cannot be bound on 127.0.0.1, but no process is listening on it',
+        ),
+      ).toBe(false);
+      expect(PORT_IN_USE.test('Error: relation "notes" does not exist')).toBe(false);
+    });
+
+    it('picks fresh ports and starts aw dev again when a port was taken, and stops the refused one', async () => {
+      const { run, devs, reserved } = startWith([REFUSAL, undefined]);
+      const { dev, runtime } = await run;
+      expect(reserved()).toBe(2);
+      expect(runtime.devArgs).toEqual(['--port', '3501']);
+      expect(dev).toBe(devs[1]);
+      expect(devs[0]?.stopped).toBe(true);
+      expect(devs[1]?.stopped).toBe(false);
+    });
+
+    it('throws any other failure at once, with what aw dev printed', async () => {
+      const { run, reserved } = startWith(['Error: the migration failed\n', undefined]);
+      await expect(run).rejects.toThrow('the migration failed');
+      expect(reserved()).toBe(1);
+    });
+
+    it('gives up after the last attempt, with the refusal', async () => {
+      const { run, devs } = startWith([REFUSAL, REFUSAL, REFUSAL, undefined]);
+      await expect(run).rejects.toThrow('port 3500 (web) is already in use');
+      expect(devs).toHaveLength(3);
+      expect(devs.every((dev) => dev.stopped)).toBe(true);
+    });
   });
 });

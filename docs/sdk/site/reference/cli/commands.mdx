@@ -266,10 +266,10 @@ aw feedback [agent] [--negative] [--since <7d|12h>]
 
 ## aw chat
 
-Talk to an agent (a name or an id; the only agent by default) on its local draft, or on a version or environment: interactive on a terminal, one answer with --prompt or piped input
+Talk to an agent (a name or an id; the only agent by default) on its local draft, or on a version or environment: interactive on a terminal, one answer with --prompt or piped input; --as names the customer the run acts for (its subject), on a local aw dev runtime only
 
 ```
-aw chat [agent] [--prompt|-p <text>] [--agent-version <n> | --env local|production]
+aw chat [agent] [--prompt|-p <text>] [--agent-version <n> | --env local|production] [--as <customer-id>]
 ```
 
 ## aw me

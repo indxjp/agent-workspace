@@ -117,7 +117,8 @@ describe('the daily production test', () => {
     expect(calls).toHaveLength(1);
     expect(calls[0]?.body).toEqual({
       state: 'maintenance',
-      reason: 'update did not wait for approval',
+      reason:
+        'update did not wait for approval: it was never called (called: lookup; stop: end_turn; ended on a statement)',
     });
     expect(exitCodeOf(outcome)).toBe(1);
   });
@@ -218,7 +219,11 @@ describe('the nightly sample check', () => {
   });
 });
 
-describe('the command line', () => {
+// Every test here starts the CLI as a Node subprocess, which takes seconds on a busy shared runner
+// (#2536: 5028 ms against vitest's 5 s default).
+const SUBPROCESS_TEST_TIMEOUT_MS = 30_000;
+
+describe('the command line', { timeout: SUBPROCESS_TEST_TIMEOUT_MS }, () => {
   const servers: Server[] = [];
   afterEach(() => {
     for (const server of servers.splice(0)) server.close();

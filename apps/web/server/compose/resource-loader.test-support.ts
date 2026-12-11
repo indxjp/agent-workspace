@@ -1,3 +1,4 @@
+import { PrincipalId, WorkspaceId } from '@indx-workspace/contracts';
 import { type WorkspaceScopeResolver } from '@agent-workspace/core/db';
 import {
   bytesToStream,
@@ -8,8 +9,8 @@ import { createHash } from 'node:crypto';
 import { type ResourceCatalogStoreProvider } from '../storage/store';
 import { createStorageService, type StorageContext, type StorageService } from '../storage/service';
 import { type RunFileSource } from './resource-loader';
-export const WORKSPACE = '22222222-2222-4222-8222-222222222222';
-export const OWNER_PRINCIPAL = '44444444-4444-4444-8444-444444444444';
+export const WORKSPACE = WorkspaceId.parse('22222222-2222-4222-8222-222222222222');
+export const OWNER_PRINCIPAL = PrincipalId.parse('44444444-4444-4444-8444-444444444444');
 
 export const sha256Of = (text: string): string => createHash('sha256').update(text).digest('hex');
 

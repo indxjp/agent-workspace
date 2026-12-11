@@ -1,3 +1,4 @@
+import { AgentId, PrincipalId } from '@indx-workspace/contracts';
 import { randomUUID } from 'node:crypto';
 
 import type { EndpointClientResource } from '@indx-workspace/contracts/endpoint-clients';
@@ -201,9 +202,9 @@ describe('tenant isolation: one 404 for absent, foreign and malformed ids', () =
       workspaceId: OTHER_WORKSPACE,
       name: 'theirs',
       kind: 'a2a-agent',
-      agentIds: [randomUUID()],
+      agentIds: [AgentId.parse(randomUUID())],
       toolNames: null,
-      actsForPrincipalId: 'p',
+      actsForPrincipalId: PrincipalId.parse('a1a1a1a1-0000-4000-8000-000000000005'),
       apiKeyIds: [],
       redirectUris: [],
       oidcAudience: null,
@@ -242,9 +243,9 @@ describe('tenant isolation: one 404 for absent, foreign and malformed ids', () =
       workspaceId: OTHER_WORKSPACE,
       name: 'theirs',
       kind: 'a2a-agent',
-      agentIds: [randomUUID()],
+      agentIds: [AgentId.parse(randomUUID())],
       toolNames: null,
-      actsForPrincipalId: 'p',
+      actsForPrincipalId: PrincipalId.parse('a1a1a1a1-0000-4000-8000-000000000005'),
       apiKeyIds: [],
       redirectUris: [],
       oidcAudience: null,

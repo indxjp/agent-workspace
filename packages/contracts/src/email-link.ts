@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { DemoEntrySlugSchema } from './demo.js';
-import { UuidSchema } from './identifiers.js';
+import { asWorkspaceId, UuidSchema } from './identifiers.js';
 import { USER_EMAIL_MAX_LENGTH } from './team.js';
 
 /**
@@ -101,7 +101,7 @@ export type EmailLinkVerifyRequest = z.infer<typeof EmailLinkVerifyRequestSchema
  */
 export const EmailLinkVerifiedResponseSchema = z
   .object({
-    workspaceId: UuidSchema,
+    workspaceId: asWorkspaceId(UuidSchema),
     workspaceSlug: z.string().min(1),
     role: z.literal('guest'),
     created: z.boolean(),

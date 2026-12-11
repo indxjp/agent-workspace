@@ -1,4 +1,4 @@
-import { asc, eq, lt, lte, ne, or } from 'drizzle-orm';
+import { asc, eq, lt, lte, ne, or, sql } from 'drizzle-orm';
 
 import type { Database } from '../../client.js';
 import { memberships } from '../../schema/memberships.js';
@@ -52,8 +52,11 @@ export async function listRunsNeedingAccountingReconciliation(
 }
 
 /**
- * Runs no process is driving any more: `running` since before `before`, or `queued` since before
- * it. A launch lives in the process that started it, so a replica that dies mid-run leaves its row
+ * Runs no process is driving any more: `running` since before `before`, `running` with a lease its
+ * holder stopped renewing (`lease_expires_at` past, by the database clock that set it), or
+ * `queued` since before `before`. The lease clause only adds rows: a run with no lease (claimed
+ * before the lease existed, or by a previous revision) keeps the age rule, and the age rule still
+ * bounds a leased run (ADR-0151-FU-1440 D2 Q3, Q5). A launch lives in the process that started it, so a replica that dies mid-run leaves its row
  * open forever; the stale-run sweep fails these through the scoped `finish`, which revokes the
  * run's tokens. A run paused at `awaiting_approval` is deliberately not listed: nothing is driving it
  * by design, and its 24 h expiry is a decision, not a crash (ADR-0145 D1, D2.4). Cross-tenant and
@@ -70,6 +73,7 @@ export async function listStaleRunIds(
     .where(
       or(
         every(eq(runs.status, 'running'), lt(runs.startedAt, before)),
+        every(eq(runs.status, 'running'), lt(runs.leaseExpiresAt, sql`now()`)),
         every(eq(runs.status, 'queued'), lt(runs.createdAt, before)),
       ),
     )

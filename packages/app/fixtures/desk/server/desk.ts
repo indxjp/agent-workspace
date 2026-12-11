@@ -41,6 +41,7 @@ import {
   type MemoryPageStore,
   type MemoryResourceStore,
 } from '@indx-workspace/app/testing';
+import { AgentId, RunId, SessionId, WorkspaceId } from '@indx-workspace/contracts';
 import type { RunResource } from '@indx-workspace/contracts/runs';
 import { createClient } from '@indx-workspace/sdk';
 import {
@@ -135,15 +136,15 @@ function problemOf(status: number, code: string): Response {
 
 function newRun(
   runs: Map<string, DeskRun>,
-  agentId: string,
-  sessionId: string,
+  agentId: AgentId,
+  sessionId: SessionId,
   recordId: string,
   script: RunScript,
   expectedRevisionId?: string,
 ): RunResource {
   const run = fixtures.run({
-    id: crypto.randomUUID(),
-    workspaceId: FAKE_WORKSPACE_ID,
+    id: RunId.parse(crypto.randomUUID()),
+    workspaceId: WorkspaceId.parse(FAKE_WORKSPACE_ID),
     agentId,
     sessionId,
     status: 'queued',
@@ -205,18 +206,18 @@ function platformOf(stores: DeskStores, runs: Map<string, DeskRun>) {
     const { prompt, sessionId } = body as { prompt: string; sessionId: string | null };
     const [, kind, recordId] = RECORD_IN_PROMPT.exec(prompt) ?? [];
     if (recordId === undefined) return problemOf(400, 'invalid_body');
-    const session = sessionId ?? crypto.randomUUID();
+    const session = SessionId.parse(sessionId ?? crypto.randomUUID());
     const run =
       kind === 'page'
         ? newRun(
             runs,
-            agentId,
+            AgentId.parse(agentId),
             session,
             recordId,
             'rewrite',
             EXPECTED_REVISION_IN_PROMPT.exec(prompt)?.[1],
           )
-        : newRun(runs, agentId, session, recordId, 'triage');
+        : newRun(runs, AgentId.parse(agentId), session, recordId, 'triage');
     return jsonResponse(202, { run, events: `/api/runs/${run.id}/events` });
   }
 
@@ -304,9 +305,9 @@ function install(): Desk {
   })();
   const startRunning = (): RunResource => {
     const run = fixtures.run({
-      id: crypto.randomUUID(),
-      workspaceId: FAKE_WORKSPACE_ID,
-      agentId: DESK_AGENTS.summarise,
+      id: RunId.parse(crypto.randomUUID()),
+      workspaceId: WorkspaceId.parse(FAKE_WORKSPACE_ID),
+      agentId: AgentId.parse(DESK_AGENTS.summarise),
       status: 'running',
       createdAt: new Date().toISOString(),
     });

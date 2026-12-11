@@ -164,14 +164,32 @@ async function wipe(deps: DemoTemplateSeedDependencies, workspaceId: string): Pr
 }
 
 /** What one template workspace holds, for the operator's report; `null` for a workspace not ours. */
+/** The workspace of the deployment's template at `slug`, or null when it made none there. */
+async function deploymentTemplateId(
+  deps: DemoTemplateSeedDependencies,
+  slug: string,
+): Promise<string | null> {
+  const workspaceId = await deps.workspaceIdForSlug(slug);
+  return workspaceId !== null && (await isDeploymentTemplate(deps.directory, workspaceId))
+    ? workspaceId
+    : null;
+}
+
+/** The template's active agent: the one a report names and a visitor's copy is made from. */
+async function activeAgent(
+  deps: DemoTemplateSeedDependencies,
+  workspaceId: string,
+): Promise<AgentRecord | undefined> {
+  return (await deps.agents.forWorkspace(workspaceId).list()).find(isActive);
+}
+
 async function reportTemplate(
   deps: DemoTemplateSeedDependencies,
   slug: string,
 ): Promise<DemoTemplateReports['templates'][number] | null> {
-  const workspaceId = await deps.workspaceIdForSlug(slug);
-  if (workspaceId === null || !(await isDeploymentTemplate(deps.directory, workspaceId)))
-    return null;
-  const agent = (await deps.agents.forWorkspace(workspaceId).list()).find(isActive);
+  const workspaceId = await deploymentTemplateId(deps, slug);
+  if (workspaceId === null) return null;
+  const agent = await activeAgent(deps, workspaceId);
   const rows = await allCatalogRows(deps.catalogs, workspaceId);
   const sets = rows.filter((row) => row.kind === 'file' && row.path.startsWith(RECORDS_PREFIX));
   return {
@@ -212,6 +230,11 @@ export function createDemoTemplateOperations(
         if (template !== null) templates.push(template);
       }
       return { templates };
+    },
+
+    async holdsTemplate(entry) {
+      const workspaceId = await deploymentTemplateId(deps, demoTemplateWorkspaceSlug(entry));
+      return workspaceId !== null && (await activeAgent(deps, workspaceId)) !== undefined;
     },
   };
 }

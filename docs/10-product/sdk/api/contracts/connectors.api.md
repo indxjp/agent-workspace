@@ -65,7 +65,7 @@ export type ConnectorListResponse = z.infer<typeof ConnectorListResponseSchema>;
 export const ConnectorListResponseSchema: z.ZodReadonly<z.ZodObject<{
     connectors: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
         id: z.ZodString;
-        workspaceId: z.ZodString;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         name: z.ZodString;
         kind: z.ZodOptional<z.ZodEnum<{
             mcp: "mcp";
@@ -89,7 +89,7 @@ export const ConnectorListResponseSchema: z.ZodReadonly<z.ZodObject<{
         hasCredential: z.ZodBoolean;
         enabled: z.ZodBoolean;
         createdBy: z.ZodNullable<z.ZodString>;
-        ownerPrincipalId: z.ZodString;
+        ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
         createdAt: z.ZodISODateTime;
         updatedAt: z.ZodISODateTime;
         openapi: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
@@ -133,7 +133,7 @@ export type ConnectorResource = z.infer<typeof ConnectorResourceSchema>;
 // @public
 export const ConnectorResourceSchema: z.ZodReadonly<z.ZodObject<{
     id: z.ZodString;
-    workspaceId: z.ZodString;
+    workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
     name: z.ZodString;
     kind: z.ZodOptional<z.ZodEnum<{
         mcp: "mcp";
@@ -157,7 +157,7 @@ export const ConnectorResourceSchema: z.ZodReadonly<z.ZodObject<{
     hasCredential: z.ZodBoolean;
     enabled: z.ZodBoolean;
     createdBy: z.ZodNullable<z.ZodString>;
-    ownerPrincipalId: z.ZodString;
+    ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
     createdAt: z.ZodISODateTime;
     updatedAt: z.ZodISODateTime;
     openapi: z.ZodOptional<z.ZodReadonly<z.ZodObject<{

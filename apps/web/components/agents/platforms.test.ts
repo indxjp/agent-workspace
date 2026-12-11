@@ -3,6 +3,7 @@
  * statically with props, as `versions.test.ts` does (this repository has no jsdom, so the fetch
  * effect never runs here — `tests/browser/agent-platforms.spec.mjs` covers the journey).
  */
+import { AgentId, PrincipalId, WorkspaceId } from '@indx-workspace/contracts';
 import {
   AGENT_DEFINITION_API_VERSION,
   AGENT_DEFINITION_KIND,
@@ -38,6 +39,8 @@ import {
   type PlatformCheck,
 } from './platforms-model';
 
+const AGENT_ID = AgentId.parse('00000000-0000-4000-8000-0000000000a1');
+
 const AT = '2026-10-04T00:00:00.000Z';
 const EN = platformsStrings('en');
 const JA = platformsStrings('ja');
@@ -45,8 +48,8 @@ const JA = platformsStrings('ja');
 function version(number: number): AgentVersionResource {
   return {
     id: `id-${String(number)}`,
-    agentId: 'agent-1',
-    workspaceId: 'workspace-1',
+    agentId: AGENT_ID,
+    workspaceId: WorkspaceId.parse('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
     number,
     summary: `Summary ${String(number)}`,
     via: 'ui',
@@ -84,7 +87,7 @@ function version(number: number): AgentVersionResource {
       },
       surfaces: [],
     },
-    createdByPrincipalId: 'principal-1',
+    createdByPrincipalId: PrincipalId.parse('a1a1a1a1-0000-4000-8000-000000000004'),
     createdAt: AT,
   };
 }
@@ -152,7 +155,7 @@ const REPORT: FieldVerdict[] = [
 
 function exported(platform: PlatformDescriptor['id']): PlatformCheck {
   const response: PlatformExportResponse = {
-    agentId: 'agent-1',
+    agentId: AGENT_ID,
     version: 1,
     platform,
     files: [],

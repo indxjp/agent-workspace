@@ -9,6 +9,7 @@ import { BUILDER_ORIGIN, createAgentVersion } from '../../../agent-versions/hand
 import { setAgentPointer } from '../../../agent-versions/pointers';
 import { agentNotFound, refuseBuiltinWrite } from '../../../agents/handlers';
 import type { ApiResult } from '../../../http/result';
+import { AgentId } from '../../../newtypes';
 import type { AgentStorePort, SaveResult } from '../../ports';
 import type { ActorLabel } from '../actor-label';
 import { mayCheck, mayRead } from '../checker/access';
@@ -95,7 +96,7 @@ export function createAgentStore(deps: AgentStoreDependencies): AgentStorePort {
             ownerPrincipalId: principal.ownerPrincipalId,
             userId: principal.userId,
             role: principal.role,
-            actorLabel: actor,
+            actor: actor,
             ...(req.createdByAgent === undefined
               ? {}
               : { createdByAgent: { ...req.createdByAgent, runId: ctx.runId } }),
@@ -139,7 +140,9 @@ export function createAgentStore(deps: AgentStoreDependencies): AgentStorePort {
         },
         { ...pipeline, store },
       );
-      if (pointed.status === 200) return { ok: true, agentId: agent.id, version: number };
+      if (pointed.status === 200) {
+        return { ok: true, agentId: AgentId.fromStore(agent.id), version: number };
+      }
       const current = movedTo(pointed);
       return current === undefined
         ? refused(pointed)

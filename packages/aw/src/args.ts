@@ -83,6 +83,8 @@ const VALUE_FLAGS = [
   // issue #697: `aw chat --agent-version <n> | --env local|production` (`--version` is aw's own)
   'agent-version',
   'env',
+  // `aw chat --as <customer-id>`: the run's `subject` on a local `aw dev` runtime (ADR-0142 D2)
+  'as',
   // issue #1850: `aw agents new --from-prompt <text>` starts a Builder chat
   'from-prompt',
   // issue #800: `aw tool call <name> --input <json>`

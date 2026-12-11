@@ -2,6 +2,7 @@ import {
   AGENT_ENVIRONMENTS,
   AGENT_VERSION_NUMBER_MAX,
 } from '@indx-workspace/contracts/agent-versions';
+import { IDENTITY_SUBJECT_MAX_LENGTH } from '@indx-workspace/contracts/identity-assertion';
 import type { RunResource } from '@indx-workspace/contracts/runs';
 import { runFailure, type AgentWorkspaceClient } from '@indx-workspace/sdk';
 import {
@@ -54,6 +55,30 @@ function isLocalTarget(baseUrl: string): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * `--as <id>`: the customer a run on a local `aw dev` runtime acts for, sent as the run's `subject`
+ * (ADR-0142 D2), so a connector that opted in to the identity assertion reads that customer's test
+ * data; `undefined` without the flag. The length is the one `StartRunRequest.subject` allows. `aw dev` hands `aw chat` an API key, which the server lets name a subject in every
+ * posture, so this refusal of any other target is what keeps `--as` a local testing aid: a backend
+ * names its users with its own key through the SDK, never through a terminal.
+ */
+function subjectOf(context: CommandContext): string | undefined {
+  const raw = value(context, 'as');
+  if (raw === undefined) return undefined;
+  if (raw.length === 0 || raw.length > IDENTITY_SUBJECT_MAX_LENGTH) {
+    throw new UsageError(
+      `--as must be a customer id of 1 to ${String(IDENTITY_SUBJECT_MAX_LENGTH)} characters`,
+    );
+  }
+  if (!isLocalTarget(context.baseUrl)) {
+    throw new CommandRefusedError(
+      `--as names a test customer on a local aw dev runtime only, and ${context.baseUrl} is not one`,
+      'start the run from your backend with an API key and runs.start({ subject })',
+    );
+  }
+  return raw;
 }
 
 /**
@@ -144,6 +169,12 @@ async function promptOf(context: CommandContext): Promise<string> {
   return piped;
 }
 
+/** What every turn of one `aw chat` names: the version a new session runs, and the run's subject. */
+interface ChatTarget {
+  readonly version: number | undefined;
+  readonly subject: string | undefined;
+}
+
 const MAX_ARGS_SHOWN = 80;
 const dim = (io: CliIo, text: string): string => (io.isTty ? `\u001B[2m${text}\u001B[22m` : text);
 
@@ -215,7 +246,7 @@ async function runTurn(
   agentId: string,
   prompt: string,
   sessionId: string | null,
-  version: number | undefined,
+  target: ChatTarget,
   turnSignal: AbortSignal,
 ): Promise<RunResource | null> {
   const { client, signal, io } = context;
@@ -225,7 +256,12 @@ async function runTurn(
   try {
     const { run } = await client.runs.start(
       agentId,
-      { prompt, sessionId, ...(sessionId === null && version !== undefined ? { version } : {}) },
+      {
+        prompt,
+        sessionId,
+        ...(sessionId === null && target.version !== undefined ? { version: target.version } : {}),
+        ...(target.subject === undefined ? {} : { subject: target.subject }),
+      },
       { signal: either },
     );
     runId = run.id;
@@ -252,7 +288,7 @@ async function runTurn(
 async function interactive(
   context: CommandContext,
   agentId: string,
-  version: number | undefined,
+  target: ChatTarget,
   terminal: ChatTerminal,
 ): Promise<undefined> {
   const { io, signal } = context;
@@ -292,14 +328,14 @@ async function interactive(
         io.stdout(
           last === null
             ? '  no turn yet\n'
-            : `  agent ${last.agentId} · ${last.model ?? 'default model'} · ${last.engine ?? 'unknown engine'} · ${version === undefined ? 'local' : `v${version}`}\n`,
+            : `  agent ${last.agentId} · ${last.model ?? 'default model'} · ${last.engine ?? 'unknown engine'} · ${target.version === undefined ? 'local' : `v${target.version}`}\n`,
         );
       } else if (text.startsWith('/')) {
         io.stdout(`  unknown command ${text}; /help lists them\n`);
       } else {
         turn = new AbortController();
         try {
-          const settled = await runTurn(context, agentId, text, sessionId, version, turn.signal);
+          const settled = await runTurn(context, agentId, text, sessionId, target, turn.signal);
           if (settled !== null) {
             last = settled;
             sessionId = settled.sessionId;
@@ -320,6 +356,7 @@ async function interactive(
 /** One turn: start, follow, and print the answer (or, with `--json`, the settled run). */
 async function chat(context: CommandContext): Promise<CommandResult | undefined> {
   const { client, signal, mode, io } = context;
+  const subject = subjectOf(context);
   const agentId = await resolveAgentId(context);
   const version = await targetVersion(context, agentId);
   if (
@@ -328,7 +365,7 @@ async function chat(context: CommandContext): Promise<CommandResult | undefined>
     (io.stdinIsTty ?? io.isTty) &&
     io.openTerminal
   ) {
-    return interactive(context, agentId, version, io.openTerminal());
+    return interactive(context, agentId, { version, subject }, io.openTerminal());
   }
   const { run } = await client.runs.start(
     agentId,
@@ -336,6 +373,7 @@ async function chat(context: CommandContext): Promise<CommandResult | undefined>
       prompt: await promptOf(context),
       sessionId: null,
       ...(version === undefined ? {} : { version }),
+      ...(subject === undefined ? {} : { subject }),
     },
     { signal },
   );
@@ -376,8 +414,8 @@ async function chat(context: CommandContext): Promise<CommandResult | undefined>
 export const chatCommands = [
   command(
     'chat',
-    '[agent] [--prompt|-p <text>] [--agent-version <n> | --env local|production]',
-    'Talk to an agent (a name or an id; the only agent by default) on its local draft, or on a version or environment: interactive on a terminal, one answer with --prompt or piped input',
+    '[agent] [--prompt|-p <text>] [--agent-version <n> | --env local|production] [--as <customer-id>]',
+    'Talk to an agent (a name or an id; the only agent by default) on its local draft, or on a version or environment: interactive on a terminal, one answer with --prompt or piped input; --as names the customer the run acts for (its subject), on a local aw dev runtime only',
     chat,
   ),
 ];

@@ -22,6 +22,7 @@ one agent in the workspace it is the default. `aw ask` is reserved for the confi
 - [Have a conversation](#interactive) with streaming answers and tool calls
 - [Ask one question from a script](#one-shot) and get the answer on stdout
 - [Talk to a specific version](#which-version-answers), or to what production runs today
+- [Ask as a test customer](#as-a-test-customer) when a tool reads data for the person asking
 - [Build the same loop in your own code](#the-same-loop-with-the-sdk)
 
 ```mermaid
@@ -115,13 +116,30 @@ any run starts, with `fix: run "aw promote --yes"`. `/reset` starts the next con
 
 </Accordion>
 
+## As a test customer
+
+A tool that opts in to the [identity assertion](/concepts/roadmap#n-8-tools-learn-who-is-asking)
+reads data for the person asking, so a run that reaches it needs a `subject`; without one it is
+refused with `connector_identity_unsupported`. On your local `aw dev` runtime, `--as <customer-id>`
+sends that value as the run's `subject` on every turn:
+
+```bash title="illustrative" claim="illustrative"
+aw chat customer-inquiry --as C-1001 -p "保温マグが1点しか届きません"   # C-1001's records only
+```
+
+The value is opaque, 1 to 256 characters, the same as `subject` on `runs.start`; the tool's server
+sees it as the `sub` of the assertion, with `principalKind: 'api-key'`. `aw chat` refuses `--as`
+with exit 1 when the target is not this machine (`127.0.0.1`, `localhost` or `[::1]`): `--as`
+exists to try an agent on test data. In production, your backend names its own signed-in user with
+an API key and `runs.start(agentId, { prompt, subject })`.
+
 ## The same loop with the SDK
 
 `aw chat` adds no SDK method. It composes three calls, so the loop is yours to build:
 
 | `aw chat` does                    | SDK call                                                                                                                         |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| sends a turn                      | `runs.start(agentId, { prompt, sessionId, version })` (`version` optional, first turn only) ≡ `aw runs start <agent> --prompt …` |
+| sends a turn                      | `runs.start(agentId, { prompt, sessionId, version, subject })` (`version` optional, first turn only; `subject` with `--as`) ≡ `aw runs start <agent> --prompt …` |
 | streams the answer and tool calls | `runs.follow(run.id)` ≡ `aw runs follow <id>`                                                                                    |
 | Ctrl-C during a turn              | `runs.interrupt(run.id)` ≡ `aw runs interrupt <id>`                                                                              |
 

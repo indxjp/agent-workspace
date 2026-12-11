@@ -5,6 +5,7 @@
  * can be driven here: this repository has no jsdom, so a state reachable only through an internal
  * `useState` transition would be untestable, and an untestable state is an untested one.
  */
+import { PrincipalId } from '@indx-workspace/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { NO_MEMBERSHIP_CAPABILITY, type MembershipCapability } from '../../contracts/team';
@@ -25,7 +26,7 @@ import {
 function member(overrides: Partial<MembershipResource> = {}): MembershipResource {
   return {
     id: 'membership-1',
-    principalId: '11111111-1111-4111-8111-111111111111',
+    principalId: PrincipalId.parse('11111111-1111-4111-8111-111111111111'),
     userId: 'user-1',
     email: 'aya.ito@example.test',
     name: 'Aya Ito',
@@ -38,7 +39,7 @@ function member(overrides: Partial<MembershipResource> = {}): MembershipResource
 const OWNER = member();
 const ADMIN = member({
   id: 'membership-2',
-  principalId: '22222222-2222-4222-8222-222222222222',
+  principalId: PrincipalId.parse('22222222-2222-4222-8222-222222222222'),
   userId: 'user-2',
   email: 'kenji.sato@example.test',
   name: 'Kenji Sato',
@@ -46,7 +47,7 @@ const ADMIN = member({
 });
 const VIEWER = member({
   id: 'membership-3',
-  principalId: '33333333-3333-4333-8333-333333333333',
+  principalId: PrincipalId.parse('33333333-3333-4333-8333-333333333333'),
   userId: 'user-3',
   email: 'lan.nguyen@example.test',
   name: 'Nguyen Thi Lan',

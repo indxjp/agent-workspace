@@ -38,10 +38,10 @@ export type ProjectListResponse = z.infer<typeof ProjectListResponseSchema>;
 export const ProjectListResponseSchema: z.ZodObject<{
     projects: z.ZodArray<z.ZodObject<{
         id: z.ZodString;
-        workspaceId: z.ZodString;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         name: z.ZodString;
         instructions: z.ZodNullable<z.ZodString>;
-        defaultAgentId: z.ZodNullable<z.ZodString>;
+        defaultAgentId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "AgentId", "out">>;
         defaultModelConnectionId: z.ZodNullable<z.ZodString>;
         defaultModel: z.ZodNullable<z.ZodString>;
         visibility: z.ZodEnum<{
@@ -50,7 +50,7 @@ export const ProjectListResponseSchema: z.ZodObject<{
             public: "public";
         }>;
         createdBy: z.ZodNullable<z.ZodString>;
-        ownerPrincipalId: z.ZodString;
+        ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
         archivedAt: z.ZodNullable<z.ZodISODateTime>;
         createdAt: z.ZodISODateTime;
         updatedAt: z.ZodISODateTime;
@@ -85,10 +85,10 @@ export type ProjectResource = z.infer<typeof ProjectResourceSchema>;
 // @public
 export const ProjectResourceSchema: z.ZodObject<{
     id: z.ZodString;
-    workspaceId: z.ZodString;
+    workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
     name: z.ZodString;
     instructions: z.ZodNullable<z.ZodString>;
-    defaultAgentId: z.ZodNullable<z.ZodString>;
+    defaultAgentId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "AgentId", "out">>;
     defaultModelConnectionId: z.ZodNullable<z.ZodString>;
     defaultModel: z.ZodNullable<z.ZodString>;
     visibility: z.ZodEnum<{
@@ -97,7 +97,7 @@ export const ProjectResourceSchema: z.ZodObject<{
         public: "public";
     }>;
     createdBy: z.ZodNullable<z.ZodString>;
-    ownerPrincipalId: z.ZodString;
+    ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
     archivedAt: z.ZodNullable<z.ZodISODateTime>;
     createdAt: z.ZodISODateTime;
     updatedAt: z.ZodISODateTime;
@@ -111,7 +111,7 @@ export type ProjectSessionMoveResponse = z.infer<typeof ProjectSessionMoveRespon
 // @public
 export const ProjectSessionMoveResponseSchema: z.ZodReadonly<z.ZodObject<{
     projectId: z.ZodString;
-    sessionId: z.ZodString;
+    sessionId: z.core.$ZodBranded<z.ZodString, "SessionId", "out">;
 }, z.core.$strict>>;
 
 // @public (undocumented)
@@ -121,7 +121,7 @@ export type ProjectSessionResponse = z.infer<typeof ProjectSessionResponseSchema
 export const ProjectSessionResponseSchema: z.ZodReadonly<z.ZodObject<{
     id: z.ZodString;
     projectId: z.ZodString;
-    agentId: z.ZodString;
+    agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
 }, z.core.$strict>>;
 
 // @public (undocumented)

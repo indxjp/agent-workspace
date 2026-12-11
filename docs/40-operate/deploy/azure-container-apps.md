@@ -161,8 +161,7 @@ $env:BOOTSTRAP_ADMIN_EMAIL = 'owner@example.com'
 pwsh ./scripts/deploy/azure-container-apps.ps1 `
   -Action Apply `
   -Location japaneast `
-  -Name agent-workspace `
-  -EnableDynamicSessions $true
+  -Name agent-workspace
 ```
 
 The script uses local bootstrap state to discover the generated resource group, state account, and
@@ -174,8 +173,12 @@ destructive bootstrap change requires a separately reviewed manual apply. All im
 immutable `@sha256:` references.
 
 To supply already-built images, set `TF_VAR_images` to the four-reference JSON object and pass
-`-SkipBuild`. For lower-cost control-plane-only testing, pass `-EnableDynamicSessions $false`; the
-runner then has no Azure sandbox and agent runs are expected to be unavailable.
+`-SkipBuild`. The sandbox pool is off by default: without it the runner has no Azure sandbox and
+agent runs are expected to be unavailable. Pass `-EnableDynamicSessions $true` (or set
+`enable_dynamic_sessions = true`) only while sandbox execution is needed. Azure rejects
+`readySessionInstances=0` for a custom-container pool, so an existing pool bills at least one ready
+session around the clock (about JPY 177k per month per pool in 2026-11). Turn it off again afterwards;
+the next apply destroys the pool.
 
 Retrieve the generated first-login password without dumping other secrets:
 

@@ -108,6 +108,13 @@ export function journeyEnv(
     owner: { email: string; password: string };
   },
 ): Record<string, string | undefined>;
+export function writeDevLog(options: {
+  work: string;
+  id: string;
+  copy: string;
+  dev: { output: { stdout: string; stderr: string } } | undefined;
+  error?: unknown;
+}): void;
 export function attemptAsync(
   command: string,
   args: readonly string[],

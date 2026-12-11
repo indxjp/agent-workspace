@@ -7,6 +7,10 @@ what the policy covers are on the developer site's
 [Public surface and stability](../../docs/sdk/site/concepts/public-surface.mdx#versions-and-deprecation)
 page. Released in lock-step with `@indx-workspace/sdk`, with the same version.
 
+## 0.6.14 — unreleased
+
+No changes to this package. Released in lock-step with the 0.6.14 release.
+
 ## 0.6.13 — unreleased
 
 ### Added

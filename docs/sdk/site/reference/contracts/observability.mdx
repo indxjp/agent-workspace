@@ -167,9 +167,9 @@ Value: `500`
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `id` | `string` | Yes |  |
-| `workspaceId` | `string` | Yes |  |
+| `workspaceId` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
 | `actorUserId` | `null \| string` | Yes |  |
-| `actorPrincipalId` | `null \| string` | Yes |  |
+| `actorPrincipalId` | `null \| string & z.core.$brand<"PrincipalId">` | Yes |  |
 | `actorLabel` | `string` | Yes |  |
 | `action` | `"user-created" \| "user-deleted" \| "agent-changed" \| "agent-created" \| "provider-credential-changed" \| "api-key-created" \| "api-key-revoked" \| "connector-changed" \| "permission-changed" \| "runtime-profile-changed" \| "project-created" \| "project-deleted" \| "project-archived" \| "project-restored" \| "session-published" \| "public-link-revoked" \| "runnable-link-stopped" \| "public-sharing-policy-changed" \| "invitation-created" \| "invitation-resent" \| "invitation-revoked" \| "invitation-accepted" \| "endpoint-client-created" \| "endpoint-client-changed" \| "endpoint-client-revoked" \| "endpoint-tool-called" \| "oauth-client-secret-rotated" \| "oauth-grant-issued" \| "oauth-grant-revoked" \| "file-uploaded" \| "file-downloaded" \| "file-link-created" \| "file-moved" \| "file-deleted" \| "storage-connection-created" \| "storage-connection-updated" \| "storage-connection-deleted" \| "storage-connection-credential-changed" \| "storage-connection-tested" \| "storage-connection-written" \| "storage-grant-changed" \| "workspace-features-changed" \| "user-token-exchanged" \| "memory-updated"` | Yes |  |
 | `subjectId` | `null \| string` | Yes |  |
@@ -211,9 +211,9 @@ user is deleted. `subjectId` is `null` for an action with no one subject.
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `id` | `string` | Yes |  |
-| `workspaceId` | `string` | Yes |  |
+| `workspaceId` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
 | `actorUserId` | `null \| string` | Yes |  |
-| `actorPrincipalId` | `null \| string` | Yes |  |
+| `actorPrincipalId` | `null \| string & z.core.$brand<"PrincipalId">` | Yes |  |
 | `actorLabel` | `string` | Yes |  |
 | `action` | `"user-created" \| "user-deleted" \| "agent-changed" \| "agent-created" \| "provider-credential-changed" \| "api-key-created" \| "api-key-revoked" \| "connector-changed" \| "permission-changed" \| "runtime-profile-changed" \| "project-created" \| "project-deleted" \| "project-archived" \| "project-restored" \| "session-published" \| "public-link-revoked" \| "runnable-link-stopped" \| "public-sharing-policy-changed" \| "invitation-created" \| "invitation-resent" \| "invitation-revoked" \| "invitation-accepted" \| "endpoint-client-created" \| "endpoint-client-changed" \| "endpoint-client-revoked" \| "endpoint-tool-called" \| "oauth-client-secret-rotated" \| "oauth-grant-issued" \| "oauth-grant-revoked" \| "file-uploaded" \| "file-downloaded" \| "file-link-created" \| "file-moved" \| "file-deleted" \| "storage-connection-created" \| "storage-connection-updated" \| "storage-connection-deleted" \| "storage-connection-credential-changed" \| "storage-connection-tested" \| "storage-connection-written" \| "storage-grant-changed" \| "workspace-features-changed" \| "user-token-exchanged" \| "memory-updated"` | Yes |  |
 | `subjectId` | `null \| string` | Yes |  |
@@ -236,9 +236,9 @@ page, and is refused as `400 invalid_cursor` by any other list or workspace.
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `runId` | `string` | Yes |  |
-| `workspaceId` | `string` | Yes |  |
-| `agentId` | `string` | Yes |  |
+| `runId` | `string & z.core.$brand<"RunId">` | Yes |  |
+| `workspaceId` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
+| `agentId` | `string & z.core.$brand<"AgentId">` | Yes |  |
 | `status` | `"completed" \| "failed" \| "queued" \| "running" \| "awaiting_approval" \| "cancelled"` | Yes |  |
 | `durationMs` | `null \| number` | Yes |  |
 | `costUsd` | `null \| number` | Yes |  |
@@ -270,9 +270,9 @@ workspace's share of them. It is not complete across instances and does not surv
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `runId` | `string` | Yes |  |
-| `workspaceId` | `string` | Yes |  |
-| `agentId` | `string` | Yes |  |
+| `runId` | `string & z.core.$brand<"RunId">` | Yes |  |
+| `workspaceId` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
+| `agentId` | `string & z.core.$brand<"AgentId">` | Yes |  |
 | `status` | `"completed" \| "failed" \| "queued" \| "running" \| "awaiting_approval" \| "cancelled"` | Yes |  |
 | `durationMs` | `null \| number` | Yes |  |
 | `costUsd` | `null \| number` | Yes |  |

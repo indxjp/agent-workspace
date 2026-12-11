@@ -70,8 +70,26 @@ variables {
   }
 }
 
+run "session_pool_is_off_by_default" {
+  command = plan
+
+  assert {
+    condition     = length(azapi_resource.session_pool) == 0
+    error_message = "the billable Dynamic Sessions pool must not be created unless enable_dynamic_sessions is set explicitly"
+  }
+
+  assert {
+    condition     = local.runtime_driver == "docker"
+    error_message = "without the pool the runner must not advertise the aca-sessions driver"
+  }
+}
+
 run "preview_apps_scale_to_zero_and_sandbox_is_separate" {
   command = plan
+
+  variables {
+    enable_dynamic_sessions = true
+  }
 
   assert {
     condition = (
@@ -220,6 +238,7 @@ run "session_pool_generation_replaces_only_pool_name" {
   command = plan
 
   variables {
+    enable_dynamic_sessions = true
     session_pool_generation = "blue2"
   }
 

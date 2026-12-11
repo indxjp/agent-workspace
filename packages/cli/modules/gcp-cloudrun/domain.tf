@@ -37,6 +37,15 @@ resource "google_compute_region_network_endpoint_group" "web" {
 # Cloud Armor, minimal on purpose: the preconfigured OWASP SQL injection rule set, then allow
 # everything else. Priority 1000 leaves room for operator rules before it; the default rule is
 # always 2147483647.
+#
+# The rule skips requests that carry a body (POST, PUT, PATCH). Those bodies are what people write:
+# chat messages, agent instructions, skills and uploaded files, where SQL is ordinary content, and
+# the rule set refused such text when it mentioned SQL (the store's "sql" template seed in staging,
+# a plain chat question about a query). The server never builds SQL from request text: values
+# go to PostgreSQL as parameters, and the only names it splices in are validated identifiers from
+# the app's own schema. Excluding just the body (`preconfigured_waf_config.exclusion.request_body`)
+# would also keep those requests' URL and headers inspected, but needs provider 8.12; this module
+# pins ~> 6.0. Requests without a body (GET, HEAD, DELETE, OPTIONS) stay fully inspected.
 resource "google_compute_security_policy" "armor" {
   count   = local.has_domain && var.armor ? 1 : 0
   name    = "${var.name}-armor"
@@ -47,10 +56,10 @@ resource "google_compute_security_policy" "armor" {
     priority = 1000
     match {
       expr {
-        expression = "evaluatePreconfiguredWaf('sqli-v33-stable', {'sensitivity': 1})"
+        expression = "request.method != 'POST' && request.method != 'PUT' && request.method != 'PATCH' && evaluatePreconfiguredWaf('sqli-v33-stable', {'sensitivity': 1})"
       }
     }
-    description = "OWASP: SQL injection"
+    description = "OWASP: SQL injection, requests without a body"
   }
 
   rule {

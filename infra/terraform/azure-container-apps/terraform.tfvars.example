@@ -21,7 +21,8 @@ images = {
   runtime = "cragentworkspaceabc123.azurecr.io/agent-workspace/runtime@sha256:4444444444444444444444444444444444444444444444444444444444444444"
 }
 
-enable_dynamic_sessions               = true
+# Off by default: an enabled pool bills at least one ready session 24/7.
+enable_dynamic_sessions               = false
 session_pool_generation               = ""
 session_pool_ready_instances          = 1
 session_pool_max_concurrent_sessions  = 4

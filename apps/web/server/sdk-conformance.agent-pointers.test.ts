@@ -34,7 +34,7 @@ const OWNER_CALLER = {
   principalId: OWNER,
   ownerPrincipalId: OWNER,
   userId: null,
-  actorLabel: 'owner key',
+  actor: 'owner key',
 };
 const POINTER_ACTOR = { principalId: OWNER, userId: null, actor: 'conformance key' };
 
