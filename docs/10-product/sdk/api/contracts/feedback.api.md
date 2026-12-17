@@ -28,7 +28,7 @@ export type RunFeedbackItem = z.infer<typeof RunFeedbackItemSchema>;
 
 // @public
 export const RunFeedbackItemSchema: z.ZodReadonly<z.ZodObject<{
-    runId: z.ZodString;
+    runId: z.core.$ZodBranded<z.ZodString, "RunId", "out">;
     rating: z.ZodEnum<{
         up: "up";
         down: "down";
@@ -58,7 +58,7 @@ export type RunFeedbackListResponse = z.infer<typeof RunFeedbackListResponseSche
 // @public
 export const RunFeedbackListResponseSchema: z.ZodReadonly<z.ZodObject<{
     items: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
-        runId: z.ZodString;
+        runId: z.core.$ZodBranded<z.ZodString, "RunId", "out">;
         rating: z.ZodEnum<{
             up: "up";
             down: "down";

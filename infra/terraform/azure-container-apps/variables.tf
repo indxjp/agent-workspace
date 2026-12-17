@@ -141,9 +141,9 @@ variable "web_max_replicas" {
 }
 
 variable "enable_dynamic_sessions" {
-  description = "Create the separately isolated ACA Dynamic Sessions sandbox pool. Disable only in regions/subscriptions where the feature is unavailable."
+  description = "Create the separately isolated ACA Dynamic Sessions sandbox pool. Off by default: Azure requires at least one ready session for a custom-container pool, so an enabled pool bills dedicated capacity 24/7 (about JPY 177k per month in 2026-11). Enable only while sandbox execution is needed."
   type        = bool
-  default     = true
+  default     = false
 }
 
 variable "session_pool_generation" {

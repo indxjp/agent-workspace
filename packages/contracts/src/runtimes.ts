@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { IsoDateTimeSchema } from './identifiers.js';
+import { asWorkspaceId, IsoDateTimeSchema } from './identifiers.js';
 
 /**
  * The runtime drivers a profile or connection can name — the control plane's catalogue, in the
@@ -76,7 +76,7 @@ const PositiveIntegerSchema = z
 export const RuntimeProfileResourceSchema = z
   .object({
     id: z.string().min(1),
-    workspaceId: z.string().min(1),
+    workspaceId: asWorkspaceId(z.string().min(1)),
     name: z.string().min(1),
     driver: z.enum(RUNTIME_DRIVERS),
     /** The stored runtime connection (cluster, pool, image registry…) the driver uses, if any. */

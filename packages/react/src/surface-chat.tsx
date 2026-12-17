@@ -126,15 +126,18 @@ export interface ChatProps extends UseConversationOptions {
 
 const NO_DEFINITION: Partial<SurfaceDefinition> = {};
 
-interface TurnToolsProps {
+export interface TurnToolsProps {
   readonly turn: SurfaceTurn;
   readonly surface: Partial<SurfaceDefinition>;
   readonly strings: SurfaceStrings;
   readonly Result: ComponentType<ToolResultProps>;
 }
 
-/** One run's tool trace, then each finished step's result the surface names a component for. */
-function TurnTools({ turn, surface, strings, Result }: TurnToolsProps): ReactNode {
+/**
+ * One run's tool trace, then each finished step's result the surface names a component for. Also
+ * drawn by `<AssistantChat/>` (`./assistant-chat.tsx`); not part of the package's public surface.
+ */
+export function TurnTools({ turn, surface, strings, Result }: TurnToolsProps): ReactNode {
   return (
     <>
       <ToolTrace
@@ -282,14 +285,14 @@ export function SurfaceComposer({
   );
 }
 
-interface FailureNoticeProps {
+export interface FailureNoticeProps {
   readonly failure: RunFailureNotice;
   readonly environment: 'local' | undefined;
   readonly strings: SurfaceStrings;
 }
 
-/** The run's failure as this page may show it (issue #661). */
-function FailureNotice({ failure, environment, strings }: FailureNoticeProps): ReactNode {
+/** The run's failure as this page may show it (issue #661); also drawn by `<AssistantChat/>`. */
+export function FailureNotice({ failure, environment, strings }: FailureNoticeProps): ReactNode {
   const shown = visibleSurfaceFailure(failure, environment, strings);
   const hidden = shown.code === null && failure.code !== null;
   useEffect(() => {

@@ -1,3 +1,4 @@
+import { AgentId } from '@indx-workspace/contracts';
 import { describe, expect, it } from 'vitest';
 import type { EndpointClientResource } from '@indx-workspace/contracts/endpoint-clients';
 import { PLATFORM_EXPORT_MAX_BYTES } from '@indx-workspace/contracts/platforms';
@@ -136,7 +137,7 @@ describe('exportAgentVersion with subagents, knowledge files and a tool endpoint
     const publishing = (name: string): EndpointClientResource => ({
       ...CLIENT,
       name,
-      agentIds: [seeded.agentId],
+      agentIds: [AgentId.parse(seeded.agentId)],
     });
     const outcome = await exportAgentVersion(
       seeded.agentId,

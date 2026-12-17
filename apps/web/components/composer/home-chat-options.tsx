@@ -82,11 +82,13 @@ export function ProjectPicker({
   readonly strings: ComposerStrings;
 }) {
   return projects.length === 0 ? null : (
-    <label className="inline-flex items-center gap-1.5 text-[12.5px] text-text-2">
+    // A native <select> is as wide as its longest option, so one long project name pushed the
+    // composer past a phone's width. Capped at the row, the select shows the chosen name cut short.
+    <label className="inline-flex max-w-full min-w-0 items-center gap-1.5 text-[12.5px] text-text-2">
       {strings.project}
       <select
         aria-label={strings.project}
-        className="h-[27px] rounded-[999px] border border-border-strong bg-surface px-2.5"
+        className="h-[27px] max-w-full min-w-0 truncate rounded-[999px] border border-border-strong bg-surface px-2.5"
         value={projectId ?? ''}
         onChange={(event) => setProjectId(event.target.value || null)}
       >

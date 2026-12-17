@@ -41,7 +41,7 @@ const ADMIN_EMAIL = 'setup-415-admin@example.test';
 
 const ADMIN_PASSWORD = 'setup-415-one-time-password';
 
-export const SEEDED_MODEL = 'claude-sonnet-4-5';
+export const SEEDED_MODEL = 'claude-sonnet-5-5';
 
 export const CONNECTION_NAME = 'anthropic default';
 

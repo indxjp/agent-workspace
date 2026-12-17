@@ -63,11 +63,11 @@ under; it is reported so a caller can address the transcript routes consistently
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | Yes |  |
-| `workspaceId` | `string` | Yes |  |
-| `agentId` | `string` | Yes |  |
+| `id` | `string & z.core.$brand<"SessionId">` | Yes |  |
+| `workspaceId` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
+| `agentId` | `string & z.core.$brand<"AgentId">` | Yes |  |
 | `userId` | `null \| string` | Yes | Legacy human attribution; `null` for a session owned by an API-key principal. |
-| `ownerPrincipalId` | `string` | Yes |  |
+| `ownerPrincipalId` | `string & z.core.$brand<"PrincipalId">` | Yes |  |
 | `projectId` | `null \| string` | Yes |  |
 | `engineSessionId` | `null \| string` | Yes |  |
 | `engine` | `null \| "claude-agent-sdk" \| "openai-agents" \| "pi" \| "mastra"` | Yes | Which engine produced `SessionResource.engineSessionId` — the harness that ran the session, never the model provider. `null` until a run pins it, which is the same moment `engineSessionId` is first reported: an id is reported *by* an engine, so the two are never observed apart. |
@@ -92,11 +92,11 @@ whichever engine ran the session.
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | Yes |  |
-| `workspaceId` | `string` | Yes |  |
-| `agentId` | `string` | Yes |  |
+| `id` | `string & z.core.$brand<"SessionId">` | Yes |  |
+| `workspaceId` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
+| `agentId` | `string & z.core.$brand<"AgentId">` | Yes |  |
 | `userId` | `null \| string` | Yes | Legacy human attribution; `null` for a session owned by an API-key principal. |
-| `ownerPrincipalId` | `string` | Yes |  |
+| `ownerPrincipalId` | `string & z.core.$brand<"PrincipalId">` | Yes |  |
 | `projectId` | `null \| string` | Yes |  |
 | `engineSessionId` | `null \| string` | Yes |  |
 | `engine` | `null \| "claude-agent-sdk" \| "openai-agents" \| "pi" \| "mastra"` | Yes | Which engine produced `SessionResource.engineSessionId` — the harness that ran the session, never the model provider. `null` until a run pins it, which is the same moment `engineSessionId` is first reported: an id is reported *by* an engine, so the two are never observed apart. |

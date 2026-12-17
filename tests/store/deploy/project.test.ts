@@ -61,6 +61,16 @@ describe('the store project file', () => {
     expect(result.apps?.['crm']?.image).toBe(env.STORE_IMAGE_CRM);
   });
 
+  it('keeps nothing running between requests', () => {
+    const result = production(env);
+    expect(result.gcp?.webAlwaysOn).toBe(false);
+    for (const app of Object.values(result.apps ?? {})) expect(app.alwaysOn).toBe(false);
+  });
+
+  it('puts the company sign-in on the pages and leaves /api to the apps and the deploy', () => {
+    expect(production(env).gcp).toMatchObject({ iap: true, iapPagesOnly: true });
+  });
+
   it('names Secret Manager secrets for the two secrets and holds no value', () => {
     const result = production(env);
     expect(result.gcp?.secretSettings).toEqual({

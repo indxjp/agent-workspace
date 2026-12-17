@@ -24,6 +24,7 @@ import {
 
 import { applicationContext } from '../application-context';
 import { formatIssues, problem, readJsonBody, type ApiResult } from '../http/result';
+import { WorkspaceId } from '../newtypes';
 import { authorise } from '../rbac/http';
 import type { WebhookRecord, WebhooksRuntime } from './wiring';
 import { mintWebhookSecret } from './signature';
@@ -50,7 +51,7 @@ const webhookNotFound = (id: string): ApiResult =>
 function resource(record: WebhookRecord): WebhookEndpoint {
   return {
     id: record.id,
-    workspaceId: record.workspaceId,
+    workspaceId: WorkspaceId.fromStore(record.workspaceId),
     url: record.url,
     events: [...record.events],
     createdAt: record.createdAt.toISOString(),

@@ -192,6 +192,17 @@ export type CreateRunOutcome =
 export type ConsumeApprovedCallOutcome = 'consumed' | 'already-used' | 'not-approved';
 
 /** What a lifecycle transition can produce. `no-op` is a real answer, not a failure. */
+/**
+ * A run lease claim or renewal (ADR-0151-FU-1440 D2): the holder's random per-claim token, and how
+ * long from the database's `now()` the lease lasts unless renewed. The token is internal: no run
+ * record carries it.
+ */
+export interface RunLeaseClaim {
+  readonly token: string;
+  /** A positive whole number of milliseconds. */
+  readonly ttlMs: number;
+}
+
 export type RunTransitionOutcome =
   | { readonly kind: 'moved'; readonly run: RunRecord }
   | { readonly kind: 'no-op' }
@@ -346,7 +357,14 @@ export interface RunRepository {
    * Move a queued run to `running`, stamping `started_at`, and `approvals_consumed_at` when it
    * carries approved calls. Already-started is `no-op`.
    */
-  markRunning(runId: string): Promise<RunTransitionOutcome>;
+  markRunning(runId: string, lease?: RunLeaseClaim): Promise<RunTransitionOutcome>;
+  /**
+   * Renew the lease `lease.token` names to `now() + lease.ttlMs`, in one update guarded on the
+   * token and on `status = 'running'` (ADR-0151-FU-1440 D2 Q1). `false` means the run stopped
+   * underneath its holder, its lease is another claim's, or there is no such run here: the holder
+   * no longer drives it.
+   */
+  renewLease(runId: string, lease: RunLeaseClaim): Promise<boolean>;
   /**
    * Use up one approval of a running run, atomically: one conditional update appends `call` to
    * `consumed_tool_calls` only while the run is `running`, `call` is in `approved_tool_calls` and
@@ -360,16 +378,22 @@ export interface RunRepository {
    * source status is `no-op`. The way out is {@link finish} with `completed` or `cancelled`; a
    * paused run is never moved back to `running`. `statusEventMaxEvents` has the meaning it has for
    * {@link finish}: when given, the `run.status` event is committed in the same transaction.
+   * `leaseToken` has the meaning it has for {@link finish}'s `completed`.
    */
   awaitApproval(
     runId: string,
     call: ApprovalCall,
     statusEventMaxEvents?: number,
+    leaseToken?: string,
   ): Promise<RunTransitionOutcome>;
   /**
    * Move a run to a terminal status, optionally committing its status event in the same transaction.
    * `output` is written in that same update and only for `completed`; passing one with any other
    * status throws. A run that is already terminal is `no-op` and keeps what it has.
+   *
+   * Only the lease holder succeeds a `running` run: `completed` is `no-op` unless `leaseToken` is
+   * the run's lease token, or both are absent (a run a previous revision claimed). `failed` and
+   * `cancelled` ignore it. Every stop clears the lease (ADR-0151-FU-1440 D2 Q4, Q5).
    */
   finish(
     runId: string,
@@ -377,6 +401,7 @@ export interface RunRepository {
     error: string | null,
     statusEventMaxEvents?: number,
     output?: RunOutput | null,
+    leaseToken?: string,
   ): Promise<RunTransitionOutcome>;
   /**
    * Write the resolved model/provider/connection onto the run row (issue #129), before the run is

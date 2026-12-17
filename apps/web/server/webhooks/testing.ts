@@ -2,19 +2,20 @@
  * Test support for the webhook domain: a finished run as the run read renders it. No route or
  * production module imports it.
  */
+import { AgentId, RunId, SessionId, WorkspaceId } from '@indx-workspace/contracts';
 import type { RunResource } from '@indx-workspace/contracts/runs';
 
-export const WEBHOOK_TEST_WORKSPACE_ID = '11111111-1111-4111-8111-111111111111';
+export const WEBHOOK_TEST_WORKSPACE_ID = WorkspaceId.parse('11111111-1111-4111-8111-111111111111');
 
 /** A completed run of {@link WEBHOOK_TEST_WORKSPACE_ID}, with a prompt-bearing output. */
 export function finishedRun(overrides: Partial<RunResource> = {}): RunResource {
   return {
-    id: '22222222-2222-4222-8222-222222222222',
+    id: RunId.parse('22222222-2222-4222-8222-222222222222'),
     workspaceId: WEBHOOK_TEST_WORKSPACE_ID,
-    agentId: '33333333-3333-4333-8333-333333333333',
+    agentId: AgentId.parse('33333333-3333-4333-8333-333333333333'),
     projectId: null,
     initiatingUserId: null,
-    sessionId: '44444444-4444-4444-8444-444444444444',
+    sessionId: SessionId.parse('44444444-4444-4444-8444-444444444444'),
     agentVersion: 1,
     status: 'completed',
     createdAt: '2026-10-31T00:00:00.000Z',

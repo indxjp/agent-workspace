@@ -18,7 +18,8 @@ locals {
 
   # IAP answers an unauthenticated probe with a redirect to Google sign-in, so the check would
   # always fail; there is no uptime check (and no policy on it) when IAP is on.
-  uptime_enabled = local.alerts_enabled && !local.iap_enabled
+  # A web that may scale to zero has none either: a probe every 5 minutes would keep it running.
+  uptime_enabled = local.alerts_enabled && !local.iap_enabled && var.web_always_on
 
   # The host of the one web origin the web_url output reports.
   web_host = trimprefix(local.web_origin, "https://")

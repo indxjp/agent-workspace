@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createClient } from '@indx-workspace/sdk';
+import { SessionId } from '@indx-workspace/contracts';
 import type { SurfaceSessionResponse } from '@indx-workspace/contracts/surfaces';
 import { ENGINE_IDS } from '@indx-workspace/contracts/engines';
 import {
@@ -42,7 +43,7 @@ const RUN = fixtures.run({ status: 'running' });
 const OWN = 'Support triage';
 const OFFERED = [OWN, 'Billing'];
 const SESSION_A = RUN.sessionId ?? '';
-const SESSION_B = '44444444-4444-4444-8444-444444444444';
+const SESSION_B = SessionId.parse('44444444-4444-4444-8444-444444444444');
 const KEY_A = 'A'.repeat(43);
 const KEY_B = 'B'.repeat(43);
 const PLACEHOLDER = '(an earlier message)';
@@ -57,7 +58,7 @@ const NEW = token('d');
 
 function session(
   value: string,
-  extra: { readonly sessionId?: string; readonly resumeKey?: string } = {},
+  extra: { readonly sessionId?: SessionId; readonly resumeKey?: string } = {},
 ): SurfaceSessionResponse {
   return {
     token: value,

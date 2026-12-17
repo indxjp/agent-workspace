@@ -244,6 +244,50 @@ export function pinnedAgentFrom(params: {
   return agentId.success && number.success ? { agentId: agentId.data, version: number.data } : null;
 }
 
+/** The most characters `?agent=` may hold when it names an agent rather than pins one. */
+export const LINKED_AGENT_MAX = 200;
+
+/**
+ * `?agent=` without `?version=`: the agent a shared workspace link opens the chat with (#2570), by
+ * id or by name. `null` when there is none, or when `version` is present (a pin is
+ * {@link pinnedAgentFrom}'s, and a malformed pin falls back to the default agent as before).
+ */
+export function linkedAgentFrom(params: {
+  readonly agent?: SearchValue;
+  readonly version?: SearchValue;
+}): string | null {
+  const { agent, version } = params;
+  if (version !== undefined || typeof agent !== 'string') return null;
+  const named = agent.trim();
+  return named === '' || named.length > LINKED_AGENT_MAX ? null : named;
+}
+
+/** The agent a link names, by id, then by exact name, then by name in any case; `null` if none. */
+export function findLinkedAgent(
+  agents: readonly ComposerAgent[],
+  linked: string,
+): ComposerAgent | null {
+  const lower = linked.toLowerCase();
+  return (
+    findAgent(agents, linked) ??
+    agents.find((agent) => agent.name === linked) ??
+    agents.find((agent) => agent.name.toLowerCase() === lower) ??
+    null
+  );
+}
+
+/**
+ * The linked agent the chat opens with, when it is one this person can run here; `null` sends the
+ * chat to its usual choice and the screen says why.
+ */
+export function runnableLinkedAgent(
+  agents: readonly ComposerAgent[],
+  linked: string,
+): ComposerAgent | null {
+  // Only runnable agents are matched, so a runnable agent wins over a same-named one that is not.
+  return findLinkedAgent(agents.filter(isRunnable), linked);
+}
+
 /** The most characters a chat's title takes from its first message. */
 export const CHAT_TITLE_MAX = 80;
 

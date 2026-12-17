@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { AGENT_VERSION_NUMBER_MAX, AGENT_VERSION_PROBLEM_CODES } from './agent-versions.js';
+import { asAgentId } from './identifiers.js';
 import {
   HOSTED_PLATFORM_IDS,
   PLATFORM_IDS,
@@ -187,7 +188,7 @@ export type PlatformExportFile = z.infer<typeof PlatformExportFileSchema>;
 
 export const PlatformExportResponseSchema = z
   .object({
-    agentId: z.string().min(1),
+    agentId: asAgentId(z.string().min(1)),
     version: z.number().int().min(1).max(AGENT_VERSION_NUMBER_MAX),
     platform: PlatformIdSchema,
     /** Every file the target emitted, plus `PLATFORM_REPORT.md`, sorted by `path`. */

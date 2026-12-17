@@ -1,3 +1,4 @@
+import { AgentId } from '@indx-workspace/contracts';
 import crypto from 'node:crypto';
 
 import { BUILDER_DEFAULT_LIMITS } from '@indx-workspace/contracts/builder';
@@ -58,7 +59,7 @@ function failedEvaluation(agentId: string, failures: readonly string[]): EvalRes
     ok: true,
     evaluation: {
       id: crypto.randomUUID(),
-      agentId,
+      agentId: AgentId.parse(agentId),
       version: 1,
       passed: 1,
       total: 2,

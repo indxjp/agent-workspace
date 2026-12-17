@@ -38,7 +38,14 @@ export {
   readmeCommands,
 } from './run-projects.mjs';
 
-export { removeWorkDirectory, casesOf, freePort, startDev } from './run-process.mjs';
+export {
+  removeWorkDirectory,
+  casesOf,
+  freePort,
+  PORT_IN_USE,
+  startDev,
+  startDevOnFreePorts,
+} from './run-process.mjs';
 
 export {
   SIGN_IN_PROOF_ROUTE,

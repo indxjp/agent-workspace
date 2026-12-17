@@ -1,3 +1,4 @@
+import { AgentId, PrincipalId } from '@indx-workspace/contracts';
 import { randomUUID } from 'node:crypto';
 import { log as webLogger } from '../telemetry/logger';
 
@@ -220,9 +221,9 @@ describe('revoking closes the client tool sandbox', () => {
       workspaceId: OTHER_WORKSPACE,
       name: 'theirs',
       kind: 'mcp-project',
-      agentIds: [randomUUID()],
+      agentIds: [AgentId.parse(randomUUID())],
       toolNames: null,
-      actsForPrincipalId: 'p',
+      actsForPrincipalId: PrincipalId.parse('a1a1a1a1-0000-4000-8000-000000000005'),
       apiKeyIds: [],
       redirectUris: [],
       oidcAudience: null,

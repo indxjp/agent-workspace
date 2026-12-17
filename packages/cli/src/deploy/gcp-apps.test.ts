@@ -87,6 +87,14 @@ it('writes an app workspace id, connector id and API key secret id, and only the
   expect(written.apps['desk']).not.toHaveProperty('api_key_secret');
 });
 
+it('writes always_on only when the project file says alwaysOn', () => {
+  expect(appVariables({ desk: { ...DESK, alwaysOn: false } })['desk']).toHaveProperty(
+    'always_on',
+    false,
+  );
+  expect(appVariables({ desk: DESK })['desk']).not.toHaveProperty('always_on');
+});
+
 it('writes an app sign-in as two client ids and two Secret Manager ids, and nothing without one', () => {
   const signIn = {
     oidcClientId: 'desk',

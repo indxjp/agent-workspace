@@ -1,3 +1,4 @@
+import { WorkspaceId } from '@indx-workspace/contracts';
 import { createClient } from '@indx-workspace/sdk';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
@@ -370,7 +371,7 @@ describe('recipeRunner, through the harness', () => {
       id: crypto.randomUUID(),
       type: 'run.completed',
       createdAt: '2026-01-01T00:01:00.000Z',
-      workspaceId: FAKE_WORKSPACE_ID,
+      workspaceId: WorkspaceId.parse(FAKE_WORKSPACE_ID),
       data: {
         run: {
           id: triageRun.id,

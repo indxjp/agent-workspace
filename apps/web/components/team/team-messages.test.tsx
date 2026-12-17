@@ -1,3 +1,4 @@
+import { PrincipalId } from '@indx-workspace/contracts';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
@@ -107,7 +108,7 @@ describe('teamStrings', () => {
 
 const OWNER: MembershipResource = {
   id: 'membership-1',
-  principalId: '11111111-1111-4111-8111-111111111111',
+  principalId: PrincipalId.parse('11111111-1111-4111-8111-111111111111'),
   userId: 'user-1',
   email: 'aya.ito@example.test',
   name: 'Aya Ito',
@@ -118,7 +119,7 @@ const OWNER: MembershipResource = {
 const ADMIN: MembershipResource = {
   ...OWNER,
   id: 'membership-2',
-  principalId: '22222222-2222-4222-8222-222222222222',
+  principalId: PrincipalId.parse('22222222-2222-4222-8222-222222222222'),
   userId: 'user-2',
   email: 'kenji.sato@example.test',
   name: 'Kenji Sato',

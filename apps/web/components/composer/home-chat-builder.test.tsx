@@ -9,6 +9,7 @@ import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { SessionId } from '@indx-workspace/contracts';
 import { createClient } from '@indx-workspace/sdk';
 import type { AgentEvent } from '@indx-workspace/sdk/events';
 import {
@@ -115,7 +116,9 @@ describe('HomeChat pinned to a version', () => {
         started.push(JSON.parse(typeof init?.body === 'string' ? init.body : 'null'));
         return Promise.resolve(
           jsonResponse(202, {
-            run: fixtures.run({ sessionId: '77777777-7777-4777-8777-777777777777' }),
+            run: fixtures.run({
+              sessionId: SessionId.parse('77777777-7777-4777-8777-777777777777'),
+            }),
             events: '/api/runs/r1/events',
           }),
         );

@@ -1,7 +1,7 @@
 import { RUN_FILES_MAX_ARCHIVE_BYTES } from '@agent-workspace/runtime/transfer';
 import { CANCELLATION_WATCH_INTERVAL_MS } from './cancellation-watch';
 import { systemClock } from '../clock';
-import { systemRandom } from '../ids';
+import { randomIds, systemRandom } from '../ids';
 import { type RunnerLauncherOptions } from './launcher-contract';
 import {
   DEFAULT_CONNECT_TIMEOUT_MS,
@@ -79,6 +79,7 @@ export function launcherSettings(options: RunnerLauncherOptions) {
     cancellationWatchIntervalMs,
     clock: options.clock ?? systemClock,
     random: options.random ?? systemRandom,
+    ids: options.ids ?? randomIds,
   };
 }
 

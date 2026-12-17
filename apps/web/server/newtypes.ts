@@ -14,14 +14,14 @@
  *   column, or a caller's id the database has just found a row for. It does not check again, and it
  *   takes a plain string only: an id that already has a brand cannot be re-branded as another.
  *
- * The brand protects a value from where it is branded on. Ids read from the published contracts
- * types (`RunRecord`) are plain strings, so a call site that brands two of them at once still
- * relies on naming them right; branding at the source comes with step 5 of part 02.
+ * The brand protects a value from where it is branded on. Since step 5 of part 02, ids in the
+ * published contracts types (`RunRecord`, `RunResource`, …) are branded at the source:
+ * `WorkspaceId`, `RunId`, `PrincipalId` and `AgentId` (step 2) here are the types
+ * `@indx-workspace/contracts` publishes, and `parse` is the contracts `parse`. Only `fromStore` is
+ * added here, since only the server reads the database.
  *
- * These types are internal to `apps/web` on purpose (refactoring part 02, step 1): the published
- * types in `@indx-workspace/contracts` do not change, so no API report and no SDK user is affected.
- * A domain adopts them when it is refactored, and adds the ids it needs here (`SessionId`, `AgentId`,
- * `PrincipalId`, …) at that point.
+ * Other ids stay internal to `apps/web` (refactoring part 02, step 1): a domain adopts them when it
+ * is refactored, and adds the ids it needs here (`SessionId`, …) at that point.
  *
  * Units (step 3) work the same way for numbers: `Bytes` and `Milliseconds` are whole, non-negative
  * numbers, still plain numbers at runtime, but a size cannot be passed where a duration is
@@ -36,7 +36,12 @@
  * numbers (`maxBudgetUsd`, the start's `spendCeilingUsd`), some decimal strings (`RunRecord`'s
  * `spendCeilingUsd`, a share's `spentUsd`), and changing one is step 5's published-contract change.
  */
-import { UuidSchema } from '@indx-workspace/contracts';
+import {
+  AgentId as ContractAgentId,
+  PrincipalId as ContractPrincipalId,
+  RunId as ContractRunId,
+  WorkspaceId as ContractWorkspaceId,
+} from '@indx-workspace/contracts';
 import { z } from 'zod';
 
 /** The two ways to get one kind of id. */
@@ -47,22 +52,23 @@ interface IdType<Id extends string> {
   fromStore<Value extends string>(value: Value extends z.core.$brand ? never : Value): Id;
 }
 
-/** Takes the branded schema itself: inferring `Id` from `ZodType<Id>` would widen it to `string`. */
-function idType<Schema extends z.ZodType<string, string>>(
-  schema: Schema,
-): IdType<z.output<Schema>> {
-  return Object.freeze({
-    parse: (value: unknown) => schema.parse(value),
-    fromStore: <Value extends string>(value: Value extends z.core.$brand ? never : Value) =>
-      value as z.output<Schema>,
-  });
+/** Adds `fromStore` to a contracts id's `parse`. */
+function idType<Id extends string>(parse: (value: unknown) => Id): IdType<Id> {
+  const fromStore = (value: string): Id => value as Id;
+  return Object.freeze({ parse, fromStore });
 }
 
-export const WorkspaceId = idType(UuidSchema.brand<'WorkspaceId'>());
-export type WorkspaceId = ReturnType<typeof WorkspaceId.parse>;
+export const WorkspaceId = idType(ContractWorkspaceId.parse);
+export type WorkspaceId = ContractWorkspaceId;
 
-export const RunId = idType(UuidSchema.brand<'RunId'>());
-export type RunId = ReturnType<typeof RunId.parse>;
+export const RunId = idType(ContractRunId.parse);
+export type RunId = ContractRunId;
+
+export const PrincipalId = idType(ContractPrincipalId.parse);
+export type PrincipalId = ContractPrincipalId;
+
+export const AgentId = idType(ContractAgentId.parse);
+export type AgentId = ContractAgentId;
 
 /** The one way to get one kind of unit. */
 interface UnitType<Unit extends number> {

@@ -176,7 +176,7 @@ describe('eject-mastra', () => {
 
   it('runs an agent that names no model on the documented default', () => {
     const result = compile(parse(MINIMAL));
-    expect(text(result, 'src/agent.ts')).toContain('model: "anthropic/claude-sonnet-4-5"');
+    expect(text(result, 'src/agent.ts')).toContain('model: "anthropic/claude-sonnet-5-5"');
     expect(result.report.map((verdict) => verdict.path)).not.toContain('helper.model');
   });
 

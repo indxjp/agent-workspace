@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
-import { IsoDateTimeSchema } from './identifiers.js';
+import { asWorkspaceId, IsoDateTimeSchema } from './identifiers.js';
 import { MEMBERSHIP_ROLES } from './team.js';
 
 const workspaceFields = {
-  id: z.string().min(1),
+  id: asWorkspaceId(z.string().min(1)),
   slug: z.string().min(1),
   name: z.string().min(1),
   publicSharingEnabled: z.boolean(),

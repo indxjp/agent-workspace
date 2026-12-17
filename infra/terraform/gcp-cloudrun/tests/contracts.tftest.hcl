@@ -1194,6 +1194,18 @@ run "domain_armor_and_iap_attach_the_policy_and_put_iap_on_the_backend" {
   }
 
   assert {
+    condition = anytrue([
+      for r in google_compute_security_policy.armor[0].rule :
+      r.priority == 1000 && r.action == "deny(403)" &&
+      startswith(
+        one(one(r.match).expr).expression,
+        "request.method != 'POST' && request.method != 'PUT' && request.method != 'PATCH' && evaluatePreconfiguredWaf('sqli-v33-stable',"
+      )
+    ])
+    error_message = "the SQL injection rule inspects only requests without a body: chat, skills and uploads that mention SQL are not refused"
+  }
+
+  assert {
     condition = (
       length(google_compute_backend_service.web[0].iap) == 1 &&
       google_compute_backend_service.web[0].iap[0].enabled == true
@@ -1231,6 +1243,66 @@ run "the_web_origin_follows_the_domain_but_the_gateway_keeps_the_run_app_url" {
     ])
     error_message = "the gateway keeps reaching web by its run.app URL"
   }
+}
+
+run "iap_pages_only_keeps_iap_on_the_pages_and_opens_only_the_paths_programs_call" {
+  command = plan
+
+  variables {
+    domain         = "app.example.com"
+    armor          = true
+    iap            = true
+    iap_pages_only = true
+  }
+
+  assert {
+    condition = (
+      google_compute_backend_service.web[0].iap[0].enabled == true &&
+      length(google_compute_backend_service.web_open) == 1 &&
+      length(google_compute_backend_service.web_open[0].iap) == 0 &&
+      google_compute_backend_service.web_open[0].security_policy != null
+    )
+    error_message = "the pages keep IAP; the second backend has none and keeps Cloud Armor"
+  }
+
+  assert {
+    condition = (
+      length(google_compute_url_map.web[0].host_rule) == 1 &&
+      one(google_compute_url_map.web[0].host_rule).hosts == toset(["app.example.com"]) &&
+      one(one(google_compute_url_map.web[0].path_matcher).path_rule).paths == toset([
+        "/api", "/api/*", "/mcp", "/mcp/*", "/.well-known/*", "/oauth/token", "/oauth/revoke",
+      ])
+    )
+    error_message = "only the paths programs call leave IAP, on web's own host"
+  }
+}
+
+run "iap_alone_covers_every_path" {
+  command = plan
+
+  variables {
+    domain = "app.example.com"
+    iap    = true
+  }
+
+  assert {
+    condition = (
+      length(google_compute_backend_service.web_open) == 0 &&
+      length(google_compute_url_map.web[0].host_rule) == 0
+    )
+    error_message = "without iap_pages_only nothing on web is outside IAP"
+  }
+}
+
+run "iap_pages_only_without_iap_is_refused" {
+  command = plan
+
+  variables {
+    domain         = "app.example.com"
+    iap_pages_only = true
+  }
+
+  expect_failures = [terraform_data.domain_checks]
 }
 
 run "iap_without_a_domain_is_refused" {
@@ -1470,6 +1542,25 @@ run "the_uptime_host_is_the_domain_when_one_is_set" {
   assert {
     condition     = google_monitoring_uptime_check_config.web_readyz[0].monitored_resource[0].labels.host == "app.example.com"
     error_message = "the uptime host must be the domain"
+  }
+}
+
+run "web_always_on_false_scales_web_to_zero_and_creates_no_uptime_check" {
+  command = plan
+
+  variables {
+    alerts_email  = "ops@example.com"
+    web_always_on = false
+  }
+
+  assert {
+    condition = (
+      google_cloud_run_v2_service.web.template[0].scaling[0].min_instance_count == 0 &&
+      length(google_monitoring_uptime_check_config.web_readyz) == 0 &&
+      !contains(keys(google_monitoring_alert_policy.main), "web-uptime") &&
+      length(google_monitoring_alert_policy.main) == 7
+    )
+    error_message = "web_always_on = false takes web's minimum to zero and drops only the uptime check and its policy"
   }
 }
 
@@ -1992,6 +2083,37 @@ run "one_app_is_internal_only_always_on_and_invokable_by_allusers" {
   assert {
     condition     = contains(keys(google_logging_metric.main), "apps-5xx") && length(jsondecode(google_monitoring_dashboard.main.dashboard_json).gridLayout.widgets) == 14
     error_message = "apps add the apps-5xx metric and one dashboard chart"
+  }
+}
+
+run "an_app_with_always_on_false_scales_to_zero_and_the_others_do_not" {
+  command = plan
+
+  variables {
+    apps = {
+      crm = {
+        image     = "docker.io/example/crm@sha256:6666666666666666666666666666666666666666666666666666666666666666"
+        url       = "https://crm.example.com"
+        role_sql  = "create role app_crm;"
+        always_on = false
+      }
+      desk = {
+        image    = "docker.io/example/desk@sha256:6666666666666666666666666666666666666666666666666666666666666666"
+        url      = "https://desk.example.com"
+        role_sql = "create role app_desk;"
+      }
+    }
+  }
+
+  assert {
+    condition = (
+      google_cloud_run_v2_service.app["crm"].scaling[0].min_instance_count == 0 &&
+      google_cloud_run_v2_service.app["crm"].template[0].scaling[0].min_instance_count == 0 &&
+      google_cloud_run_v2_service.app["crm"].template[0].scaling[0].max_instance_count == 1 &&
+      google_cloud_run_v2_service.app["desk"].scaling[0].min_instance_count == 1 &&
+      google_cloud_run_v2_service.app["desk"].template[0].scaling[0].min_instance_count == 1
+    )
+    error_message = "always_on = false takes that app's minimum to zero at both levels; an app that does not say stays on"
   }
 }
 
@@ -2876,5 +2998,107 @@ run "every_env_name_web_sets_itself_is_reserved_against_web_settings" {
       contains(keys(var.web_settings), e.name) || contains(keys(var.web_secret_settings), e.name) || contains(local.web_reserved_env, e.name)
     ])
     error_message = "every environment name the module sets on web must be listed in local.web_reserved_env"
+  }
+}
+
+# ADR-0172: a sandbox's runner mirrors its transcript to web and serves search_files from it. The
+# sandbox firewall is unchanged (one address, tcp 80); the internal load balancer there sends exactly
+# web's four run routes to web, and every other path, the model API included, to the gateway.
+run "sandboxes_reach_web_only_on_its_run_routes_at_the_gateway_load_balancer" {
+  command = plan
+
+  override_resource {
+    override_during = plan
+    target          = google_compute_region_backend_service.web_internal
+    values = {
+      id = "projects/aw-test-project/regions/asia-northeast1/backendServices/agent-workspace-web-internal"
+    }
+  }
+
+  assert {
+    condition = (
+      google_compute_region_network_endpoint_group.web_internal.network_endpoint_type == "SERVERLESS" &&
+      google_compute_region_network_endpoint_group.web_internal.cloud_run[0].service == google_cloud_run_v2_service.web.name &&
+      google_compute_region_backend_service.web_internal.load_balancing_scheme == "INTERNAL_MANAGED" &&
+      [for b in google_compute_region_backend_service.web_internal.backend : b.group] == [google_compute_region_network_endpoint_group.web_internal.id]
+    )
+    error_message = "web's internal backend must be an INTERNAL_MANAGED backend service on a serverless NEG for the web service"
+  }
+
+  assert {
+    condition = (
+      google_compute_region_url_map.gateway.default_service == google_compute_region_backend_service.gateway.id &&
+      [for h in google_compute_region_url_map.gateway.host_rule : h.path_matcher] == ["sandbox"] &&
+      alltrue([for h in google_compute_region_url_map.gateway.host_rule : toset(h.hosts) == toset(["*"])]) &&
+      [for p in google_compute_region_url_map.gateway.path_matcher : p.default_service] == [google_compute_region_backend_service.gateway.id] &&
+      length(flatten([for p in google_compute_region_url_map.gateway.path_matcher : p.path_rule])) == 0
+    )
+    error_message = "every path but web's run routes, the model API included, must stay on the gateway"
+  }
+
+  assert {
+    condition = (
+      [for r in flatten([for p in google_compute_region_url_map.gateway.path_matcher : p.route_rules]) : r.service] ==
+      ["projects/aw-test-project/regions/asia-northeast1/backendServices/agent-workspace-web-internal"] &&
+      toset(flatten([
+        for r in flatten([for p in google_compute_region_url_map.gateway.path_matcher : p.route_rules]) :
+        [for m in r.match_rules : m.path_template_match]
+        ])) == toset([
+        "/api/sessions/*/state-entries",
+        "/api/sessions/*/state-streams",
+        "/api/sessions/*/state-blobs",
+        "/api/sessions/*/file-search",
+      ]) &&
+      alltrue(flatten([
+        for r in flatten([for p in google_compute_region_url_map.gateway.path_matcher : p.route_rules]) : [
+          for m in r.match_rules : m.prefix_match == null && m.full_path_match == null && m.regex_match == null
+        ]
+      ]))
+    )
+    error_message = "the only route to web must be its four run routes (state entries, streams, blobs and file search), by exact path template"
+  }
+
+  assert {
+    condition     = [for e in google_cloud_run_v2_service.runner_manager.template[0].containers[0].env : e.value if e.name == "RUNTIME_SESSION_MIRROR_URL"] == ["http://10.10.0.50"]
+    error_message = "the runner manager must give sandboxes the gateway's internal load balancer as their session mirror"
+  }
+
+  assert {
+    condition = (
+      google_compute_firewall.sandbox_allow_gateway.destination_ranges == toset(["10.10.0.50/32"]) &&
+      flatten([for a in google_compute_firewall.sandbox_allow_gateway.allow : tolist(a.ports)]) == ["80"]
+    )
+    error_message = "the session mirror must need no firewall change: a sandbox still reaches only tcp 80 on the gateway's internal address"
+  }
+}
+
+run "the_session_mirror_host_is_bypassed_by_the_sandbox_egress_proxy" {
+  command = plan
+
+  variables {
+    sandbox_internet = true
+    images = {
+      web          = "asia-northeast1-docker.pkg.dev/aw-test-project/agent-workspace/web@sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      gateway      = "asia-northeast1-docker.pkg.dev/aw-test-project/agent-workspace/gateway@sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      runner       = "asia-northeast1-docker.pkg.dev/aw-test-project/agent-workspace/runner@sha256:3333333333333333333333333333333333333333333333333333333333333333"
+      runtime      = "asia-northeast1-docker.pkg.dev/aw-test-project/agent-workspace/runtime@sha256:4444444444444444444444444444444444444444444444444444444444444444"
+      egress_proxy = "asia-northeast1-docker.pkg.dev/aw-test-project/agent-workspace/egress-proxy@sha256:5555555555555555555555555555555555555555555555555555555555555555"
+    }
+  }
+
+  override_resource {
+    override_during = plan
+    target          = google_compute_address.egress_proxy
+    values = {
+      address = "10.10.0.60"
+    }
+  }
+
+  assert {
+    condition = (
+      [for e in google_cloud_run_v2_service.runner_manager.template[0].containers[0].env : trimprefix(e.value, "http://") if e.name == "RUNTIME_SESSION_MIRROR_URL"] ==
+      [for e in google_cloud_run_v2_service.runner_manager.template[0].containers[0].env : e.value if e.name == "RUNTIME_PROXY_BYPASS"]
+    )
+    error_message = "the session mirror's host must be the proxy bypass, or the runner manager refuses to start"
   }
 }

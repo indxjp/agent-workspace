@@ -62,7 +62,7 @@ describe('applyLocalRuntimeEnvironment (C1)', () => {
 
   it('defaults the deployment default models per provider (C7, #506)', () => {
     expect(JSON.parse(LOCAL_DEPLOYMENT_DEFAULT_MODELS_JSON)).toStrictEqual({
-      anthropic: 'claude-sonnet-4-5',
+      anthropic: 'claude-sonnet-5-5',
       openai: 'gpt-5.1',
     });
     const env: Record<string, string | undefined> = {};

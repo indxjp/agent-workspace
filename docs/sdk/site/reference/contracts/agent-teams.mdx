@@ -110,7 +110,7 @@ The body of `GET /api/agent-teams`: newest first, and the next page's cursor (AD
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `name` | `string` | Yes |  |
-| `agentId` | `string` | Yes |  |
+| `agentId` | `string & z.core.$brand<"AgentId">` | Yes |  |
 | `agentVersionId` | `string` | Yes |  |
 
 ## AgentTeamMemberNameSchema
@@ -136,7 +136,7 @@ One member of a saved version.
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `name` | `string` | Yes |  |
-| `agentId` | `string` | Yes |  |
+| `agentId` | `string & z.core.$brand<"AgentId">` | Yes |  |
 | `agentVersionId` | `string` | Yes |  |
 
 ## AgentTeamMode
@@ -185,11 +185,11 @@ One pinned agent version: the agent and the exact version of it that runs.
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `id` | `string` | Yes |  |
-| `workspaceId` | `string` | Yes |  |
+| `workspaceId` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
 | `name` | `string` | Yes |  |
 | `description` | `null \| string` | Yes |  |
 | `latestVersion` | `null \| AgentTeamVersion` | Yes |  |
-| `ownerPrincipalId` | `string` | Yes |  |
+| `ownerPrincipalId` | `string & z.core.$brand<"PrincipalId">` | Yes |  |
 | `createdBy` | `null \| string` | Yes |  |
 | `createdAt` | `string` | Yes |  |
 | `updatedAt` | `string` | Yes |  |
@@ -201,11 +201,11 @@ An agent team as it crosses the HTTP boundary, with its newest version (spec 04 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `id` | `string` | Yes |  |
-| `workspaceId` | `string` | Yes |  |
+| `workspaceId` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
 | `name` | `string` | Yes |  |
 | `description` | `null \| string` | Yes |  |
 | `latestVersion` | `null \| AgentTeamVersion` | Yes |  |
-| `ownerPrincipalId` | `string` | Yes |  |
+| `ownerPrincipalId` | `string & z.core.$brand<"PrincipalId">` | Yes |  |
 | `createdBy` | `null \| string` | Yes |  |
 | `createdAt` | `string` | Yes |  |
 | `updatedAt` | `string` | Yes |  |
@@ -228,10 +228,10 @@ An agent team as it crosses the HTTP boundary, with its newest version (spec 04 
 | --- | --- | --- | --- |
 | `id` | `string` | Yes |  |
 | `teamId` | `string` | Yes |  |
-| `workspaceId` | `string` | Yes |  |
+| `workspaceId` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
 | `version` | `number` | Yes |  |
 | `mode` | `"handoff"` | Yes |  |
-| `lead` | `AgentTeamPin` | Yes |  |
+| `lead` | `Readonly<{ agentId: string & z.core.$brand<"AgentId">; agentVersionId: string; }>` | Yes |  |
 | `members` | `readonly AgentTeamMember[]` | Yes |  |
 | `createdBy` | `null \| string` | Yes |  |
 | `createdAt` | `string` | Yes |  |
@@ -260,10 +260,10 @@ One saved, immutable team version (spec 04 §5.18). `createdBy` is the user, as 
 | --- | --- | --- | --- |
 | `id` | `string` | Yes |  |
 | `teamId` | `string` | Yes |  |
-| `workspaceId` | `string` | Yes |  |
+| `workspaceId` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
 | `version` | `number` | Yes |  |
 | `mode` | `"handoff"` | Yes |  |
-| `lead` | `AgentTeamPin` | Yes |  |
+| `lead` | `Readonly<{ agentId: string & z.core.$brand<"AgentId">; agentVersionId: string; }>` | Yes |  |
 | `members` | `readonly AgentTeamMember[]` | Yes |  |
 | `createdBy` | `null \| string` | Yes |  |
 | `createdAt` | `string` | Yes |  |

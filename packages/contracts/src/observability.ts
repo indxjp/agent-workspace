@@ -1,7 +1,13 @@
 import { z } from 'zod';
 
 import { AgentVersionViaSchema } from './agent-versions.js';
-import { IsoDateTimeSchema } from './identifiers.js';
+import {
+  asAgentId,
+  asPrincipalId,
+  asRunId,
+  asWorkspaceId,
+  IsoDateTimeSchema,
+} from './identifiers.js';
 import { RUN_STATUSES } from './runs.js';
 
 /**
@@ -16,9 +22,9 @@ import { RUN_STATUSES } from './runs.js';
  */
 export const RunTelemetrySchema = z
   .object({
-    runId: z.string().min(1),
-    workspaceId: z.string().min(1),
-    agentId: z.string().min(1),
+    runId: asRunId(z.string().min(1)),
+    workspaceId: asWorkspaceId(z.string().min(1)),
+    agentId: asAgentId(z.string().min(1)),
     status: z.enum(RUN_STATUSES),
     durationMs: z.number().int().nonnegative().nullable(),
     costUsd: z.number().nullable(),
@@ -151,9 +157,9 @@ export type AgentChangedAuditDetails = z.infer<typeof AgentChangedAuditDetailsSc
 export const AuditEventSchema = z
   .object({
     id: z.string().min(1),
-    workspaceId: z.string().min(1),
+    workspaceId: asWorkspaceId(z.string().min(1)),
     actorUserId: z.string().nullable(),
-    actorPrincipalId: z.string().nullable(),
+    actorPrincipalId: asPrincipalId(z.string()).nullable(),
     actorLabel: z.string().min(1),
     action: z.enum(AUDIT_ACTIONS),
     subjectId: z.string().nullable(),

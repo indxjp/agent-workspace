@@ -18,7 +18,7 @@ import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 
 import { TestServicesError } from './errors.mjs';
-import { SEAWEEDFS_VERSION, seaweedfsAssetFor } from './pins.mjs';
+import { SEAWEEDFS_VERSION, SEAWEEDFS_VOLUME_FLAGS, seaweedfsAssetFor } from './pins.mjs';
 import {
   captureOutput,
   freePortsWithGrpc,
@@ -227,6 +227,7 @@ async function startWeed(cleanup, weed, dataDir) {
     [
       'mini',
       `-dir=${dataDir}`,
+      ...SEAWEEDFS_VOLUME_FLAGS,
       '-ip=127.0.0.1',
       '-ip.bind=127.0.0.1',
       `-master.port=${String(master)}`,

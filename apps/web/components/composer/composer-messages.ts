@@ -74,6 +74,11 @@ export interface ComposerStrings {
   readonly noSession: string;
   readonly noMembership: string;
   readonly noAgentsYet: string;
+  /**
+   * A shared link named an agent this person cannot run here (#2570); the chat opens as usual. It
+   * never repeats the link's text, so a crafted link cannot put its own words on this screen.
+   */
+  readonly linkedAgentUnavailable: string;
   /** The follow-up box's placeholder once the chat has become the run view. */
   readonly followUpPlaceholder: string;
   /** The line before **Send**, and the middle of the agent's detail line. */
@@ -140,6 +145,7 @@ const EN: ComposerStrings = {
   noSession: 'You are not signed in — no agent can be offered.',
   noMembership: 'Your account is not a member of this workspace — no agent can be offered.',
   noAgentsYet: 'This workspace has no agents yet — create one to run a message.',
+  linkedAgentUnavailable: 'The agent this link asked for is not one you can use in this workspace.',
   followUpPlaceholder:
     'Ask a follow-up. The session is resumed, so the agent still has the context above.',
   sandbox: (writeFiles) => `Standard Sandbox · ${writeFiles ? 'read/write' : 'read-only'}`,
@@ -198,6 +204,7 @@ const JA: ComposerStrings = {
     'あなたのアカウントはこのワークスペースのメンバーではないため、エージェントを選べません。',
   noAgentsYet:
     'このワークスペースにはまだエージェントがありません。作成するとメッセージを実行できます。',
+  linkedAgentUnavailable: 'このリンクが指定したエージェントは、このワークスペースでは使えません。',
   followUpPlaceholder:
     '続けて質問できます。セッションは再開されるので、エージェントは上の内容を覚えています。',
   sandbox: (writeFiles) => `標準サンドボックス · ${writeFiles ? '読み書き' : '読み取り専用'}`,

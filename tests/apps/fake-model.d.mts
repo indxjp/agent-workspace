@@ -10,6 +10,7 @@ export type ScriptTurn =
 export type ModelScript = {
   readonly conversations: readonly {
     readonly when: string;
+    readonly latest?: string;
     readonly turns: readonly ScriptTurn[];
   }[];
 };

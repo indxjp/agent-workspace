@@ -1,3 +1,4 @@
+import { SessionId } from '@indx-workspace/contracts';
 import { createClient } from '@indx-workspace/sdk';
 import {
   fetchDouble,
@@ -167,14 +168,25 @@ describe('countRemovalImpact', () => {
       }
       return request.url.searchParams.has('cursor')
         ? jsonResponse(200, {
-            sessions: [fixtures.session({ id: 's3', userId: 'user-2' })],
+            sessions: [
+              fixtures.session({
+                id: SessionId.parse('5e551030-0000-4000-8000-000000000000'),
+                userId: 'user-2',
+              }),
+            ],
             projectKey: 'k',
             nextCursor: null,
           })
         : jsonResponse(200, {
             sessions: [
-              fixtures.session({ id: 's1', userId: 'user-2' }),
-              fixtures.session({ id: 's2', userId: 'user-9' }),
+              fixtures.session({
+                id: SessionId.parse('5e551010-0000-4000-8000-000000000000'),
+                userId: 'user-2',
+              }),
+              fixtures.session({
+                id: SessionId.parse('5e551020-0000-4000-8000-000000000000'),
+                userId: 'user-9',
+              }),
             ],
             projectKey: 'k',
             nextCursor: 'next',

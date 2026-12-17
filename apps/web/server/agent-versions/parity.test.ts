@@ -347,7 +347,7 @@ describe('create-from-version dryRun parity (C8)', () => {
         principalId: PRINCIPAL,
         ownerPrincipalId: PRINCIPAL,
         userId: null,
-        actorLabel: 'owner key',
+        actor: 'owner key',
       };
       const raw = typeof fixture.body === 'object' && fixture.body !== null ? fixture.body : {};
       const dryRun = await createAgentFromVersion({ ...raw, dryRun: true }, owner, dependencies);
@@ -403,7 +403,7 @@ describe("the workspace's default runtime profile (S1-22)", () => {
     principalId: PRINCIPAL,
     ownerPrincipalId: PRINCIPAL,
     userId: null,
-    actorLabel: 'owner key',
+    actor: 'owner key',
   };
 
   it.each([

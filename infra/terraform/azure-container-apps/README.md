@@ -74,7 +74,8 @@ number); it does not toggle back to an earlier pool name.
   `Microsoft.KeyVault`, `Microsoft.Storage`, `Microsoft.ContainerRegistry`, and
 `Microsoft.ManagedIdentity`, `Microsoft.Network`, and `Microsoft.Authorization` resource
 providers registered in the subscription.
-- Dynamic Sessions enabled in the selected region when `enable_dynamic_sessions=true`.
+- Dynamic Sessions enabled in the selected region when `enable_dynamic_sessions=true`. The default is
+  `false`, because an existing custom-container pool always bills at least one ready session.
 - The bootstrap stack in [`bootstrap/`](bootstrap/README.md) applied first.
 
 Use one local bootstrap state per environment name and subscription. The deployment script plans

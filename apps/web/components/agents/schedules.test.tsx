@@ -3,6 +3,7 @@
  * UX-18 in #2086: the agent screen's Schedules tab. The model runs directly; the screen is mounted
  * against the SDK's fetch double, so each test sees the exact requests it sends.
  */
+import { AgentId, PrincipalId } from '@indx-workspace/contracts';
 import type { TriggerResource } from '@indx-workspace/contracts/triggers';
 import { ApiProblemError, createClient } from '@indx-workspace/sdk';
 import {
@@ -43,9 +44,9 @@ vi.mock('../../lib/browser-client', () => ({
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const AGENT = '11111111-1111-4111-8111-111111111111';
-const OTHER_AGENT = '22222222-2222-4222-8222-222222222222';
-const OWNER = '33333333-3333-4333-8333-333333333333';
+const AGENT = AgentId.parse('11111111-1111-4111-8111-111111111111');
+const OTHER_AGENT = AgentId.parse('22222222-2222-4222-8222-222222222222');
+const OWNER = PrincipalId.parse('33333333-3333-4333-8333-333333333333');
 
 function trigger(
   overrides: Partial<TriggerResource> & { id: string; name: string },

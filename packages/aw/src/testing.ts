@@ -7,6 +7,7 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
+import { AgentId, PrincipalId, RunId, WorkspaceId } from '@indx-workspace/contracts';
 import type { MenuSpec } from '@indx-workspace/sdk/project';
 
 import type { ChatTerminal, CliIo } from './io.js';
@@ -172,13 +173,13 @@ export async function tempFile(
 
 /** Contract-valid fixtures, one per resource family, shared by the command suites. */
 export const IDS = {
-  workspace: '44444444-4444-4444-8444-444444444444',
-  agent: '11111111-1111-4111-8111-111111111111',
-  run: '33333333-3333-4333-8333-333333333333',
+  workspace: WorkspaceId.parse('44444444-4444-4444-8444-444444444444'),
+  agent: AgentId.parse('11111111-1111-4111-8111-111111111111'),
+  run: RunId.parse('33333333-3333-4333-8333-333333333333'),
   session: '55555555-5555-4555-8555-555555555555',
   project: '66666666-6666-4666-8666-666666666666',
   connection: '22222222-2222-4222-8222-222222222222',
-  principal: '77777777-7777-4777-8777-777777777777',
+  principal: PrincipalId.parse('77777777-7777-4777-8777-777777777777'),
 } as const;
 
 const AT = '2026-09-21T10:00:00.000Z';

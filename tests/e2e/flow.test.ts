@@ -9,7 +9,11 @@ import {
   readPrimaryFlow,
   runPrimaryFlow,
 } from './flow.mjs';
-import { includesDiscoveredModelConnection, streamHasSuccessfulToolExecution } from './adapter.mjs';
+import {
+  connectorTestDetail,
+  includesDiscoveredModelConnection,
+  streamHasSuccessfulToolExecution,
+} from './adapter.mjs';
 
 describe('Wave 8 primary E2E flow', () => {
   it('matches discovered models by connectionId rather than provider model id', () => {
@@ -128,4 +132,18 @@ describe('Wave 8 primary E2E flow', () => {
       expect(run.status, `${run.stdout}\n${run.stderr}`).toBe(1);
     },
   );
+});
+
+describe('the add MCP step', () => {
+  it('names why a connector test failed', () => {
+    expect(
+      connectorTestDetail(200, { ok: false, kind: 'unreachable', message: 'connect ECONNREFUSED' }),
+    ).toBe('connector test=200; ok=false; kind=unreachable; message=connect ECONNREFUSED');
+  });
+
+  it('adds nothing to a passing test', () => {
+    expect(connectorTestDetail(200, { ok: true, kind: 'ok', message: 'connected' })).toBe(
+      'connector test=200; ok=true',
+    );
+  });
 });

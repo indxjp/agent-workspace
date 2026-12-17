@@ -335,7 +335,7 @@ export function toolEndpointOf(
       (client) =>
         client.kind === MCP_PROJECT_KIND &&
         client.revokedAt === null &&
-        client.agentIds.includes(rootAgentId),
+        client.agentIds.some((agentId) => agentId === rootAgentId),
     )
     .map((client) => client.name)
     .sort();

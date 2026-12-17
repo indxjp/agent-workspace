@@ -4,7 +4,11 @@
  */
 import type { StorageLocation } from '@indx-workspace/contracts/storage-url';
 import { log } from '../telemetry/logger';
-import type { ObjectStoreProvider, OpenObjectStoreOptions } from '@agent-workspace/core/storage';
+import {
+  storageBackend,
+  type ObjectStoreProvider,
+  type OpenObjectStoreOptions,
+} from '@agent-workspace/core/storage';
 import {
   configuredPath,
   resolveStorageSettings,
@@ -24,8 +28,6 @@ export type AreaSelection =
       readonly location: StorageLocation;
       readonly settings: StorageSettings;
     };
-
-const OBJECT_STORAGE_READINESS_TIMEOUT_MS = 10_000;
 
 /** Keep provider URLs and credential-bearing messages out of deployment logs. */
 export function storageReadinessFailure(resource: StorageArea | 'storage', cause: unknown): string {
@@ -59,28 +61,16 @@ function safeProviderStatusCode(cause: unknown): string {
     : 'unknown';
 }
 
-/** Credentials never travel in the location; they come from the environment or workload identity. */
+/**
+ * Credentials never travel in the location; they come from the environment or workload identity.
+ * Which variables a kind reads is its backend descriptor's; whether to create the bucket is ours.
+ */
 export function openOptionsFor(location: StorageLocation): OpenObjectStoreOptions {
-  if (location.kind === 'azblob') {
-    const managedIdentityClientId = configuredPath('AZURE_CLIENT_ID');
-    return managedIdentityClientId === null ? {} : { managedIdentityClientId };
-  }
-  if (location.kind === 'gcs') return { timeoutMs: OBJECT_STORAGE_READINESS_TIMEOUT_MS };
-  if (location.kind === 's3') {
-    const accessKeyId = configuredPath('AWS_ACCESS_KEY_ID');
-    const secretAccessKey = configuredPath('AWS_SECRET_ACCESS_KEY');
-    // Temporary credentials are unusable without their token, which the explicit pair would drop.
-    const sessionToken = configuredPath('AWS_SESSION_TOKEN');
-    return {
-      credentials: {
-        ...(accessKeyId === null ? {} : { accessKeyId }),
-        ...(secretAccessKey === null ? {} : { secretAccessKey }),
-        ...(sessionToken === null ? {} : { sessionToken }),
-      },
-      createBucketIfMissing: readCreateBucket(),
-    };
-  }
-  return {};
+  const backend = storageBackend(location);
+  const options = backend.environmentOptions(configuredPath);
+  return backend.createsBucketOnBoot
+    ? { ...options, createBucketIfMissing: readCreateBucket() }
+    : options;
 }
 
 const CREATE_BUCKET_ENV = 'AW_STORAGE_CREATE_BUCKET';
@@ -124,7 +114,10 @@ export async function openArea(area: StorageArea): Promise<AreaSelection> {
   settings.warnings.forEach(warnOnce);
   const place = storageAreaPlace(settings, area);
   if (place.kind !== 'at') return place;
-  if (place.location.kind !== 's3' && configuredPath(CREATE_BUCKET_ENV) !== null) {
+  if (
+    !storageBackend(place.location).createsBucketOnBoot &&
+    configuredPath(CREATE_BUCKET_ENV) !== null
+  ) {
     warnOnce(`${CREATE_BUCKET_ENV} applies only to an s3:// ${STORAGE_URL_ENV}, so it is ignored.`);
   }
   try {

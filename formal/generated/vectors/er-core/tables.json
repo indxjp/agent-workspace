@@ -2484,6 +2484,8 @@
      {"type": "jsonb", "notNull": true, "name": "consumed_tool_calls"},
      {"type": "text", "notNull": false, "name": "idempotency_key"},
      {"type": "text", "notNull": false, "name": "idempotency_request_hash"},
+     {"type": "uuid", "notNull": false, "name": "lease_token"},
+     {"type": "timestamp with time zone", "notNull": false, "name": "lease_expires_at"},
      {"type": "timestamp with time zone", "notNull": false, "name": "started_at"},
      {"type": "timestamp with time zone", "notNull": false, "name": "ended_at"},
      {"type": "integer", "notNull": true, "name": "input_tokens"},
@@ -4178,6 +4180,7 @@
      {"type": "text", "notNull": false, "name": "default_model"},
      {"type": "timestamp with time zone", "notNull": false, "name": "archived_at"},
      {"type": "timestamp with time zone", "notNull": false, "name": "demo_expires_at"},
+     {"type": "timestamp with time zone", "notNull": false, "name": "demo_verification_at"},
      {"type": "timestamp with time zone", "notNull": true, "name": "created_at"},
      {"type": "timestamp with time zone", "notNull": true, "name": "updated_at"}],
     "checks":

@@ -104,7 +104,7 @@
     "ok": true,
     "observability": {"telemetry": false, "exporters": []},
     "networkEgress": true,
-    "model": "claude-sonnet-4-5",
+    "model": "claude-sonnet-5-5",
     "memory":
     {"workingMemory": false,
      "threadId": "session-1",

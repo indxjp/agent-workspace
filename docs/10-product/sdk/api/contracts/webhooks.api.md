@@ -26,7 +26,7 @@ export type CreateWebhookResponse = z.infer<typeof CreateWebhookResponseSchema>;
 export const CreateWebhookResponseSchema: z.ZodReadonly<z.ZodObject<{
     webhook: z.ZodReadonly<z.ZodObject<{
         id: z.ZodString;
-        workspaceId: z.ZodString;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         url: z.ZodString;
         events: z.ZodArray<z.ZodEnum<{
             "run.completed": "run.completed";
@@ -87,7 +87,7 @@ export type WebhookEndpoint = z.infer<typeof WebhookEndpointSchema>;
 // @public
 export const WebhookEndpointSchema: z.ZodReadonly<z.ZodObject<{
     id: z.ZodString;
-    workspaceId: z.ZodString;
+    workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
     url: z.ZodString;
     events: z.ZodArray<z.ZodEnum<{
         "run.completed": "run.completed";
@@ -111,14 +111,14 @@ export const WebhookEventRunSchema: z.ZodReadonly<z.ZodObject<{
         awaiting_approval: "awaiting_approval";
         cancelled: "cancelled";
     }>;
-    id: z.ZodString;
-    agentId: z.ZodString;
+    id: z.core.$ZodBranded<z.ZodString, "RunId", "out">;
+    agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
     cost: z.ZodReadonly<z.ZodObject<{
         amount: z.ZodString;
         currency: z.ZodString;
         priceTableVersion: z.ZodNullable<z.ZodString>;
     }, z.core.$strict>>;
-    sessionId: z.ZodString;
+    sessionId: z.core.$ZodBranded<z.ZodString, "SessionId", "out">;
     endedAt: z.ZodNullable<z.ZodISODateTime>;
     usage: z.ZodReadonly<z.ZodObject<{
         inputTokens: z.ZodNumber;
@@ -146,7 +146,7 @@ export const WebhookEventSchema: z.ZodReadonly<z.ZodObject<{
         "run.cancelled": "run.cancelled";
     }>;
     createdAt: z.ZodISODateTime;
-    workspaceId: z.ZodString;
+    workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
     data: z.ZodReadonly<z.ZodObject<{
         run: z.ZodReadonly<z.ZodObject<{
             error: z.ZodNullable<z.ZodString>;
@@ -158,14 +158,14 @@ export const WebhookEventSchema: z.ZodReadonly<z.ZodObject<{
                 awaiting_approval: "awaiting_approval";
                 cancelled: "cancelled";
             }>;
-            id: z.ZodString;
-            agentId: z.ZodString;
+            id: z.core.$ZodBranded<z.ZodString, "RunId", "out">;
+            agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
             cost: z.ZodReadonly<z.ZodObject<{
                 amount: z.ZodString;
                 currency: z.ZodString;
                 priceTableVersion: z.ZodNullable<z.ZodString>;
             }, z.core.$strict>>;
-            sessionId: z.ZodString;
+            sessionId: z.core.$ZodBranded<z.ZodString, "SessionId", "out">;
             endedAt: z.ZodNullable<z.ZodISODateTime>;
             usage: z.ZodReadonly<z.ZodObject<{
                 inputTokens: z.ZodNumber;
@@ -201,7 +201,7 @@ export type WebhookListResponse = z.infer<typeof WebhookListResponseSchema>;
 export const WebhookListResponseSchema: z.ZodReadonly<z.ZodObject<{
     webhooks: z.ZodArray<z.ZodReadonly<z.ZodObject<{
         id: z.ZodString;
-        workspaceId: z.ZodString;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         url: z.ZodString;
         events: z.ZodArray<z.ZodEnum<{
             "run.completed": "run.completed";

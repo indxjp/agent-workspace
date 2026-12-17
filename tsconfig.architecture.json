@@ -175,6 +175,7 @@
       "@indx-workspace/app/react/styles.css": ["./packages/app/src/react/styles.css"],
       "@indx-workspace/app/testing": ["./packages/app/src/testing/index.ts"],
       "@indx-workspace/react": ["./packages/react/src/index.ts"],
+      "@indx-workspace/react/assistant-ui": ["./packages/react/src/assistant-ui.ts"],
       "@indx-workspace/react/locale": ["./packages/react/src/locale.ts"],
       "@indx-workspace/react/run-model": ["./packages/react/src/run-model.ts"],
       "@indx-workspace/react/styles.css": ["./packages/react/src/styles.css"],
@@ -188,6 +189,15 @@
       "@agent-workspace/skills-office": ["./packages/skills-office/src/index.d.mts"],
       "@agent-workspace/skills-office/office-reader/scripts/dxf.mjs": [
         "./packages/skills-office/office-reader/scripts/dxf.d.mts"
+      ],
+      "@agent-workspace/skills-office/office-reader/scripts/lib/cli.mjs": [
+        "./packages/skills-office/office-reader/scripts/lib/cli.d.mts"
+      ],
+      "@agent-workspace/skills-office/office-reader/scripts/lib/public-source.mjs": [
+        "./packages/skills-office/office-reader/scripts/lib/public-source.d.mts"
+      ],
+      "@agent-workspace/skills-office/office-reader/scripts/lib/table.mjs": [
+        "./packages/skills-office/office-reader/scripts/lib/table.d.mts"
       ],
       "@agent-workspace/skills-office/office-reader/scripts/ooxml.mjs": [
         "./packages/skills-office/office-reader/scripts/ooxml.d.mts"
@@ -206,6 +216,12 @@
       "embedded-postgres": ["./packages/embedded/node_modules/embedded-postgres/dist/index.js"]
     }
   },
-  "include": ["apps/**/*.ts", "apps/**/*.tsx", "packages/**/*.ts", "packages/**/*.tsx"],
+  "include": [
+    "apps/**/*.ts",
+    "apps/**/*.tsx",
+    "packages/**/*.ts",
+    "packages/**/*.tsx",
+    "use-cases/**/*.ts"
+  ],
   "exclude": ["**/node_modules/**", "**/dist/**", "**/.next/**", "**/coverage/**"]
 }

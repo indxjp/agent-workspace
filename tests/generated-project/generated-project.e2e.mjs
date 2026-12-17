@@ -469,7 +469,7 @@ test('the browser chat with the wizard’s agent answers', async ({ page }) => {
   await chat(
     page,
     'browser',
-    new RegExp(`^Runs as ${escapeRegExp(AGENT_NAME)} on claude-sonnet-4-5 \\(.+\\)\\.$`, 'u'),
+    new RegExp(`^Runs as ${escapeRegExp(AGENT_NAME)} on claude-sonnet-5-5 \\(.+\\)\\.$`, 'u'),
   );
 });
 

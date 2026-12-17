@@ -107,7 +107,9 @@ describe('the upload `aw deploy` makes to Vercel', () => {
     );
     await removeStaged(staged);
     expect(await readdir(os.tmpdir())).not.toContain(path.basename(staged));
-  });
+    // `workspace()` writes 6000+ files: seconds on a shared CI runner's disk (5347 ms in nightly run
+    // 47549302882), like the file-count test below.
+  }, 30_000);
 
   it('follows the dependencies of the control plane and leaves the manager out of it', async () => {
     const source = await workspace();
@@ -120,7 +122,7 @@ describe('the upload `aw deploy` makes to Vercel', () => {
     expect(uploaded).toContain('packages/core/src/index.ts');
     expect(uploaded).not.toContain('apps/runner/src/index.ts');
     expect(uploaded).not.toContain('packages/unrelated/src/index.ts');
-  });
+  }, 30_000);
 
   it('stays far below the 5000 files a free Vercel team may upload, whatever is in node_modules', async () => {
     const source = await workspace();

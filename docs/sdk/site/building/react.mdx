@@ -157,6 +157,81 @@ export function MyChat() {
 
 </Accordion>
 
+## Use assistant-ui for the chat
+
+[assistant-ui](https://www.assistant-ui.com) is the default chat for a React page
+([ADR-0177](https://github.com/indxjp/agent-workspace/blob/main/docs/adr/0177-assistant-ui-is-the-default-react-chat-as-an-optional-peer.md)).
+Install it beside the kit; the kit lists it as an optional peer, so a page on `<Chat />` does not
+need it.
+
+```sh title="illustrative" claim="illustrative"
+npm install @indx-workspace/react @assistant-ui/react
+```
+
+`<AssistantChat />` takes the same options as `<Chat />` and shows the same frame, header, tool
+steps, feedback and failures. assistant-ui draws the message list and the composer.
+
+```tsx title="illustrative: src/support-chat.tsx" claim="illustrative"
+import '@indx-workspace/react/styles.css';
+import { AssistantChat } from '@indx-workspace/react/assistant-ui';
+
+export function SupportChat() {
+  return <AssistantChat surface="main" />;
+}
+```
+
+The composer sends text only. For attachments, use `<Chat />` with the `attachments` part.
+
+### Take more control
+
+To draw the thread yourself, `assistantUiStore(conversation)` hands a `useConversation()`
+conversation to assistant-ui's external store runtime. The connection, streaming and reconnect stay
+the kit's, and assistant-ui only draws.
+
+```tsx title="illustrative: src/assistant-chat.tsx" claim="illustrative"
+import {
+  AssistantRuntimeProvider,
+  ComposerPrimitive,
+  MessagePrimitive,
+  ThreadPrimitive,
+  useExternalStoreRuntime,
+} from '@assistant-ui/react';
+import { AssistantProse, assistantUiStore, useConversation } from '@indx-workspace/react';
+
+export function AssistantChat() {
+  const conversation = useConversation({ surface: 'main' });
+  const runtime = useExternalStoreRuntime(assistantUiStore(conversation));
+  return (
+    <AssistantRuntimeProvider runtime={runtime}>
+      <ThreadPrimitive.Root>
+        <ThreadPrimitive.Viewport>
+          <ThreadPrimitive.Messages>
+            {() => (
+              <MessagePrimitive.Root>
+                <MessagePrimitive.Parts
+                  components={{ Text: ({ text }) => <AssistantProse text={text} /> }}
+                />
+              </MessagePrimitive.Root>
+            )}
+          </ThreadPrimitive.Messages>
+        </ThreadPrimitive.Viewport>
+        <ComposerPrimitive.Root>
+          <ComposerPrimitive.Input />
+          <ComposerPrimitive.Send>Send</ComposerPrimitive.Send>
+        </ComposerPrimitive.Root>
+      </ThreadPrimitive.Root>
+    </AssistantRuntimeProvider>
+  );
+}
+```
+
+Each message reaches assistant-ui as its visible text. Render the agent's text with
+`AssistantProse`, so its Markdown follows the same rules as `<Chat/>`. The tool steps are left
+out: draw them with `ToolTrace` from `conversation.turns`. The composer sends text only. For
+attachments, call `conversation.send(prompt, files)` from your own control. `isRunning` is true
+while a message is on its way, and `isDisabled` is true while the conversation restores or after
+its turn limit ends it.
+
 ## Ask a person before a tool call
 
 When an agent requires approval for a tool (`engine.requireApproval`), its run stops as
@@ -168,6 +243,72 @@ with `client.runs.approve(runId, { comment })` or `client.runs.reject(...)`. The
 continuation run; follow it with `client.runs.follow(run.id)`. `approvalProblemMessage` in
 `@indx-workspace/react/run-model` words its three `409` refusals for the reader. The console chat
 uses the same part.
+
+## Show the job's progress and the agent's questions
+
+Most agent apps show the same few things around the chat. The kit has a part for each. Like
+`ApprovalPrompt`, each part only draws: your app reads the steps, options and sources from its
+agent's output and passes them in. Their words come from `surfaceStrings(locale)` in
+`@indx-workspace/react/locale`, their look from the theme, and `classNames` replaces the default
+`aw-` classes. They need no chat, so they work beside `<Chat />`, `<AssistantChat />` or your own
+page.
+
+**`StepBar`** shows where the job is: finished steps get a tick, the current one a spinner while the
+agent works. With `onSelect`, a person can go back to a finished step's screen.
+
+<Frame caption="StepBar: two steps done, the agent working on the third.">
+  <img src="/images/react/step-bar.png" alt="A step bar with Import and Confirm the layout ticked, Calculate current with a spinner, and Report still to come" />
+</Frame>
+
+**`PlanChecklist`** lists what the agent will do and ticks each item as it goes.
+
+<Frame caption="PlanChecklist: the agent's plan, half done.">
+  <img src="/images/react/plan-checklist.png" alt="A plan of four items, the first two ticked" />
+</Frame>
+
+**`DecisionCard`** is the question the agent stops on: the options, what backs each one, and one
+click to answer. Send the pick back as the person's message:
+
+```tsx title="illustrative: src/layout-question.tsx" claim="illustrative"
+import { DecisionCard, SourceTag, useConversation } from '@indx-workspace/react';
+import { surfaceStrings } from '@indx-workspace/react/locale';
+
+const strings = surfaceStrings('en');
+
+export function LayoutQuestion() {
+  const conversation = useConversation({ surface: 'main' });
+  return (
+    <DecisionCard
+      question="How should I read Plant D's input column?"
+      options={[
+        {
+          id: 'thousands',
+          label: 'Read it as thousands',
+          detail: 'Plant D yield 97.1%, in line with the other plants',
+          evidence: <SourceTag source="plant-d.xlsx › D4" strings={strings} />,
+          answer: 'Read the input column as thousands.',
+        },
+        { id: 'pieces', label: 'Read it as pieces', answer: 'Read the input column as pieces.' },
+      ]}
+      pending={conversation.status === 'sending'}
+      onChoose={(option) => conversation.send(option.answer)}
+    />
+  );
+}
+```
+
+Pass `chosen` with the picked option's `id` to keep the card as a record of the answer.
+
+<Frame caption="DecisionCard: the agent asks how to read a new file layout, with what backs each option.">
+  <img src="/images/react/decision-card.png" alt="A card asking how to read Plant D's input column, with the options Read it as thousands and Read it as pieces" />
+</Frame>
+
+**`SourceTag`** says where a number came from: a file, a script, a cell. With `href`, it opens the
+source in a new tab.
+
+<Frame caption="SourceTag: each number names the file it came from.">
+  <img src="/images/react/source-tag.png" alt="October yield 96.8% tagged yield.py, and loss tagged report.xlsx B12" />
+</Frame>
 
 ## Beyond localhost
 

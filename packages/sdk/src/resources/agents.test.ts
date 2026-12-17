@@ -1,3 +1,4 @@
+import { AgentId } from '@indx-workspace/contracts';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import { ApiProblemError, ContractViolationError, TransportError } from '../errors.js';
@@ -94,7 +95,7 @@ describe('AgentsClient.list/get', () => {
     expect(second).not.toHaveProperty('createdByAgent');
     expect(second).not.toHaveProperty('archivedAt');
     expect((await agents.get(AGENT)).createdByAgent?.version).toBe(2);
-    expectTypeOf(first?.createdByAgent?.agentId).toEqualTypeOf<string | null | undefined>();
+    expectTypeOf(first?.createdByAgent?.agentId).toEqualTypeOf<AgentId | null | undefined>();
     expectTypeOf(first?.archivedAt).toEqualTypeOf<string | undefined>();
   });
 

@@ -2,7 +2,14 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { freePort, signIn, signInConfigured, startDev, storeAppIdentity } from '../app-kit/run.mjs';
+import {
+  freePort,
+  signIn,
+  signInConfigured,
+  startDev,
+  startDevOnFreePorts,
+  storeAppIdentity,
+} from '../app-kit/run.mjs';
 import { readModelScript, startFakeModel } from './fake-model.mjs';
 import { ROOT, READY_APP, JOURNEY_LOCALES } from './lane-config.mjs';
 import { journeyResults, journeysOutcome } from './lane-results.mjs';
@@ -93,6 +100,30 @@ async function runJourneyLocales({ benchmark, id, appUrl, origin, token, copy, w
   return journeysOutcome(benchmark, results);
 }
 
+/** What `aw dev` writes beside its own output, relative to the project: the app's dev server and the runtime. */
+const DEV_LOG_FILES = [
+  path.join('.aw', 'logs', 'app.log'),
+  path.join('.aw', 'logs', 'runtime.log'),
+];
+
+/**
+ * `<work>/<id>-aw-dev.log`, which CI uploads with the apps lane's evidence: everything `aw dev`
+ * printed (or the error when it did not start), then each of {@link DEV_LOG_FILES} in `copy` that
+ * exists, under its path. The app's requests and restarts are only in those files.
+ *
+ * @param {{ work: string, id: string, copy: string, dev: { output: { stdout: string, stderr: string } } | undefined, error?: unknown }} options
+ */
+export function writeDevLog({ work, id, copy, dev, error }) {
+  const sections = [
+    dev === undefined ? String(error) : `${dev.output.stdout}\n${dev.output.stderr}`,
+  ];
+  for (const file of DEV_LOG_FILES) {
+    const at = path.join(copy, file);
+    if (existsSync(at)) sections.push(`== ${file}\n${readFileSync(at, 'utf8')}`);
+  }
+  writeFileSync(path.join(work, `${id}-aw-dev.log`), sections.join('\n'));
+}
+
 /**
  * The journeys step: `aw dev`, the Owner's sign-in, the app's identity secret and a person token,
  * then Playwright over the app's `e2e/`.
@@ -101,27 +132,39 @@ async function runJourneyLocales({ benchmark, id, appUrl, origin, token, copy, w
  */
 export async function journeysStep({ id, benchmark, copy, env, work, taken }) {
   const fake = await startFakeModel(readModelScript(path.join(copy, 'e2e', 'model-script.json')));
-  const ports = {
-    web: await freePort(3500, taken),
-    gateway: await freePort(14500, taken),
-    runner: await freePort(18500, taken),
-    database: await freePort(26500, taken),
+  const reserve = async () => {
+    const ports = {
+      web: await freePort(3500, taken),
+      gateway: await freePort(14500, taken),
+      runner: await freePort(18500, taken),
+      database: await freePort(26500, taken),
+    };
+    return {
+      origin: `http://127.0.0.1:${String(ports.web)}`,
+      devArgs: ['--port', String(ports.web)],
+      devEnv: {
+        ...env,
+        ANTHROPIC_API_KEY: fake.key,
+        ANTHROPIC_BASE_URL: fake.baseUrl,
+        GATEWAY_PORT: String(ports.gateway),
+        RUNNER_PORT: String(ports.runner),
+        AW_DATABASE_PORT: String(ports.database),
+      },
+    };
   };
-  const devEnv = {
-    ...env,
-    ANTHROPIC_API_KEY: fake.key,
-    ANTHROPIC_BASE_URL: fake.baseUrl,
-    GATEWAY_PORT: String(ports.gateway),
-    RUNNER_PORT: String(ports.runner),
-    AW_DATABASE_PORT: String(ports.database),
-  };
-  const origin = `http://127.0.0.1:${String(ports.web)}`;
   const aw = path.join(copy, 'node_modules/@indx-workspace/aw/dist/index.js');
-  const dev = startDev(aw, copy, devEnv, ['--port', String(ports.web)]);
+  /** @type {ReturnType<typeof startDev> | undefined} */
+  let dev;
   /** @type {import('@playwright/test').Browser | undefined} */
   let browser;
   try {
-    await dev.waitFor(({ stdout }) => READY_APP.test(stdout) && /^synced: /mu.test(stdout));
+    const started = await startDevOnFreePorts({
+      reserve,
+      start: ({ devEnv, devArgs }) => startDev(aw, copy, devEnv, devArgs),
+      until: ({ stdout }) => READY_APP.test(stdout) && /^synced: /mu.test(stdout),
+    });
+    dev = started.dev;
+    const { origin } = started.runtime;
     const appUrl = READY_APP.exec(dev.output.stdout)?.[1] ?? '';
     const secrets = JSON.parse(
       readFileSync(path.join(copy, '.agent-workspace/secrets/local-secrets.json'), 'utf8'),
@@ -139,17 +182,27 @@ export async function journeysStep({ id, benchmark, copy, env, work, taken }) {
     browser = undefined;
     // The journeys sign in through the app: wait for `aw dev` to restart it with its sign-in.
     await signInConfigured(appUrl);
-    return await runJourneyLocales({ benchmark, id, appUrl, origin, token, copy, work, owner });
+    const outcome = await runJourneyLocales({
+      benchmark,
+      id,
+      appUrl,
+      origin,
+      token,
+      copy,
+      work,
+      owner,
+    });
+    // A failed journey keeps the server's side too (#2558): what `aw dev` and the app printed
+    // while it ran (a restart, a refused request) is evidence the screenshot cannot show.
+    if (outcome.status === 'failed') writeDevLog({ work, id, copy, dev });
+    return outcome;
   } catch (error) {
-    writeFileSync(
-      path.join(work, `${id}-aw-dev.log`),
-      `${dev.output.stdout}\n${dev.output.stderr}`,
-    );
+    writeDevLog({ work, id, copy, dev, error });
     const reason = `the journeys could not run: ${tail(String(error))}`;
     return { status: 'failed', reason, unexcused: [reason] };
   } finally {
     await browser?.close().catch(() => undefined);
-    await dev.stop();
+    await dev?.stop();
     await fake.close();
   }
 }

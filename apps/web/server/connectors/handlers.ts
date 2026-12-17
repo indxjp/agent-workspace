@@ -72,6 +72,7 @@ import type {
   WorkspaceConnectorsStore,
 } from './store';
 import { problem, type ApiResult } from '../http/result';
+import { PrincipalId, WorkspaceId } from '../newtypes';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
@@ -350,7 +351,7 @@ function toResource(record: {
 }): ConnectorResource {
   return {
     id: record.id,
-    workspaceId: record.workspaceId,
+    workspaceId: WorkspaceId.fromStore(record.workspaceId),
     name: record.name,
     transport: record.transport,
     command: record.command,
@@ -360,7 +361,7 @@ function toResource(record: {
     hasCredential: record.credentialSecretId !== null,
     enabled: record.enabled,
     createdBy: record.createdBy,
-    ownerPrincipalId: record.ownerPrincipalId,
+    ownerPrincipalId: PrincipalId.fromStore(record.ownerPrincipalId),
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString(),
     ...identityOf(record.identitySecretName),

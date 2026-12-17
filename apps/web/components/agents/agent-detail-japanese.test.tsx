@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { AgentId, PrincipalId, WorkspaceId } from '@indx-workspace/contracts';
 import type { StorageConnectionResource } from '@indx-workspace/sdk';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -92,8 +93,8 @@ function expectNoEnglishUi(html: string): void {
 }
 
 const agent: AgentResource = {
-  id: AGENT_ID,
-  workspaceId: 'w1',
+  id: AgentId.parse(AGENT_ID),
+  workspaceId: WorkspaceId.parse('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
   name: '契約書レビュー',
   instructions: '契約書を読んでください。',
   modelConnectionId: null,
@@ -106,7 +107,7 @@ const agent: AgentResource = {
     unrestrictedNetwork: false,
   },
   createdBy: null,
-  ownerPrincipalId: 'p1',
+  ownerPrincipalId: PrincipalId.parse('a1a1a1a1-0000-4000-8000-000000000003'),
   createdAt: '2026-11-01T00:00:00.000Z',
   updatedAt: '2026-11-01T00:00:00.000Z',
 };
@@ -286,7 +287,7 @@ describe('the sections in Japanese', () => {
           kind: 'ready',
           projects: [
             {
-              id: 'p1',
+              id: 'a1a1a1a1-0000-4000-8000-000000000003',
               name: '法務',
               defaultAgentId: AGENT_ID,
               fileIds: ['f1'],

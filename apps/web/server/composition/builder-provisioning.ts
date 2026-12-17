@@ -71,7 +71,7 @@ export function builderProvisioner(input: BuilderProvisioningInput): BuilderProv
         userId: null,
         // Audited as the Owner; no `ceiling` is passed, so the default (none) applies.
         role: 'owner',
-        actorLabel: 'platform',
+        actor: 'platform',
       },
       versions: agentVersions.versions,
       agents,

@@ -159,6 +159,7 @@ export const ProductionAppSchema: z.ZodReadonly<z.ZodObject<{
         appClientId: z.ZodString;
         appClientSecret: z.ZodString;
     }, z.core.$strict>>>;
+    alwaysOn: z.ZodOptional<z.ZodBoolean>;
 }, z.core.$strict>>;
 
 // @public (undocumented)
@@ -196,6 +197,7 @@ export const ProductionEnvironmentSchema: z.ZodReadonly<z.ZodObject<{
             appClientId: z.ZodString;
             appClientSecret: z.ZodString;
         }, z.core.$strict>>>;
+        alwaysOn: z.ZodOptional<z.ZodBoolean>;
     }, z.core.$strict>>>>>>;
     gcp: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
         project: z.ZodString;
@@ -203,6 +205,7 @@ export const ProductionEnvironmentSchema: z.ZodReadonly<z.ZodObject<{
         domain: z.ZodOptional<z.ZodString>;
         armor: z.ZodOptional<z.ZodBoolean>;
         iap: z.ZodOptional<z.ZodBoolean>;
+        iapPagesOnly: z.ZodOptional<z.ZodBoolean>;
         oidc: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
             issuer: z.ZodURL;
             clientId: z.ZodString;
@@ -219,6 +222,7 @@ export const ProductionEnvironmentSchema: z.ZodReadonly<z.ZodObject<{
         dataProtection: z.ZodOptional<z.ZodBoolean>;
         alertsEmail: z.ZodOptional<z.ZodEmail>;
         sandboxInternet: z.ZodOptional<z.ZodBoolean>;
+        webAlwaysOn: z.ZodOptional<z.ZodBoolean>;
         settings: z.ZodOptional<z.ZodReadonly<z.ZodRecord<z.ZodEnum<{
             AW_DEPLOYMENT_DEFAULT_MODELS: "AW_DEPLOYMENT_DEFAULT_MODELS";
             AW_DEMO_RUNS_PER_PERSON_PER_DAY: "AW_DEMO_RUNS_PER_PERSON_PER_DAY";
@@ -248,6 +252,7 @@ export const ProductionGcpSchema: z.ZodReadonly<z.ZodObject<{
     domain: z.ZodOptional<z.ZodString>;
     armor: z.ZodOptional<z.ZodBoolean>;
     iap: z.ZodOptional<z.ZodBoolean>;
+    iapPagesOnly: z.ZodOptional<z.ZodBoolean>;
     oidc: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
         issuer: z.ZodURL;
         clientId: z.ZodString;
@@ -264,6 +269,7 @@ export const ProductionGcpSchema: z.ZodReadonly<z.ZodObject<{
     dataProtection: z.ZodOptional<z.ZodBoolean>;
     alertsEmail: z.ZodOptional<z.ZodEmail>;
     sandboxInternet: z.ZodOptional<z.ZodBoolean>;
+    webAlwaysOn: z.ZodOptional<z.ZodBoolean>;
     settings: z.ZodOptional<z.ZodReadonly<z.ZodRecord<z.ZodEnum<{
         AW_DEPLOYMENT_DEFAULT_MODELS: "AW_DEPLOYMENT_DEFAULT_MODELS";
         AW_DEMO_RUNS_PER_PERSON_PER_DAY: "AW_DEMO_RUNS_PER_PERSON_PER_DAY";
@@ -557,6 +563,7 @@ export const ProjectDocumentSchema: z.ZodReadonly<z.ZodObject<{
                     appClientId: z.ZodString;
                     appClientSecret: z.ZodString;
                 }, z.core.$strict>>>;
+                alwaysOn: z.ZodOptional<z.ZodBoolean>;
             }, z.core.$strict>>>>>>;
             gcp: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
                 project: z.ZodString;
@@ -564,6 +571,7 @@ export const ProjectDocumentSchema: z.ZodReadonly<z.ZodObject<{
                 domain: z.ZodOptional<z.ZodString>;
                 armor: z.ZodOptional<z.ZodBoolean>;
                 iap: z.ZodOptional<z.ZodBoolean>;
+                iapPagesOnly: z.ZodOptional<z.ZodBoolean>;
                 oidc: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
                     issuer: z.ZodURL;
                     clientId: z.ZodString;
@@ -580,6 +588,7 @@ export const ProjectDocumentSchema: z.ZodReadonly<z.ZodObject<{
                 dataProtection: z.ZodOptional<z.ZodBoolean>;
                 alertsEmail: z.ZodOptional<z.ZodEmail>;
                 sandboxInternet: z.ZodOptional<z.ZodBoolean>;
+                webAlwaysOn: z.ZodOptional<z.ZodBoolean>;
                 settings: z.ZodOptional<z.ZodReadonly<z.ZodRecord<z.ZodEnum<{
                     AW_DEPLOYMENT_DEFAULT_MODELS: "AW_DEPLOYMENT_DEFAULT_MODELS";
                     AW_DEMO_RUNS_PER_PERSON_PER_DAY: "AW_DEMO_RUNS_PER_PERSON_PER_DAY";

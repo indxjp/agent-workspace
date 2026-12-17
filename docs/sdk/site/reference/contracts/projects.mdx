@@ -72,15 +72,15 @@ Normalized body accepted by `PATCH /api/projects/:id`; omitted fields remain unc
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `id` | `string` | Yes |  |
-| `workspaceId` | `string` | Yes |  |
+| `workspaceId` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
 | `name` | `string` | Yes |  |
 | `instructions` | `null \| string` | Yes |  |
-| `defaultAgentId` | `null \| string` | Yes |  |
+| `defaultAgentId` | `null \| string & z.core.$brand<"AgentId">` | Yes |  |
 | `defaultModelConnectionId` | `null \| string` | Yes |  |
 | `defaultModel` | `null \| string` | Yes |  |
 | `visibility` | `"workspace" \| "private" \| "public"` | Yes |  |
 | `createdBy` | `null \| string` | Yes |  |
-| `ownerPrincipalId` | `string` | Yes |  |
+| `ownerPrincipalId` | `string & z.core.$brand<"PrincipalId">` | Yes |  |
 | `archivedAt` | `null \| string` | Yes | When the project was archived, or `null` while it is active. Published because the archive route answers with this same resource: without it an archived project and an active one are byte-identical over HTTP. |
 | `createdAt` | `string` | Yes |  |
 | `updatedAt` | `string` | Yes |  |
@@ -96,15 +96,15 @@ render it.
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `id` | `string` | Yes |  |
-| `workspaceId` | `string` | Yes |  |
+| `workspaceId` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
 | `name` | `string` | Yes |  |
 | `instructions` | `null \| string` | Yes |  |
-| `defaultAgentId` | `null \| string` | Yes |  |
+| `defaultAgentId` | `null \| string & z.core.$brand<"AgentId">` | Yes |  |
 | `defaultModelConnectionId` | `null \| string` | Yes |  |
 | `defaultModel` | `null \| string` | Yes |  |
 | `visibility` | `"workspace" \| "private" \| "public"` | Yes |  |
 | `createdBy` | `null \| string` | Yes |  |
-| `ownerPrincipalId` | `string` | Yes |  |
+| `ownerPrincipalId` | `string & z.core.$brand<"PrincipalId">` | Yes |  |
 | `archivedAt` | `null \| string` | Yes | When the project was archived, or `null` while it is active. Published because the archive route answers with this same resource: without it an archived project and an active one are byte-identical over HTTP. |
 | `createdAt` | `string` | Yes |  |
 | `updatedAt` | `string` | Yes |  |
@@ -116,7 +116,7 @@ render it.
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `projectId` | `string` | Yes |  |
-| `sessionId` | `string` | Yes |  |
+| `sessionId` | `string & z.core.$brand<"SessionId">` | Yes |  |
 
 ## ProjectSessionMoveResponseSchema
 
@@ -127,7 +127,7 @@ session now belongs to the project. The route refuses the move once the session 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `projectId` | `string` | Yes |  |
-| `sessionId` | `string` | Yes |  |
+| `sessionId` | `string & z.core.$brand<"SessionId">` | Yes |  |
 
 ## ProjectSessionResponse
 
@@ -135,7 +135,7 @@ session now belongs to the project. The route refuses the move once the session 
 | --- | --- | --- | --- |
 | `id` | `string` | Yes |  |
 | `projectId` | `string` | Yes |  |
-| `agentId` | `string` | Yes |  |
+| `agentId` | `string & z.core.$brand<"AgentId">` | Yes |  |
 
 ## ProjectSessionResponseSchema
 
@@ -146,7 +146,7 @@ it starts a session, so a first run can be attributed to the project before it h
 | --- | --- | --- | --- |
 | `id` | `string` | Yes |  |
 | `projectId` | `string` | Yes |  |
-| `agentId` | `string` | Yes |  |
+| `agentId` | `string & z.core.$brand<"AgentId">` | Yes |  |
 
 ## ProjectVisibility
 

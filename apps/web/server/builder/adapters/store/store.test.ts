@@ -90,7 +90,7 @@ describe('the workspace creation quota counts a console creation (#1851)', () =>
     // The console route: the version pipeline with no Builder origin, so it writes no agent-created row.
     const fromConsole = await createAgentFromVersion(
       { version: { body: draftBody('From the console'), summary: 's', via: 'api' } },
-      { principalId, ownerPrincipalId: principalId, userId: null, actorLabel: 'a person' },
+      { principalId, ownerPrincipalId: principalId, userId: null, actor: 'a person' },
       { ...pipeline(), store, agents: agents.forWorkspace(workspaceId) },
     );
     expect(fromConsole.status).toBe(201);

@@ -121,6 +121,12 @@ variable "data_protection" {
   default     = true
 }
 
+variable "web_always_on" {
+  description = "Keeps at least one web instance running. False lets web scale to zero between requests, for a preview: its scheduled triggers and sweeps run only while an instance is up, and no uptime check is created, because the check would keep one up."
+  type        = bool
+  default     = true
+}
+
 variable "web_max_instance_count" {
   type    = number
   default = 3
@@ -213,6 +219,12 @@ variable "iap" {
   default     = false
 }
 
+variable "iap_pages_only" {
+  description = "With iap, put Identity-Aware Proxy on the pages only. The paths programs call (/api, /mcp, /.well-known, /oauth/token and /oauth/revoke) stay outside it and keep web's own authentication."
+  type        = bool
+  default     = false
+}
+
 variable "vertex_location" {
   type        = string
   default     = "global"
@@ -234,7 +246,7 @@ variable "alerts_email" {
 }
 
 variable "apps" {
-  description = "The project's apps, rendered by aw deploy from agent-workspace.yaml: name => image (a digest reference), url (the https address people use) and role_sql (the SQL that creates the app's database role), plus optionally workspace_id (the uuid of the workspace the app acts in), connector_id (the id the platform reaches the app through) and api_key_secret (the id of a Secret Manager secret in this project that holds the app's Admin API key; never the key itself). A set workspace_id or connector_id becomes AW_WORKSPACE_ID or AW_APP_CONNECTOR_ID; api_key_secret becomes AW_APP_API_KEY, read by the app's own service account from that one secret. An optional sign_in (needs oidc_issuer) holds oidc_client_id (the app's own client at oidc_issuer), oidc_client_secret (the id of the Secret Manager secret holding that client's secret), app_client_id (the app's app-backend endpoint client) and app_client_secret (the id of the Secret Manager secret holding that client's secret); it becomes AW_OIDC_ISSUER_URL, AW_OIDC_CLIENT_ID, AW_OIDC_CLIENT_SECRET, AW_APP_CLIENT_ID and AW_APP_CLIENT_SECRET, the two secrets read by the app's own service account. Each app gets a Cloud Run service, a database role, two secrets and a service account. Empty (the default) creates none of it."
+  description = "The project's apps, rendered by aw deploy from agent-workspace.yaml: name => image (a digest reference), url (the https address people use) and role_sql (the SQL that creates the app's database role), plus optionally workspace_id (the uuid of the workspace the app acts in), connector_id (the id the platform reaches the app through) and api_key_secret (the id of a Secret Manager secret in this project that holds the app's Admin API key; never the key itself). A set workspace_id or connector_id becomes AW_WORKSPACE_ID or AW_APP_CONNECTOR_ID; api_key_secret becomes AW_APP_API_KEY, read by the app's own service account from that one secret. An optional sign_in (needs oidc_issuer) holds oidc_client_id (the app's own client at oidc_issuer), oidc_client_secret (the id of the Secret Manager secret holding that client's secret), app_client_id (the app's app-backend endpoint client) and app_client_secret (the id of the Secret Manager secret holding that client's secret); it becomes AW_OIDC_ISSUER_URL, AW_OIDC_CLIENT_ID, AW_OIDC_CLIENT_SECRET, AW_APP_CLIENT_ID and AW_APP_CLIENT_SECRET, the two secrets read by the app's own service account. always_on (default true) keeps one instance running, which an app with schedule() recipes needs; false lets it scale to zero. Each app gets a Cloud Run service, a database role, two secrets and a service account. Empty (the default) creates none of it."
   type = map(object({
     image          = string
     url            = string
@@ -248,6 +260,7 @@ variable "apps" {
       app_client_id      = string
       app_client_secret  = string
     }))
+    always_on = optional(bool, true)
   }))
   default = {}
   validation {

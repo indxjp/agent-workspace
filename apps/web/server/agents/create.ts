@@ -64,13 +64,6 @@ export async function createAgent(request: Request): Promise<ApiResult> {
       // The agent is owned by `ownerPrincipalId` (a local runtime key writes for the member it acts
       // for, issue #509); its first version records `principalId`, the principal that acted.
       const owner = { principalId: principal.ownerPrincipalId, userId: principal.userId };
-      const versionOwner = {
-        principalId: principal.principalId,
-        ownerPrincipalId: principal.ownerPrincipalId,
-        userId: principal.userId,
-        role: principal.role,
-        actorLabel: principal.actor,
-      };
       // Issue #535: every form is judged against the deployment's ceiling before it writes; the
       // legacy forms store no policy, so they are judged as the compiled default arm.
       const ceiling =
@@ -114,7 +107,7 @@ export async function createAgent(request: Request): Promise<ApiResult> {
         // A dry run has no side effects, so it does not install the built-in it names; it checks
         // the body as if the save had installed it (issue #890).
         if (dryRun !== true) await installBuiltinSkillsNamedBy(draft?.body, principal);
-        return createAgentFromVersion(body.value, versionOwner, {
+        return createAgentFromVersion(body.value, principal, {
           store: versionStore,
           agents: store,
           ceiling,

@@ -21,11 +21,12 @@
  * The PostgreSQL-specific cases additionally construct a second store over the same database to
  * prove that events written by the first instance replay after a process-level composition reset.
  *
- * The topics live in `store.conformance-records.ts`, `-streams.ts`, `-properties.ts` and
- * `-transitions.ts`.
+ * The topics live in `store.conformance-records.ts`, `-streams.ts`, `-properties.ts`,
+ * `-transitions.ts` and `-lease.ts`.
  */
 import { describe } from 'vitest';
 
+import { describeLease } from './store.conformance-lease.test-support';
 import { describeProperties } from './store.conformance-properties.test-support';
 import { describeRecords } from './store.conformance-records.test-support';
 import { describeStreams } from './store.conformance-streams.test-support';
@@ -40,5 +41,6 @@ export function describeRunStoreConformance(label: string, make: MakeRunStoreFix
     describeStreams(harness);
     describeProperties(harness);
     describeTransitions(harness);
+    describeLease(harness);
   });
 }

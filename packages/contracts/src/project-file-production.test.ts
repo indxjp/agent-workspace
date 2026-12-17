@@ -145,10 +145,24 @@ it.each([
   ]);
 });
 
+it('accepts webAlwaysOn: false', () => {
+  const document = withGcp({ ...gcp, webAlwaysOn: false });
+  expect(ProjectDocumentSchema.parse(document)).toEqual(document);
+});
+
 it.each(['armor', 'iap'])('refuses %s: true without a domain', (key) => {
   const result = ProjectDocumentSchema.safeParse(withGcp({ ...gcp, [key]: true }));
   expect(refusedPaths(result)).toEqual([['environments', 'production', 'gcp', key]]);
   expect(JSON.stringify(result.error?.issues)).toContain('needs gcp.domain');
+});
+
+it('accepts iapPagesOnly with iap and refuses it without', () => {
+  const domain = 'agents.example.com';
+  const document = withGcp({ ...gcp, domain, iap: true, iapPagesOnly: true });
+  expect(ProjectDocumentSchema.parse(document)).toEqual(document);
+
+  const result = ProjectDocumentSchema.safeParse(withGcp({ ...gcp, domain, iapPagesOnly: true }));
+  expect(refusedPaths(result)).toEqual([['environments', 'production', 'gcp', 'iapPagesOnly']]);
 });
 
 it('accepts armor: false without a domain', () => {
@@ -351,6 +365,15 @@ it('accepts a gcp-cloudrun app with a workspace id, a connector id, an API key s
 it('accepts a gcp-cloudrun app with none of them, for the first deploy', () => {
   const document = withTargetApps('gcp-cloudrun', { desk });
   expect(ProjectDocumentSchema.parse(document)).toEqual(document);
+});
+
+it('accepts alwaysOn on gcp-cloudrun and refuses it at its own path elsewhere', () => {
+  const apps = { desk: { ...desk, alwaysOn: false } };
+  const document = withTargetApps('gcp-cloudrun', apps);
+  expect(ProjectDocumentSchema.parse(document)).toEqual(document);
+  expect(refusedPaths(ProjectDocumentSchema.safeParse(withTargetApps('single-vm', apps)))).toEqual([
+    ['environments', 'production', 'apps', 'desk', 'alwaysOn'],
+  ]);
 });
 
 it.each(['single-vm', 'kubernetes'])(

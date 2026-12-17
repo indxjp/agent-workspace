@@ -1,6 +1,8 @@
 /**
  * `PUT /api/demo/verification/{workspaceId}` — copy every demo template into the real-model
- * verification workspace, as a visitor's demo copy is made. Called by the operator with
+ * verification workspace, as a visitor's demo copy is made; `?entry=<slug>` copies that one entry.
+ * The deploy sends one request per entry, in order, since one request copying every entry ran past
+ * Cloud Run's 300 s request limit. Called by the operator with
  * `Authorization: Bearer <AW_DEMO_OPERATOR_TOKEN>` (route registry exclusion); `404` while the token
  * is unset. The logic is `server/demo/provision/routes.ts`.
  */

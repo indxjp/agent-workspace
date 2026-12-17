@@ -1,5 +1,5 @@
 /* global console, fetch */
-import { reserveDevRuntime } from './run-process.mjs';
+import { reserveDevRuntime, startDevOnFreePorts } from './run-process.mjs';
 import { readBootstrapAdmin } from './run-projects.mjs';
 import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -91,10 +91,11 @@ async function verifyDeskRestart({ generated, runtime, pg, connector }) {
   }
 }
 
-async function deskRuntime({ env, scripts }) {
+async function deskRuntime({ env, scripts, taken }) {
   const { ports, origin, devArgs, devEnv } = await reserveDevRuntime({
     env,
     scripts,
+    taken,
     bases: { web: 3300, gateway: 14300, runner: 18300, database: 26300 },
   });
   const databaseUrl = `postgresql://${DATABASE_CREDENTIALS}@127.0.0.1:${String(ports.database)}/postgres`;
@@ -114,17 +115,23 @@ export async function runDeskCase({ work, create, tarballs, env, scripts, script
   const generated = createDeskProject({ work, create, tarballs, env });
   const { project, manifest, aw } = generated;
 
-  const runtime = await deskRuntime({ env, scripts });
-  const { devEnv, devArgs, origin, databaseUrl } = runtime;
-
+  console.log('== aw dev');
+  const taken = new Set();
+  const { dev: first, runtime } = await startDevOnFreePorts({
+    reserve: () => deskRuntime({ env, scripts, taken }),
+    start: ({ devEnv, devArgs }) => startDev(aw, project, devEnv, devArgs),
+    until: readyWithApp,
+  }).catch((/** @type {unknown} */ error) => {
+    console.error(`app-kit E2E failed; the work directory is kept at ${work}`);
+    throw error;
+  });
+  const { origin, databaseUrl } = runtime;
   console.log(`== aw dev on ${origin}`);
-  const first = startDev(aw, project, devEnv, devArgs);
   /** @type {import('pg').Client | undefined} */
   let database;
   /** @type {import('@playwright/test').Browser | undefined} */
   let browser;
   try {
-    await first.waitFor(readyWithApp);
     const { appOrigin, admin } = deskSignInSettings(project, first.output.stdout);
     const { chromium } = await import('@playwright/test');
     browser = await chromium.launch();

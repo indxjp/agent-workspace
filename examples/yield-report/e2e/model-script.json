@@ -1,0 +1,21 @@
+{
+  "conversations": [
+    {
+      "when": "Make the October yield report",
+      "latest": "Read Plant D's input column as thousands",
+      "turns": [
+        {
+          "text": "Done. With Plant D's input read as thousands, October's total yield is 97.0%. Plant B is the lowest at 96.7%.\n\n```job\n{\"steps\": [\"Read the readings\", \"Check the units\", \"Calculate\", \"Report\"], \"current\": 4, \"plan\": [{\"label\": \"Read the four plant sheets\", \"done\": true}, {\"label\": \"Check each input column's unit\", \"done\": true}, {\"label\": \"Calculate each plant's yield\", \"done\": true}, {\"label\": \"Write the report\", \"done\": true}], \"question\": null, \"figures\": [{\"label\": \"Plant A\", \"value\": \"97.3%\", \"source\": \"plant-a.xlsx\"}, {\"label\": \"Plant B\", \"value\": \"96.7%\", \"source\": \"plant-b.xlsx\"}, {\"label\": \"Plant C\", \"value\": \"97.0%\", \"source\": \"plant-c.xlsx\"}, {\"label\": \"Plant D\", \"value\": \"97.1%\", \"source\": \"plant-d.xlsx\"}, {\"label\": \"Total\", \"value\": \"97.0%\", \"source\": \"all four sheets\"}]}\n```"
+        }
+      ]
+    },
+    {
+      "when": "Make the October yield report",
+      "turns": [
+        {
+          "text": "I read the four plant sheets. Plant D's sheet changed its layout and no longer says what its input column counts, so I need you to choose before I calculate.\n\n```job\n{\"steps\": [\"Read the readings\", \"Check the units\", \"Calculate\", \"Report\"], \"current\": 1, \"plan\": [{\"label\": \"Read the four plant sheets\", \"done\": true}, {\"label\": \"Check each input column's unit\", \"done\": false}, {\"label\": \"Calculate each plant's yield\", \"done\": false}, {\"label\": \"Write the report\", \"done\": false}], \"question\": {\"text\": \"How should I read Plant D's input column?\", \"options\": [{\"id\": \"thousands\", \"label\": \"As thousands\", \"detail\": \"Plant D yield 97.1%, in line with the other plants\", \"source\": \"plant-d.xlsx\", \"answer\": \"Read Plant D's input column as thousands.\"}, {\"id\": \"pieces\", \"label\": \"As pieces\", \"detail\": \"Plant D yield over 97,000%, which cannot be right\", \"source\": \"plant-d.xlsx\", \"answer\": \"Read Plant D's input column as pieces.\"}]}, \"figures\": []}\n```"
+        }
+      ]
+    }
+  ]
+}

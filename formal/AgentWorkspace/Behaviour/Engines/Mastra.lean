@@ -344,7 +344,7 @@ def skillsDirectory : String := ".mastra/skills"
 
 /-- The model a run that names none is given, per protocol family (`MASTRA_DEFAULT_MODELS`). -/
 def defaultModel : OpenAiAgents.Protocol → String
-  | .anthropicMessages => "claude-sonnet-4-5"
+  | .anthropicMessages => "claude-sonnet-5-5"
   | _ => "gpt-5"
 
 def modelOf (r : Request) (p : OpenAiAgents.Protocol) : String := r.model.getD (defaultModel p)

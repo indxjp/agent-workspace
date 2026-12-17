@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { createServer } from 'node:http';
 import path from 'node:path';
 import process from 'node:process';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { APP_CELLS } from './benchmark.ts';
 import {
@@ -42,6 +42,7 @@ import {
   withProductionApps,
   withTarballDependencies,
   withThemeLocale,
+  writeDevLog,
   type StepOutcome,
 } from './lane.mjs';
 import { EXAMPLES_DIR } from './registry.ts';
@@ -203,6 +204,52 @@ describe('the journeys step', () => {
       expect(body(name), name).not.toMatch(/\b(?:attempt|spawnSync|execSync|execFileSync)\(/u);
     }
     expect(body('playwrightRun')).toMatch(/\battemptAsync\(/u);
+  });
+
+  // Issue #2558: a journey that failed in CI left a screenshot of an empty list and nothing of the
+  // server's side, so the lane keeps aw dev's output, the app's log and the runtime's log for a
+  // failed journey as well as a crash.
+  it("keeps aw dev's output and the app's logs when a journey fails, not only on a crash", async () => {
+    const source = await readFile(path.join(import.meta.dirname, 'lane-journeys.mjs'), 'utf8');
+    const step = source.slice(source.indexOf('async function journeysStep('));
+    expect(step).toMatch(
+      /if \(outcome\.status === 'failed'\) writeDevLog\(\{ work, id, copy, dev \}\);/u,
+    );
+    expect(step).toMatch(/catch \(error\) \{\s*writeDevLog\(\{ work, id, copy, dev, error \}\);/u);
+
+    const work = await mkdtemp(path.join(tmpdir(), 'lane-dev-log-'));
+    try {
+      const copy = path.join(work, 'minimal');
+      await mkdir(path.join(copy, '.aw', 'logs'), { recursive: true });
+      await writeFile(path.join(copy, '.aw', 'logs', 'app.log'), 'GET /api/notes 200\n');
+      await writeFile(path.join(copy, '.aw', 'logs', 'runtime.log'), '{"service":"web"}\n');
+      writeDevLog({
+        work,
+        id: 'minimal',
+        copy,
+        dev: { output: { stdout: 'ready', stderr: 'restarting the app' } },
+      });
+      expect(await readFile(path.join(work, 'minimal-aw-dev.log'), 'utf8')).toBe(
+        [
+          'ready\nrestarting the app',
+          `== ${path.join('.aw', 'logs', 'app.log')}\nGET /api/notes 200\n`,
+          `== ${path.join('.aw', 'logs', 'runtime.log')}\n{"service":"web"}\n`,
+        ].join('\n'),
+      );
+
+      writeDevLog({
+        work,
+        id: 'wiki',
+        copy: path.join(work, 'wiki'),
+        dev: undefined,
+        error: new Error('port 3500 (web) is already in use'),
+      });
+      expect(await readFile(path.join(work, 'wiki-aw-dev.log'), 'utf8')).toBe(
+        'Error: port 3500 (web) is already in use',
+      );
+    } finally {
+      await rm(work, { recursive: true, force: true });
+    }
   });
 
   // Issue #2075: each journey signs its browser in through the app's /sign-in at aw dev's
@@ -611,6 +658,25 @@ describe('the journeys locales', () => {
 });
 
 describe('the journeys run', () => {
+  // Playwright empties its output folder when a run starts: in one folder shared by every app
+  // and locale, the next run deleted a failing run's screenshot and video (#2558).
+  it("keeps each run's screenshots, videos and HTML report in a folder named by its report", async () => {
+    vi.stubEnv('APPS_E2E_REPORT', '/work/reports/minimal-ja.json');
+    vi.resetModules();
+    try {
+      const { default: config } = await import('../../playwright.apps.config.mjs');
+
+      expect(config.outputDir).toBe('test-results/apps/minimal-ja');
+      expect(config.reporter).toContainEqual([
+        'html',
+        { open: 'never', outputFolder: 'playwright-report/apps/minimal-ja' },
+      ]);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
+  });
+
   // The scripted model answers from the lane's own process: a Playwright run that blocked it
   // left the helper's model request unanswered, so its run never settled (#1527).
   it('keeps the lane serving while the command runs', async () => {
