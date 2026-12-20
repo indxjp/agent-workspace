@@ -100,8 +100,8 @@
     "@indx-workspace/contracts": "workspace:*",
     "@indx-workspace/react": "workspace:*",
     "@indx-workspace/sdk": "workspace:*",
-    "@modelcontextprotocol/sdk": "1.32.2",
-    "croner": "10.0.1",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "croner": "11.2.0",
     "zod": "4.6.7"
   },
   "peerDependencies": {
@@ -115,7 +115,7 @@
     "@types/react-dom": "19.3.0",
     "@typescript/native": "npm:typescript@7.0.2",
     "drizzle-orm": "0.45.4",
-    "next": "16.4.6",
+    "next": "16.5.3",
     "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
