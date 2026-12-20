@@ -64,7 +64,7 @@
     "@indx-workspace/contracts": "workspace:*",
     "@indx-workspace/platforms": "workspace:*",
     "@indx-workspace/sdk": "workspace:*",
-    "@modelcontextprotocol/sdk": "1.32.2",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "esbuild": "0.28.2",
     "zod": "4.6.7"
   },
