@@ -3,7 +3,9 @@
  * or switches the tenant session after re-reading membership. Issue #118.
  *
  * `GET` renders the selection step: whatever CURRENT memberships the selection cookie's user
- * holds, each a plain HTML form posting back to `POST` on this same route. It is deliberately not
+ * holds, each a plain HTML form posting back to `POST` on this same route. With `?workspace=` it is
+ * a shared workspace link instead (#2570, `openLink` below): it signs the caller in first when
+ * needed, and offers one Open button that posts the switch. It is deliberately not
  * a `page.tsx` — no `ui/*.html` mockup names a workspace directory or switcher screen yet (`#120`
  * builds that, on top of `#119`'s directory API, neither of which this task has), and a `route.ts`
  * that returns HTML is not a page `tests/screen-inventory.policy-check.ts` has any claim over: it is
@@ -61,7 +63,12 @@ import {
   type SelectionVerifyResult,
 } from '../../../../server/auth';
 import { cookieValue } from '../../../../server/auth/cookies';
-import { pickerQuery, selectionPageHtml } from '../../../../server/auth/workspace-picker';
+import {
+  LINK_WORKSPACE_MAX,
+  openWorkspacePageHtml,
+  pickerQuery,
+  selectionPageHtml,
+} from '../../../../server/auth/workspace-picker';
 import { applicationContext } from '../../../../server/application-context';
 import { PAGE_SECURITY_HEADERS } from '../../../../server/cli-auth/verify-page';
 import { getWorkspace } from '../../../../server/workspaces/handlers';
@@ -92,9 +99,94 @@ async function readSelection(request: Request, secret: string): Promise<Selectio
   return verifySelectionToken(token, secret);
 }
 
+function htmlPage(html: string): NextResponse {
+  return new NextResponse(html, {
+    status: 200,
+    headers: { 'content-type': 'text/html; charset=utf-8', ...PAGE_SECURITY_HEADERS },
+  });
+}
+
+/**
+ * A shared workspace link (#2570): `GET ?workspace=<slug or id>&next=<path>`. It changes nothing,
+ * so it needs no origin check; the switch is still the `POST` the page's one button sends.
+ *
+ * - No session and no selection cookie: sign in first, and come back to this same link.
+ * - Not one of the caller's current workspaces (or not the one an email-link session is bound to):
+ *   the picker with `workspace_not_available`, the outcome `POST` gives, whether or not the
+ *   workspace exists.
+ * - Already the session's workspace: straight to `next`.
+ * - Otherwise: a page with one Open button that posts the switch.
+ */
+async function openLink(
+  request: Request,
+  secret: string,
+  requested: string,
+  destination: string | null,
+): Promise<Response> {
+  const runtime = applicationContext()?.rbac ?? null;
+  if (runtime === null)
+    return NextResponse.json({ error: 'server_not_configured' }, { status: 503 });
+
+  const sessionToken = cookieValue(request.headers.get('cookie'), signInSessionCookieName());
+  const session =
+    sessionToken === undefined ? null : await verifySignInSessionToken(sessionToken, secret);
+  let email: string;
+  let userId: string | null = null;
+  if (session !== null && session.ok) {
+    email = session.claims.sub;
+  } else {
+    const selection = await readSelection(request, secret);
+    if (!selection.ok) {
+      // `safeNextPath` refuses a link longer than NEXT_PATH_MAX_LENGTH; a copied link (a slug and an
+      // agent id) is far shorter, and an over-long hand-written one lands on `/` after sign-in.
+      const url = new URL(request.url);
+      const here = safeNextPath(`${url.pathname}${url.search}`);
+      return redirectTo('/signin', here === null ? '' : `?${new URLSearchParams({ next: here })}`);
+    }
+    email = selection.claims.email;
+    userId = selection.claims.userId;
+  }
+  if (userId === null) userId = (await runtime.directory.findUserByEmail(email))?.id ?? null;
+
+  const boundSlug = boundWorkspaceOf(session);
+  const memberships = (
+    userId === null ? [] : await runtime.directory.membershipsForUser(userId)
+  ).filter((membership) => boundSlug === null || membership.workspaceSlug === boundSlug);
+  const match =
+    requested.length > LINK_WORKSPACE_MAX
+      ? undefined
+      : selectMembership(memberships, requested, boundSlug);
+  if (match === undefined) {
+    return htmlPage(selectionPageHtml(email, memberships, 'workspace_not_available', destination));
+  }
+  if (session !== null && session.ok && session.claims.ws === match.workspaceSlug) {
+    return redirectTo(destination ?? '/');
+  }
+  return htmlPage(
+    openWorkspacePageHtml(email, match.workspaceSlug, match.workspaceName, destination),
+  );
+}
+
+/**
+ * A link's `next`: a safe path that is a screen, never an `/api/` route. A link whose `next` is
+ * itself (or any API) would bounce or land on raw JSON, so it goes home instead.
+ */
+function linkDestination(request: Request): string | null {
+  const url = new URL(request.url);
+  const next = safeNextPath(url.searchParams.get('next'));
+  return next === null || next === '/api' || next.startsWith('/api/') || next.startsWith('/api?')
+    ? null
+    : next;
+}
+
 export async function GET(request: Request): Promise<Response> {
   const secret = sessionSecret();
   if (!secret.ok) return NextResponse.json({ error: 'server_not_configured' }, { status: 503 });
+
+  const link = new URL(request.url).searchParams.get('workspace');
+  if (link !== null && link !== '') {
+    return openLink(request, secret.secret, link, linkDestination(request));
+  }
 
   const selection = await readSelection(request, secret.secret);
   if (!selection.ok) return redirectTo('/signin', '?error=session_expired');

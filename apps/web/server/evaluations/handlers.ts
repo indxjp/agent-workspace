@@ -50,6 +50,7 @@ import {
 } from '../agents';
 import { readBoundedJson } from '../http/json-transport';
 import type { ResolvedModelConnection } from '../integrations';
+import { AgentId, RunId } from '../newtypes';
 import {
   type AgentRef,
   isTerminalRunStatus,
@@ -62,7 +63,7 @@ import {
 } from '../execution';
 import { startRunOnSession } from '../runs/service';
 import { JUDGE_SYSTEM, judgePrompt, parseJudgeVerdict } from './judge';
-import { checkCase, pausedCall, score, toolCalls, turnAnswer } from './score';
+import { checkCase, pausedCall, score, toolCallLog, toolCalls, turnAnswer } from './score';
 
 /**
  * The server's budget for one evaluation request: the ACA session-run cap, under ACA's 240 s
@@ -167,7 +168,7 @@ export async function evaluateAgentVersion(
   });
   const body: EvaluationResource = {
     id: stored.id,
-    agentId,
+    agentId: AgentId.fromStore(found.agentId),
     version,
     ...counts,
     results,
@@ -225,11 +226,7 @@ const NOT_STOPPED_OUTCOME = {
   abort: true,
 } as const satisfies CaseOutcome;
 
-function failed(
-  evalCase: EvalCase,
-  runId: string | null,
-  failures: readonly string[],
-): CaseOutcome {
+function failed(evalCase: EvalCase, runId: RunId | null, failures: readonly string[]): CaseOutcome {
   return {
     kind: 'scored',
     result: { name: evalCase.name, passed: failures.length === 0, runId, failures },
@@ -265,7 +262,7 @@ export async function runCase(evalCase: EvalCase, context: CaseContext): Promise
     return failed(evalCase, null, [DEADLINE_EXCEEDED]);
   }
   if (started.kind === 'refused') return started;
-  const runId = started.run.id;
+  const runId = RunId.fromStore(started.run.id);
   try {
     return await settleCase(evalCase, context, runId);
   } catch (cause) {
@@ -279,7 +276,7 @@ export async function runCase(evalCase: EvalCase, context: CaseContext): Promise
 async function settleCase(
   evalCase: EvalCase,
   context: CaseContext,
-  runId: string,
+  runId: RunId,
 ): Promise<CaseOutcome> {
   const { runs, principal, agent, versionId, deadline } = context;
   const frames = await framesUntil(runs, runId, deadline);
@@ -313,12 +310,17 @@ async function settleCase(
   }
 
   const answer = turnAnswer(frames);
-  const calls = paused
-    ? [...toolCalls(frames), ...pausedCall(run?.pendingApproval)]
-    : toolCalls(frames);
-  const failures = [...checkCase(evalCase.expect, answer, calls, run?.output?.structured ?? null)];
+  const stoppedOn = paused ? pausedCall(run?.pendingApproval) : [];
+  const structured = run?.output?.structured ?? null;
+  const calls = [...toolCalls(frames), ...stoppedOn];
+  const failures = [...checkCase(evalCase.expect, answer, calls, structured)];
   if (evalCase.expect.judge !== undefined) {
-    const prompt = judgePrompt(evalCase.expect.judge, evalCase.input, answer);
+    // ADR-0175: the judge also reads what the run did, so a rubric can speak of the paused call.
+    const prompt = judgePrompt(evalCase.expect.judge, evalCase.input, answer, {
+      calls: toolCallLog(frames),
+      paused: stoppedOn[0] ?? null,
+      structured,
+    });
     failures.push(
       ...(await judgeFailures(runs, principal, agent, versionId, runId, prompt, deadline)),
     );

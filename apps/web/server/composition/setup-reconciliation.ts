@@ -20,7 +20,7 @@ import type { SetupUndo } from './setup-undo';
 export type SeededSetupProvider = Extract<SetupProvider, 'anthropic' | 'openai' | 'vertex'>;
 
 export const SETUP_SEEDED_MODEL: Readonly<Record<SeededSetupProvider, string>> = {
-  anthropic: 'claude-sonnet-4-5',
+  anthropic: 'claude-sonnet-5-5',
   openai: 'gpt-5.1',
   vertex: VERTEX_DEFAULT_MODEL,
 };

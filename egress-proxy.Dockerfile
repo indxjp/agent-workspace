@@ -19,8 +19,9 @@ RUN pnpm --filter @agent-workspace/egress-proxy build
 # no node_modules, no package manager (ADR-0087), no shell scripts. It writes nothing to disk, so
 # it runs with a read-only root file system, and it runs as a numeric non-root user so that
 # `runAsNonRoot` can be verified without resolving a name.
+# `--error-on=any`: an unreachable mirror fails the build instead of upgrading nothing silently.
 FROM ${NODE_IMAGE} AS egress-proxy
-RUN apt-get update \
+RUN apt-get update --error-on=any \
     && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && rm -rf /usr/local/lib/node_modules /opt/yarn-v* /root/.npm /root/.cache \

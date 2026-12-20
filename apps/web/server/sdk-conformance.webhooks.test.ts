@@ -8,6 +8,7 @@ import {
   verifyWebhookSignature,
   WebhookVerificationError,
 } from '@indx-workspace/sdk';
+import { WorkspaceId } from '@indx-workspace/contracts';
 import {
   CreateWebhookResponseSchema,
   WEBHOOK_EVENT_TYPES,
@@ -32,7 +33,7 @@ import type {
 } from './webhooks/wiring';
 import { finishedRun } from './webhooks/testing';
 
-const HOOK_WORKSPACE = '12121212-1212-4212-8212-121212121212';
+const HOOK_WORKSPACE = WorkspaceId.parse('12121212-1212-4212-8212-121212121212');
 
 const RECEIVER_URL = 'http://127.0.0.1:8789/agent-workspace/hooks';
 

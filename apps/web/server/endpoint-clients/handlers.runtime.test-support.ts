@@ -1,6 +1,7 @@
 import type { EndpointClientResource } from '@indx-workspace/contracts/endpoint-clients';
 import { randomUUID } from 'node:crypto';
 import { installTestDomains } from '../application-context-fixtures';
+import { AgentId, PrincipalId } from '../newtypes';
 import type { EndpointClientAuditEvent, EndpointClientsRuntime } from './wiring';
 
 export interface EndpointClientState {
@@ -67,10 +68,10 @@ function clientOperations(
         workspaceId,
         name: input.name,
         kind: input.kind,
-        agentIds: input.agentIds,
+        agentIds: input.agentIds.map((agentId) => AgentId.fromStore(agentId)),
         toolNames: input.toolNames,
         oidcAudience: input.oidcAudience,
-        actsForPrincipalId: input.actsForPrincipalId,
+        actsForPrincipalId: PrincipalId.fromStore(input.actsForPrincipalId),
         apiKeyIds: [],
         redirectUris: [],
         hasClientSecret: false,
@@ -87,7 +88,7 @@ function clientOperations(
       if (client.revokedAt !== null) return { kind: 'revoked' };
       const next = {
         ...client,
-        agentIds: patch.agentIds ?? client.agentIds,
+        agentIds: patch.agentIds?.map((agentId) => AgentId.fromStore(agentId)) ?? client.agentIds,
         toolNames: patch.toolNames === undefined ? client.toolNames : patch.toolNames,
         redirectUris: patch.redirectUris ?? client.redirectUris,
         oidcAudience: patch.oidcAudience ?? client.oidcAudience,

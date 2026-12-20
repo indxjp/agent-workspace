@@ -1,0 +1,43 @@
+/* The yield report page's layout: the thread, and the job beside it once there is one. */
+.aw-surface.yield-report {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--surface-gap, 16px);
+  min-height: auto;
+  padding: var(--surface-pad, 16px);
+}
+
+.yield-report-thread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--surface-gap, 16px);
+}
+
+.yield-report-message {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 8px);
+  background: var(--surface);
+}
+
+.yield-report-composer {
+  display: flex;
+  gap: 8px;
+}
+
+.yield-report-composer textarea {
+  flex: 1;
+  font: inherit;
+}
+
+.yield-report-job {
+  display: flex;
+  flex-direction: column;
+  gap: var(--surface-gap, 16px);
+}
+
+@media (min-width: 721px) {
+  .aw-surface.yield-report[data-job] {
+    grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+  }
+}

@@ -1,3 +1,4 @@
+import { PrincipalId, WorkspaceId } from '@indx-workspace/contracts';
 import { MeResponseSchema, type MeResponse } from '@indx-workspace/contracts/team';
 import { createServer, type Server } from 'node:http';
 import path from 'node:path';
@@ -9,10 +10,10 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { document, repoRoot } from './openapi.test-support.js';
 
 const me: MeResponse = {
-  principalId: 'principal-1',
+  principalId: PrincipalId.parse('00000000-0000-4000-8000-0000000000e2'),
   kind: 'membership',
   role: 'owner',
-  workspaceId: 'workspace-1',
+  workspaceId: WorkspaceId.parse('00000000-0000-4000-8000-0000000000e1'),
   userId: 'user-1',
   label: 'Ada',
   features: ['chat'],

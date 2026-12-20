@@ -42,8 +42,9 @@ RUN find . -name node_modules -type d -prune -exec rm -rf {} + \
 # tool host writes only into `/workspace` and `/tmp`, which the driver mounts. It keeps `sh`
 # because the runner writes the session's files with `docker exec`. It runs as a numeric non-root
 # user so that `runAsNonRoot` can be verified without resolving a name.
+# `--error-on=any`: an unreachable mirror fails the build instead of upgrading nothing silently.
 FROM ${NODE_IMAGE} AS tool-host
-RUN apt-get update \
+RUN apt-get update --error-on=any \
     && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && rm -rf /usr/local/lib/node_modules /opt/yarn-v* /root/.npm /root/.cache \

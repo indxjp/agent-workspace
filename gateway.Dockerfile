@@ -37,8 +37,9 @@ RUN find . -name node_modules -type d -prune -exec rm -rf {} + \
 # No package manager in the image (ADR-0087): the gateway process runs none, and npm, corepack and
 # Yarn from the Node image are HIGH or CRITICAL trivy findings whenever their bundled copies fall
 # behind. `apt-get upgrade` applies the Debian security fixes published since the base was built.
+# `--error-on=any`: an unreachable mirror fails the build instead of upgrading nothing silently.
 FROM ${NODE_IMAGE} AS gateway
-RUN apt-get update \
+RUN apt-get update --error-on=any \
     && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && rm -rf /usr/local/lib/node_modules /opt/yarn-v* /root/.npm /root/.cache \

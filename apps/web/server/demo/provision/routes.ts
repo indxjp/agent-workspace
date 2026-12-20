@@ -2,8 +2,8 @@
  * The template operator routes (internal spec, "How Try it works" and "The GCP deployment"):
  * `PUT /api/demo/templates/{entry}` seeds one entry's template and `GET /api/demo/templates` reports
  * every template, for the deploy's seeding step and the nightly sample check;
- * `PUT /api/demo/verification/{workspaceId}` copies every template into the real-model verification
- * workspace. The route files under `app/api/demo/templates/` and `app/api/demo/verification/` call
+ * `PUT /api/demo/verification/{workspaceId}` copies every template, or with `?entry=<slug>` that one
+ * entry's, into the real-model verification workspace. The route files under `app/api/demo/templates/` and `app/api/demo/verification/` call
  * these and nothing else.
  *
  * Each answers like every operator route: `404` while `AW_DEMO_OPERATOR_TOKEN` is unset, `401` for a
@@ -73,8 +73,11 @@ export async function putDemoTemplate(
 
 /**
  * `PUT /api/demo/verification/{workspaceId}`: copy every template into that ordinary workspace as a
- * visitor's demo copy is made (`verification.ts`). No body. `400` for an id that is not one, `404`
- * for no such workspace, `409` for a demo workspace, a template or a workspace with no Owner.
+ * visitor's demo copy is made (`verification.ts`). No body. `?entry=<slug>` copies that one entry
+ * only, so the deploy can fill the workspace one request per entry, each well inside Cloud Run's
+ * 300 s request limit (a fill of every entry in one request no longer is). `400` for an id that is
+ * not one or an entry that is not a slug, `404` for no such workspace or an entry the deployment
+ * holds no template for, `409` for a demo workspace, a template or a workspace with no Owner.
  */
 export async function putDemoVerification(
   request: Request,
@@ -87,8 +90,17 @@ export async function putDemoVerification(
   if (!isUuid(workspaceParam)) {
     return problem(400, 'invalid_workspace_id', 'The workspace is not a workspace id.');
   }
+  const entryParam = new URL(request.url).searchParams.get('entry');
+  const entry = entryParam === null ? null : DemoEntrySlugSchema.safeParse(entryParam);
+  if (entry !== null && !entry.success) {
+    return problem(400, 'invalid_entry', 'The entry is not a catalog entry slug.');
+  }
   if (runtime.verification === null) return unavailable();
-  const outcome = await runtime.verification.fill({ workspaceId: workspaceParam, now });
+  const outcome = await runtime.verification.fill({
+    workspaceId: workspaceParam,
+    now,
+    ...(entry === null ? {} : { entry: entry.data }),
+  });
   if (outcome.kind === 'workspace-not-found') {
     return problem(404, 'verification_workspace_not_found', 'There is no such workspace.');
   }
@@ -97,6 +109,13 @@ export async function putDemoVerification(
       409,
       'verification_workspace_refused',
       'The workspace is a demo or a template, or it has no Owner: it is not filled.',
+    );
+  }
+  if (outcome.kind === 'entry-unknown') {
+    return problem(
+      404,
+      'verification_entry_not_found',
+      'The deployment holds no demo template for the entry.',
     );
   }
   const body: DemoVerificationFill = { workspaceId: workspaceParam, entries: outcome.entries };

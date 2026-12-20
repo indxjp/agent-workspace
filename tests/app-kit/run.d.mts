@@ -17,6 +17,20 @@ export const PORTAL_PROJECT: string;
 export const APP_CI_WORKFLOW: string;
 export function ciRunSteps(workflow: string): string[];
 export function removeWorkDirectory(directory: string): void;
+export const PORT_IN_USE: RegExp;
+export function startDevOnFreePorts<
+  Runtime extends { devEnv: NodeJS.ProcessEnv; devArgs: readonly string[] },
+  Dev extends {
+    output: { stdout: string; stderr: string };
+    waitFor: (until: (output: { stdout: string; stderr: string }) => boolean) => Promise<void>;
+    stop: () => Promise<void>;
+  },
+>(options: {
+  reserve: () => Promise<Runtime>;
+  start: (runtime: Runtime) => Dev;
+  until: (output: { stdout: string; stderr: string }) => boolean;
+  attempts?: number;
+}): Promise<{ dev: Dev; runtime: Runtime }>;
 export function casesOf(argv: readonly string[]): readonly string[];
 export function packPackages(directory: string): Record<string, string>;
 export const TEMPLATE_CASES: Readonly<

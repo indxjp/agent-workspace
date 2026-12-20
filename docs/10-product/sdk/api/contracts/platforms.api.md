@@ -312,7 +312,7 @@ export type PlatformExportResponse = z.infer<typeof PlatformExportResponseSchema
 
 // @public (undocumented)
 export const PlatformExportResponseSchema: z.ZodReadonly<z.ZodObject<{
-    agentId: z.ZodString;
+    agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
     version: z.ZodNumber;
     platform: z.ZodEnum<{
         "aws-agentcore": "aws-agentcore";

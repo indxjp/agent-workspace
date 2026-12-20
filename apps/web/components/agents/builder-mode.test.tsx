@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { AgentId } from '@indx-workspace/contracts';
 import { act, type ComponentProps } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -145,7 +146,8 @@ describe('BuilderPreviewPanel', () => {
   });
 });
 
-const BUILDER = { id: 'b1', name: 'Builder' };
+const BUILDER_ID = AgentId.parse('00000000-0000-4000-8000-0000000000b1');
+const BUILDER = { id: BUILDER_ID, name: 'Builder' };
 const USER = { initials: 'A', name: 'Alex' };
 
 describe('BuilderChat layout', () => {
@@ -284,7 +286,10 @@ describe('BuilderMode', () => {
   it('hands the Files switch to the chat, so + Files is not offered while Files is off', async () => {
     vi.stubGlobal('fetch', () => new Promise(() => undefined));
     agentsAnswer.next = () =>
-      Promise.resolve({ ok: true, value: [{ id: 'b1', name: 'Builder', builtin: 'builder' }] });
+      Promise.resolve({
+        ok: true,
+        value: [{ id: BUILDER_ID, name: 'Builder', builtin: 'builder' }],
+      });
     for (const filesEnabled of [false, true]) {
       const container = document.createElement('div');
       document.body.append(container);
@@ -342,7 +347,10 @@ describe('BuilderMode', () => {
 
   it('has one main once the Builder chat is loaded, on its start screen and on its run screen', async () => {
     agentsAnswer.next = () =>
-      Promise.resolve({ ok: true, value: [{ id: 'b1', name: 'Builder', builtin: 'builder' }] });
+      Promise.resolve({
+        ok: true,
+        value: [{ id: BUILDER_ID, name: 'Builder', builtin: 'builder' }],
+      });
     const container = await renderMode();
     const box = container.querySelector<HTMLTextAreaElement>('[data-testid="composer-input"]');
     if (box === null) throw new Error('no Builder composer');

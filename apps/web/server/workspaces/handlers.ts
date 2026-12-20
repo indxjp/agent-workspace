@@ -10,6 +10,7 @@ import { isDemoTemplateWorkspaceSlug } from '@indx-workspace/contracts/demo';
 
 import type { ApiResult } from '../http/result';
 import { problemWithDetail as problem } from '../http/result';
+import { WorkspaceId } from '../newtypes';
 // `asObject`/`readString` are `apps/web/server/rbac/body-readers.ts`'s, not a copy of them:
 // verification round 1, finding 6, found jscpd reporting a byte-identical clone of both between
 // this file and that one — both are this task's `Owns`, so the fix is one shared export, not a
@@ -32,7 +33,7 @@ type CreateWorkspaceOutcome = Awaited<ReturnType<WorkspaceRepositoryPort['create
 
 function serialiseWorkspace(row: WorkspaceRecord) {
   return {
-    id: row.id,
+    id: WorkspaceId.fromStore(row.id),
     slug: row.slug,
     name: row.name,
     publicSharingEnabled: row.publicSharingEnabled,

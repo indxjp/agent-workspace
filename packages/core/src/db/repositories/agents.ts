@@ -39,6 +39,14 @@ import { and, eq, type SQL } from 'drizzle-orm';
 
 import type { AgentCreatedByAgent, BuiltinAgentKey } from '@indx-workspace/contracts/agents';
 
+/**
+ * Which agent made an agent, as the `agents.created_by_agent_*` columns hold it (issue #1851): an
+ * {@link AgentCreatedByAgent} whose agent id is a plain string. The HTTP mapper brands it.
+ */
+export type AgentLineageRecord = Omit<AgentCreatedByAgent, 'agentId'> & {
+  readonly agentId: string | null;
+};
+
 import {
   createDatabaseAgentResourceRepositoryProvider,
   type AgentResourceAssignments,
@@ -81,7 +89,7 @@ export interface AgentRecord {
   /** Which built-in agent this is; absent on every ordinary agent. */
   readonly builtin?: BuiltinAgentKey;
   /** Lineage of an agent made by an agent; absent on a person-made agent (issue #1851). */
-  readonly createdByAgent?: AgentCreatedByAgent;
+  readonly createdByAgent?: AgentLineageRecord;
   /** When the agent was archived; absent while active, as `projects.archived_at` (issue #1851). */
   readonly archivedAt?: Date;
   readonly createdAt: Date;
@@ -105,7 +113,7 @@ export interface CreateAgentInput {
   readonly ownerPrincipalId: string;
   readonly createdBy?: string | null;
   /** Lineage of an agent made by an agent; omitted for a person-made agent (issue #1851). */
-  readonly createdByAgent?: AgentCreatedByAgent & { readonly agentId: string };
+  readonly createdByAgent?: AgentLineageRecord & { readonly agentId: string };
 }
 
 /** Everything an update may change. An absent key is "leave it alone". */
@@ -173,7 +181,7 @@ interface AgentArchiveCandidate {
   /** The newest run of any session of the agent, or `null` when it never ran. */
   readonly lastRunAt: Date | null;
   /** The lineage; present on every candidate, because only an agent-made agent is a candidate. */
-  readonly createdByAgent: AgentCreatedByAgent;
+  readonly createdByAgent: AgentLineageRecord;
 }
 
 /** Narrowing for {@link AgentRepository.listArchiveCandidates}; the caller's rule decides. */

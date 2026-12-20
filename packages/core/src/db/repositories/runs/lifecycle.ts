@@ -1,4 +1,4 @@
-import { eq, inArray, isNull, lte, max, sql } from 'drizzle-orm';
+import { eq, inArray, isNull, lte, max, sql, type SQL } from 'drizzle-orm';
 
 import { webhookEventTypeOf } from '@indx-workspace/contracts/webhooks';
 import type { Database } from '../../client.js';
@@ -14,6 +14,7 @@ import { every, isTerminalRunStatus, parseApprovalCall, runStatusesThatMayMoveTo
 import type {
   ApprovalCall,
   ConsumeApprovedCallOutcome,
+  RunLeaseClaim,
   RunOutput,
   RunRepository,
   RunTransitionOutcome,
@@ -28,6 +29,71 @@ interface StopSet {
   readonly pendingApproval?: ApprovalCall;
   /** Written only when given: a pause leaves the column alone. */
   readonly output?: RunOutput | null;
+  /**
+   * The caller's lease token, checked only when `status` is a success (`completed`,
+   * `awaiting_approval`) of a `running` run. Absent means "no lease", which admits only a run
+   * that has none: one a previous revision claimed (ADR-0151-FU-1440 D2 Q4, Q5).
+   */
+  readonly leaseToken?: string | null;
+}
+
+/** The success statuses only the lease holder may move a `running` run to (ADR-0151-FU-1440 Q4). */
+const HOLDER_ONLY_STATUSES: ReadonlySet<RunStatus> = new Set(['completed', 'awaiting_approval']);
+
+/** The lease's `now() + ttl`, by the database clock, so claim, renewal and sweep share one clock. */
+function leaseExpiry(lease: RunLeaseClaim) {
+  if (!Number.isSafeInteger(lease.ttlMs) || lease.ttlMs < 1) {
+    throw new Error('the run lease TTL must be a positive safe integer of milliseconds');
+  }
+  return sql`now() + ${lease.ttlMs}::integer * interval '1 millisecond'`;
+}
+
+/** How deep {@link withoutLeaseToken} follows a cause chain; the log line stops at four. */
+const MAX_REDACTED_CAUSE_DEPTH = 8;
+
+/**
+ * `error` with `token` cut from its message and from every cause's. A failed statement's error
+ * spells out its parameters (drizzle's "Failed query: … params: …", a driver's "invalid input
+ * syntax"), and the log redactor lets a UUID through, so a lease token would otherwise reach a log
+ * line (RF-301: lease tokens are internal and redacted). The copy keeps what a log line reads, the
+ * name, the message and the cause, and drops the rest: the query and its parameter list.
+ */
+function withoutLeaseToken(error: unknown, token: string, depth = 0): unknown {
+  if (!(error instanceof Error) || depth >= MAX_REDACTED_CAUSE_DEPTH) return error;
+  const cause =
+    error.cause === undefined ? undefined : withoutLeaseToken(error.cause, token, depth + 1);
+  const copy = new Error(
+    error.message.split(token).join('[lease token]'),
+    cause === undefined ? undefined : { cause },
+  );
+  copy.name = error.name;
+  return copy;
+}
+
+/** Run a statement that carries `token` as a parameter, redacting it from any failure. */
+async function carryingLeaseToken<T>(
+  token: string | null | undefined,
+  statement: () => Promise<T>,
+): Promise<T> {
+  if (token == null) return statement();
+  try {
+    return await statement();
+  } catch (error) {
+    throw withoutLeaseToken(error, token);
+  }
+}
+
+/**
+ * The holder-only guard on a stop: a success of a `running` run needs the lease token it was
+ * claimed with, `is not distinct from` so that no token matches a run with no lease. A stop in the
+ * safe direction (`cancelled`, `failed`) is open to any replica: the interrupt, the stale sweep
+ * and the approval expiry hold no token (ADR-0151-FU-1440 D2 Q4).
+ */
+function holderGuard(status: RunStatus, leaseToken: string | null): readonly SQL[] {
+  if (!HOLDER_ONLY_STATUSES.has(status)) return [];
+  return [
+    sql`(${runs.status} <> 'running' or ${runs.leaseToken} is not distinct from ${leaseToken}::uuid)`,
+  ];
 }
 
 /**
@@ -91,12 +157,17 @@ export function createRunLifecycle({ db, checked, tenant, read }: RunContext) {
             }
           : {}),
         ...(set.output === undefined ? {} : { output: set.output }),
+        // A stopped run holds no lease (ADR-0151): every stop clears it, so the live-only check
+        // can land in the next release (ADR-0151-FU-1440 Q5).
+        leaseToken: null,
+        leaseExpiresAt: null,
       })
       .where(
         every(
           tenant,
           eq(runs.id, runId),
           inArray(runs.status, [...runStatusesThatMayMoveTo(status)]),
+          ...holderGuard(status, set.leaseToken ?? null),
         ),
       )
       .returning({ id: runs.id });
@@ -144,7 +215,9 @@ export function createRunLifecycle({ db, checked, tenant, read }: RunContext) {
     set: StopSet,
     statusEventMaxEvents?: number,
   ): Promise<boolean> =>
-    db.transaction((tx) => stopIn(tx, runId, status, set, statusEventMaxEvents));
+    carryingLeaseToken(set.leaseToken, () =>
+      db.transaction((tx) => stopIn(tx, runId, status, set, statusEventMaxEvents)),
+    );
 
   /** The outcome of a {@link stop}: the run as it now reads, `no-op`, or `not-found`. */
   const settle = async (runId: string, moved: boolean): Promise<RunTransitionOutcome> => {
@@ -155,27 +228,33 @@ export function createRunLifecycle({ db, checked, tenant, read }: RunContext) {
 
   const transitions: Pick<
     RunRepository,
-    'markRunning' | 'consumeApprovedCall' | 'awaitApproval' | 'finish'
+    'markRunning' | 'renewLease' | 'consumeApprovedCall' | 'awaitApproval' | 'finish'
   > = {
-    async markRunning(runId: string): Promise<RunTransitionOutcome> {
-      const moved = await db
-        .update(runs)
-        // Only from `queued`. A run already running, paused or terminal is not moved, which
-        // is what makes `started_at` stamped exactly once — and a continuation's approvals
-        // consumed exactly once, in this commit, before the runner is sent anything (ADR-0151).
-        .set({
-          status: 'running',
-          startedAt: sql`now()`,
-          approvalsConsumedAt: sql`case when ${runs.approvedToolCalls} = '[]'::jsonb then null else now() end`,
-        })
-        .where(
-          every(
-            tenant,
-            eq(runs.id, runId),
-            inArray(runs.status, [...runStatusesThatMayMoveTo('running')]),
-          ),
-        )
-        .returning({ id: runs.id });
+    async markRunning(runId: string, lease?: RunLeaseClaim): Promise<RunTransitionOutcome> {
+      const moved = await carryingLeaseToken(lease?.token, () =>
+        db
+          .update(runs)
+          // Only from `queued`. A run already running, paused or terminal is not moved, which
+          // is what makes `started_at` stamped exactly once — and a continuation's approvals
+          // consumed exactly once, in this commit, before the runner is sent anything (ADR-0151).
+          .set({
+            status: 'running',
+            startedAt: sql`now()`,
+            approvalsConsumedAt: sql`case when ${runs.approvedToolCalls} = '[]'::jsonb then null else now() end`,
+            // The claim: the lease is taken by the update that takes the run (ADR-0151-FU-1440 Q2).
+            ...(lease === undefined
+              ? {}
+              : { leaseToken: lease.token, leaseExpiresAt: leaseExpiry(lease) }),
+          })
+          .where(
+            every(
+              tenant,
+              eq(runs.id, runId),
+              inArray(runs.status, [...runStatusesThatMayMoveTo('running')]),
+            ),
+          )
+          .returning({ id: runs.id }),
+      );
       if (moved.length > 0) {
         const run = await read(runId);
         if (run === null) throw new Error(`run ${runId} vanished between update and read`);
@@ -185,6 +264,25 @@ export function createRunLifecycle({ db, checked, tenant, read }: RunContext) {
       // assumed: the run is not queued, or there is no such run in this workspace.
       const existing = await read(runId);
       return existing === null ? { kind: 'not-found' } : { kind: 'no-op' };
+    },
+    async renewLease(runId: string, lease: RunLeaseClaim): Promise<boolean> {
+      // One guarded update renews the lease and reads the cancellation at once: no row means the
+      // run stopped underneath its holder, or the lease is not this holder's (Q1).
+      const renewed = await carryingLeaseToken(lease.token, () =>
+        db
+          .update(runs)
+          .set({ leaseExpiresAt: leaseExpiry(lease) })
+          .where(
+            every(
+              tenant,
+              eq(runs.id, runId),
+              eq(runs.leaseToken, lease.token),
+              eq(runs.status, 'running'),
+            ),
+          )
+          .returning({ status: runs.status }),
+      );
+      return renewed.length > 0;
     },
     async consumeApprovedCall(
       runId: string,
@@ -221,12 +319,13 @@ export function createRunLifecycle({ db, checked, tenant, read }: RunContext) {
       runId: string,
       call: ApprovalCall,
       statusEventMaxEvents?: number,
+      leaseToken?: string,
     ): Promise<RunTransitionOutcome> {
       const pendingApproval = parseApprovalCall(call);
       const moved = await stop(
         runId,
         'awaiting_approval',
-        { error: null, pendingApproval },
+        { error: null, pendingApproval, leaseToken: leaseToken ?? null },
         statusEventMaxEvents,
       );
       return settle(runId, moved);
@@ -237,6 +336,7 @@ export function createRunLifecycle({ db, checked, tenant, read }: RunContext) {
       error: string | null,
       statusEventMaxEvents?: number,
       output?: RunOutput | null,
+      leaseToken?: string,
     ): Promise<RunTransitionOutcome> {
       if (!isTerminalRunStatus(status)) {
         throw new Error(`${status} is not a terminal run status`);
@@ -257,6 +357,7 @@ export function createRunLifecycle({ db, checked, tenant, read }: RunContext) {
           error,
           output:
             output == null ? null : { text: output.text, structured: output.structured ?? null },
+          leaseToken: leaseToken ?? null,
         },
         statusEventMaxEvents,
       );

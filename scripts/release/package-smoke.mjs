@@ -231,6 +231,43 @@ export function resolveProbe(specifiers, jsonSpecifiers, cssSpecifiers = new Set
   return `${head}${lines.join('\n')}\n`;
 }
 
+const EXACT_VERSION = /^\d+\.\d+\.\d+$/u;
+
+/**
+ * The optional peers the packed packages declare, other than one another, by name and range. npm
+ * installs no optional peer on its own, and an export that needs one (`@indx-workspace/react`'s
+ * `./assistant-ui` needs `@assistant-ui/react`, ADR-0177) only loads where the customer installed
+ * it, so the consumer installs them as that customer would. Where one package pins a peer that
+ * another gives a range, the pin is installed.
+ * @param {ReadonlyArray<{ manifest: Record<string, unknown> }>} packed
+ * @returns {Record<string, string>}
+ */
+export function optionalPeers(packed) {
+  const names = new Set(packed.map(({ manifest }) => String(manifest['name'])));
+  /** @type {Record<string, string>} */
+  const peers = {};
+  for (const { manifest } of packed) {
+    const ranges = /** @type {Record<string, string>} */ (manifest['peerDependencies'] ?? {});
+    const meta = /** @type {Record<string, { optional?: boolean }>} */ (
+      manifest['peerDependenciesMeta'] ?? {}
+    );
+    for (const [name, range] of Object.entries(ranges)) {
+      if (meta[name]?.optional !== true || names.has(name)) continue;
+      const before = peers[name];
+      if (before === undefined || before === range) {
+        peers[name] = range;
+      } else if (EXACT_VERSION.test(before) !== EXACT_VERSION.test(range)) {
+        // One package pins it: install that version, and npm's install refuses it if it falls
+        // outside the other's range.
+        peers[name] = EXACT_VERSION.test(range) ? range : before;
+      } else {
+        throw new Error(`${name} is an optional peer at ${before} and at ${range}`);
+      }
+    }
+  }
+  return peers;
+}
+
 /**
  * Install the tarballs into an empty project and use them the way a customer would.
  * @param {ReadonlyArray<{ tarball: string, manifest: Record<string, unknown> }>} packed
@@ -251,7 +288,7 @@ export async function smoke(packed, version) {
         name: 'consumer',
         private: true,
         type: 'module',
-        dependencies,
+        dependencies: { ...optionalPeers(packed), ...dependencies },
         overrides: dependencies,
       }),
     );

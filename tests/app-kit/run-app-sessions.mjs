@@ -1,5 +1,5 @@
 /* global console, URL, fetch */
-import { reserveDevRuntime } from './run-process.mjs';
+import { reserveDevRuntime, startDevOnFreePorts } from './run-process.mjs';
 import { readBootstrapAdmin } from './run-projects.mjs';
 import { signIn, signInConfigured, startAndVerifyOwnerRun } from './run-identity.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -81,17 +81,23 @@ export async function portalSignsIn(project, env, scripts) {
     withModel(readFileSync(agentFile, 'utf8'), `scripted:${SCRIPTED_MODEL}`),
   );
   const aw = path.join(project, 'node_modules/@indx-workspace/aw/dist/index.js');
-  const { origin, devEnv, devArgs } = await reserveDevRuntime({
-    env,
-    scripts,
-    bases: { web: 3700, gateway: 14700, runner: 18700, database: 26700 },
+  console.log('== portal: aw dev');
+  const taken = new Set();
+  const { dev, runtime } = await startDevOnFreePorts({
+    reserve: () =>
+      reserveDevRuntime({
+        env,
+        scripts,
+        taken,
+        bases: { web: 3700, gateway: 14700, runner: 18700, database: 26700 },
+      }),
+    start: ({ devEnv, devArgs }) => startDev(aw, project, devEnv, devArgs),
+    until: readyWithAnyApp,
   });
-  const dev = startDev(aw, project, devEnv, devArgs);
+  const { origin } = runtime;
   /** @type {import('@playwright/test').Browser | undefined} */
   let browser;
   try {
-    console.log('== portal: aw dev');
-    await dev.waitFor(readyWithAnyApp);
     const appOrigin = /^ {2}app {7}(http:\/\/127\.0\.0\.1:\d+)$/mu.exec(dev.output.stdout)?.[1];
     const { email, password } = readBootstrapAdmin(project);
     if (appOrigin === undefined || email === undefined)
@@ -135,17 +141,23 @@ export async function portalSignsIn(project, env, scripts) {
  */
 export async function wikiServes(project, env, scripts) {
   const aw = path.join(project, 'node_modules/@indx-workspace/aw/dist/index.js');
-  const { origin, devEnv, devArgs } = await reserveDevRuntime({
-    env,
-    scripts,
-    bases: { web: 3500, gateway: 14500, runner: 18500, database: 26500 },
+  console.log('== wiki: aw dev');
+  const taken = new Set();
+  const { dev, runtime } = await startDevOnFreePorts({
+    reserve: () =>
+      reserveDevRuntime({
+        env,
+        scripts,
+        taken,
+        bases: { web: 3500, gateway: 14500, runner: 18500, database: 26500 },
+      }),
+    start: ({ devEnv, devArgs }) => startDev(aw, project, devEnv, devArgs),
+    until: readyWithAnyApp,
   });
-  const dev = startDev(aw, project, devEnv, devArgs);
+  const { origin } = runtime;
   /** @type {import('@playwright/test').Browser | undefined} */
   let browser;
   try {
-    console.log('== wiki: aw dev');
-    await dev.waitFor(readyWithAnyApp);
     const appOrigin = /^ {2}app {7}(http:\/\/127\.0\.0\.1:\d+)$/mu.exec(dev.output.stdout)?.[1];
     const { email, password } = readBootstrapAdmin(project);
     if (appOrigin === undefined || email === undefined)

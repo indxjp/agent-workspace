@@ -1,64 +1,75 @@
 /**
- * The holder's cancellation watch (ADR-0151-FU-1440 D1, issue #261).
+ * The holder's cancellation watch, which is also its lease renewal (ADR-0151-FU-1440 D1 and D2 Q1,
+ * issue #261).
  *
  * An interrupt can be served by any replica. It commits the run's stopped status and revokes the
  * run's tokens in one transaction (`stopIn`), so the committed status is the durable cancellation
- * request: no column says more. The replica holding the run's launch learns of it here, by reading
- * the run's status on an interval, and stops what it still drives for the run.
+ * request: no column says more. The replica holding the run's launch learns of it here. Each tick
+ * is one guarded update that renews the holder's lease only while the run is still `running` under
+ * that lease; renewing nothing means the run stopped underneath the holder, and it stops what it
+ * still drives for the run.
  *
- * The watch only reads. It never writes a status and never revokes a token; the interrupt did both
- * before it answered, which is what keeps "a caller never sees success for a run whose credential
- * is still live" (SDK-03-RUN-235).
+ * The watch writes only the lease's expiry. It never writes a status and never revokes a token;
+ * the interrupt did both before it answered, which is what keeps "a caller never sees success for
+ * a run whose credential is still live" (SDK-03-RUN-235).
  *
- * shortcut: poll, not LISTEN/NOTIFY; one status read per live run per interval on the replica that
- * holds it; upgrade when the lease of ADR-0151-FU-1440 lands (the renewal update replaces the
- * read), or batch the reads per process when they show up in database load (its gap 5).
+ * shortcut: poll, not LISTEN/NOTIFY; one renewal update per live run per interval on the replica
+ * that holds it; batch the updates per process when they show up in database load (the ADR's
+ * gap 5).
  */
 import { publicRunFailure } from './failures';
-import { isStoppedRunStatus, type RunStatus } from './store';
 
-/** How often the holder reads its run's status. Fixed by ADR-0151-FU-1440 D1; the lease TTL is five of these. */
+/** How often the holder renews its run's lease. Fixed by ADR-0151-FU-1440 D1. */
 export const CANCELLATION_WATCH_INTERVAL_MS = 2_000;
+
+/**
+ * How long a lease lasts unless renewed: five watch intervals, so one slow tick or a short
+ * database stall does not expire a healthy lease (ADR-0151-FU-1440 D2 Q3).
+ */
+export const RUN_LEASE_TTL_MS = 5 * CANCELLATION_WATCH_INTERVAL_MS;
 
 export interface CancellationWatch {
   readonly runId: string;
-  /** The run's stored status, or `null` when the run no longer exists. */
-  readonly readStatus: (runId: string) => Promise<RunStatus | null>;
+  /**
+   * Renew the holder's lease on the run. `false` when the holder no longer drives it: the run
+   * stopped (terminal or `awaiting_approval`), its lease is not the holder's, or it is gone.
+   */
+  readonly renew: (runId: string) => Promise<boolean>;
   /** Defaults to {@link CANCELLATION_WATCH_INTERVAL_MS}; a test passes a shorter one. */
   readonly intervalMs?: number;
-  /** Called at most once, the first time the run reads stopped or missing. */
+  /** Called at most once, the first time a renewal finds the run no longer the holder's. */
   readonly onStopped: () => void;
 }
 
 /**
- * Watch `runId` until it reads stopped (terminal or `awaiting_approval`) or missing, then call
- * `onStopped` once and stop. A read that throws is reported and the watch keeps polling. A tick
- * still waiting on the store skips the next one, so reads never overlap. The returned `stop()` is
- * idempotent and also drops a read already in flight: the launch calls it before it writes its own
- * terminal status, which must not be taken for someone else's stop.
+ * Renew `runId`'s lease every interval until a renewal finds it no longer the holder's, then call
+ * `onStopped` once and stop. A renewal that throws is reported and the watch keeps going. A tick
+ * still waiting on the store skips the next one, so renewals never overlap. The returned `stop()`
+ * is idempotent and also drops a renewal already in flight: the launch calls it before it writes
+ * its own stop, which must not be taken for someone else's.
  */
 export function watchRunForCancellation(watch: CancellationWatch): () => void {
   let stopped = false;
-  let reading = false;
+  let renewing = false;
   const stop = (): void => {
     stopped = true;
     clearInterval(timer);
   };
   const tick = async (): Promise<void> => {
-    if (reading || stopped) return;
-    reading = true;
+    if (renewing || stopped) return;
+    renewing = true;
     try {
-      const status = await watch.readStatus(watch.runId);
-      if (stopped || (status !== null && !isStoppedRunStatus(status))) return;
+      const held = await watch.renew(watch.runId);
+      if (stopped || held) return;
       stop();
       watch.onStopped();
     } catch (cause) {
       publicRunFailure(cause, {
         operation: 'watch-run-cancellation',
-        publicMessage: 'The run status could not be read while the run was live.',
+        publicMessage: 'The run lease could not be renewed while the run was live.',
       });
     } finally {
-      reading = false;
+      renewing = false;
     }
   };
   const timer = setInterval(() => void tick(), watch.intervalMs ?? CANCELLATION_WATCH_INTERVAL_MS);

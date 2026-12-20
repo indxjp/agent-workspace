@@ -8,6 +8,7 @@
  * continuation from the agent's script (ADR-0145); a paused run can be decided "in the console"
  * or expire, as the platform would.
  */
+import { RunId, SessionId, WorkspaceId, type AgentId } from '@indx-workspace/contracts';
 import type { RunApprovalCall, RunResource } from '@indx-workspace/contracts/runs';
 import {
   eventStreamResponse,
@@ -70,23 +71,36 @@ export interface ScriptedPlatform {
 const problem = (status: number, code: string): Response =>
   jsonResponse(status, { error: { code, message: code } });
 
+/**
+ * The agent id a scripted run answers: the id the step started, as the platform answers the id in
+ * the path. A script may be keyed by any name (`triage`), not only by a UUID, so this brands the id
+ * without the UUID check `AgentId.parse` makes. Only this test double does that.
+ */
+const startedAgentId = (agentId: string): AgentId => agentId as AgentId;
+
 /** The scripted platform of {@link Script}s for `workspaceId`. */
 export function scriptedPlatform(
   workspaceId: string,
   agents: Readonly<Record<string, Script>>,
 ): ScriptedPlatform {
+  const workspace = WorkspaceId.parse(workspaceId);
   const runs = new Map<string, RunResource>();
   const keys = new Map<string, { readonly body: string; readonly runId: string }>();
   const used = new Map<string, number>();
   const expired = new Set<string>();
 
-  const create = (agentId: string, sessionId: string): RunResource | undefined => {
+  const create = (agentId: string, sessionId: SessionId): RunResource | undefined => {
     const script = agents[agentId];
     const index = used.get(agentId) ?? 0;
     const outcome = script?.[index];
     if (outcome === undefined) return undefined;
     used.set(agentId, index + 1);
-    const base = { id: crypto.randomUUID(), workspaceId, agentId, sessionId };
+    const base = {
+      id: RunId.parse(crypto.randomUUID()),
+      workspaceId: workspace,
+      agentId: startedAgentId(agentId),
+      sessionId,
+    };
     const run =
       outcome.kind === 'completed'
         ? fixtures.run({
@@ -113,7 +127,7 @@ export function scriptedPlatform(
       const replay = runs.get(held.runId);
       return jsonResponse(202, { run: replay, events: `/api/runs/${held.runId}/events` });
     }
-    const run = create(agentId, crypto.randomUUID());
+    const run = create(agentId, SessionId.parse(crypto.randomUUID()));
     if (run === undefined) return problem(422, 'script_exhausted');
     if (key !== null) keys.set(key, { body, runId: run.id });
     return jsonResponse(202, { run, events: `/api/runs/${run.id}/events` });

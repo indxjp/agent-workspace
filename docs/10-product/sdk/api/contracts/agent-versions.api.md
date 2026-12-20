@@ -106,7 +106,7 @@ export const AgentPointerMoveSchema: z.ZodReadonly<z.ZodObject<{
         promote: "promote";
         rollback: "rollback";
     }>;
-    movedByPrincipalId: z.ZodNullable<z.ZodString>;
+    movedByPrincipalId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">>;
     movedAt: z.ZodISODateTime;
 }, z.core.$strict>>;
 
@@ -305,6 +305,29 @@ export const AgentVersionBodySchema: z.ZodReadonly<z.ZodObject<{
             card: "card";
             table: "table";
         }>>>>;
+        resultCharts: z.ZodOptional<z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
+            kind: z.ZodEnum<{
+                bar: "bar";
+                line: "line";
+            }>;
+            field: z.ZodString;
+            label: z.ZodString;
+            value: z.ZodString;
+            title: z.ZodReadonly<z.ZodObject<{
+                ja: z.ZodString;
+                en: z.ZodString;
+            }, z.core.$strict>>;
+            axes: z.ZodReadonly<z.ZodObject<{
+                label: z.ZodReadonly<z.ZodObject<{
+                    ja: z.ZodString;
+                    en: z.ZodString;
+                }, z.core.$strict>>;
+                value: z.ZodReadonly<z.ZodObject<{
+                    ja: z.ZodString;
+                    en: z.ZodString;
+                }, z.core.$strict>>;
+            }, z.core.$strict>>;
+        }, z.core.$strict>>>>>;
         allowedOrigins: z.ZodOptional<z.ZodReadonly<z.ZodArray<z.ZodString>>>;
         limits: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
             turnsPerConversation: z.ZodOptional<z.ZodInt>;
@@ -538,6 +561,29 @@ export const AgentVersionDraftSchema: z.ZodReadonly<z.ZodObject<{
                 card: "card";
                 table: "table";
             }>>>>;
+            resultCharts: z.ZodOptional<z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
+                kind: z.ZodEnum<{
+                    bar: "bar";
+                    line: "line";
+                }>;
+                field: z.ZodString;
+                label: z.ZodString;
+                value: z.ZodString;
+                title: z.ZodReadonly<z.ZodObject<{
+                    ja: z.ZodString;
+                    en: z.ZodString;
+                }, z.core.$strict>>;
+                axes: z.ZodReadonly<z.ZodObject<{
+                    label: z.ZodReadonly<z.ZodObject<{
+                        ja: z.ZodString;
+                        en: z.ZodString;
+                    }, z.core.$strict>>;
+                    value: z.ZodReadonly<z.ZodObject<{
+                        ja: z.ZodString;
+                        en: z.ZodString;
+                    }, z.core.$strict>>;
+                }, z.core.$strict>>;
+            }, z.core.$strict>>>>>;
             allowedOrigins: z.ZodOptional<z.ZodReadonly<z.ZodArray<z.ZodString>>>;
             limits: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
                 turnsPerConversation: z.ZodOptional<z.ZodInt>;
@@ -591,8 +637,8 @@ export type AgentVersionListResponse = z.infer<typeof AgentVersionListResponseSc
 export const AgentVersionListResponseSchema: z.ZodReadonly<z.ZodObject<{
     items: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
         id: z.ZodString;
-        agentId: z.ZodString;
-        workspaceId: z.ZodString;
+        agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         number: z.ZodNumber;
         summary: z.ZodString;
         via: z.ZodEnum<{
@@ -789,6 +835,29 @@ export const AgentVersionListResponseSchema: z.ZodReadonly<z.ZodObject<{
                     card: "card";
                     table: "table";
                 }>>>>;
+                resultCharts: z.ZodOptional<z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
+                    kind: z.ZodEnum<{
+                        bar: "bar";
+                        line: "line";
+                    }>;
+                    field: z.ZodString;
+                    label: z.ZodString;
+                    value: z.ZodString;
+                    title: z.ZodReadonly<z.ZodObject<{
+                        ja: z.ZodString;
+                        en: z.ZodString;
+                    }, z.core.$strict>>;
+                    axes: z.ZodReadonly<z.ZodObject<{
+                        label: z.ZodReadonly<z.ZodObject<{
+                            ja: z.ZodString;
+                            en: z.ZodString;
+                        }, z.core.$strict>>;
+                        value: z.ZodReadonly<z.ZodObject<{
+                            ja: z.ZodString;
+                            en: z.ZodString;
+                        }, z.core.$strict>>;
+                    }, z.core.$strict>>;
+                }, z.core.$strict>>>>>;
                 allowedOrigins: z.ZodOptional<z.ZodReadonly<z.ZodArray<z.ZodString>>>;
                 limits: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
                     turnsPerConversation: z.ZodOptional<z.ZodInt>;
@@ -816,7 +885,7 @@ export const AgentVersionListResponseSchema: z.ZodReadonly<z.ZodObject<{
                 name: z.ZodString;
             }, z.core.$strict>>], "kind">>>>;
         }, z.core.$strict>>;
-        createdByPrincipalId: z.ZodString;
+        createdByPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
         createdAt: z.ZodISODateTime;
     }, z.core.$strict>>>>;
     pointers: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
@@ -839,7 +908,7 @@ export const AgentVersionListResponseSchema: z.ZodReadonly<z.ZodObject<{
             promote: "promote";
             rollback: "rollback";
         }>;
-        movedByPrincipalId: z.ZodNullable<z.ZodString>;
+        movedByPrincipalId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">>;
         movedAt: z.ZodISODateTime;
     }, z.core.$strict>>>>>;
     evaluations: z.ZodDefault<z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
@@ -872,8 +941,8 @@ export type AgentVersionResource = z.infer<typeof AgentVersionResourceSchema>;
 // @public
 export const AgentVersionResourceSchema: z.ZodReadonly<z.ZodObject<{
     id: z.ZodString;
-    agentId: z.ZodString;
-    workspaceId: z.ZodString;
+    agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
+    workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
     number: z.ZodNumber;
     summary: z.ZodString;
     via: z.ZodEnum<{
@@ -1070,6 +1139,29 @@ export const AgentVersionResourceSchema: z.ZodReadonly<z.ZodObject<{
                 card: "card";
                 table: "table";
             }>>>>;
+            resultCharts: z.ZodOptional<z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
+                kind: z.ZodEnum<{
+                    bar: "bar";
+                    line: "line";
+                }>;
+                field: z.ZodString;
+                label: z.ZodString;
+                value: z.ZodString;
+                title: z.ZodReadonly<z.ZodObject<{
+                    ja: z.ZodString;
+                    en: z.ZodString;
+                }, z.core.$strict>>;
+                axes: z.ZodReadonly<z.ZodObject<{
+                    label: z.ZodReadonly<z.ZodObject<{
+                        ja: z.ZodString;
+                        en: z.ZodString;
+                    }, z.core.$strict>>;
+                    value: z.ZodReadonly<z.ZodObject<{
+                        ja: z.ZodString;
+                        en: z.ZodString;
+                    }, z.core.$strict>>;
+                }, z.core.$strict>>;
+            }, z.core.$strict>>>>>;
             allowedOrigins: z.ZodOptional<z.ZodReadonly<z.ZodArray<z.ZodString>>>;
             limits: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
                 turnsPerConversation: z.ZodOptional<z.ZodInt>;
@@ -1097,7 +1189,7 @@ export const AgentVersionResourceSchema: z.ZodReadonly<z.ZodObject<{
             name: z.ZodString;
         }, z.core.$strict>>], "kind">>>>;
     }, z.core.$strict>>;
-    createdByPrincipalId: z.ZodString;
+    createdByPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
     createdAt: z.ZodISODateTime;
 }, z.core.$strict>>;
 
@@ -1340,6 +1432,29 @@ export const CreateAgentFromVersionRequestSchema: z.ZodReadonly<z.ZodObject<{
                     card: "card";
                     table: "table";
                 }>>>>;
+                resultCharts: z.ZodOptional<z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
+                    kind: z.ZodEnum<{
+                        bar: "bar";
+                        line: "line";
+                    }>;
+                    field: z.ZodString;
+                    label: z.ZodString;
+                    value: z.ZodString;
+                    title: z.ZodReadonly<z.ZodObject<{
+                        ja: z.ZodString;
+                        en: z.ZodString;
+                    }, z.core.$strict>>;
+                    axes: z.ZodReadonly<z.ZodObject<{
+                        label: z.ZodReadonly<z.ZodObject<{
+                            ja: z.ZodString;
+                            en: z.ZodString;
+                        }, z.core.$strict>>;
+                        value: z.ZodReadonly<z.ZodObject<{
+                            ja: z.ZodString;
+                            en: z.ZodString;
+                        }, z.core.$strict>>;
+                    }, z.core.$strict>>;
+                }, z.core.$strict>>>>>;
                 allowedOrigins: z.ZodOptional<z.ZodReadonly<z.ZodArray<z.ZodString>>>;
                 limits: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
                     turnsPerConversation: z.ZodOptional<z.ZodInt>;
@@ -1383,8 +1498,8 @@ export type CreateAgentFromVersionResponse = z.infer<typeof CreateAgentFromVersi
 // @public
 export const CreateAgentFromVersionResponseSchema: z.ZodReadonly<z.ZodObject<{
     agent: z.ZodReadonly<z.ZodObject<{
-        id: z.ZodString;
-        workspaceId: z.ZodString;
+        id: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         name: z.ZodString;
         instructions: z.ZodString;
         modelConnectionId: z.ZodNullable<z.ZodString>;
@@ -1400,12 +1515,12 @@ export const CreateAgentFromVersionResponseSchema: z.ZodReadonly<z.ZodObject<{
             unrestrictedNetwork: z.ZodBoolean;
         }, z.core.$strict>>;
         createdBy: z.ZodNullable<z.ZodString>;
-        ownerPrincipalId: z.ZodString;
+        ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
         builtin: z.ZodOptional<z.ZodEnum<{
             builder: "builder";
         }>>;
         createdByAgent: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
-            agentId: z.ZodNullable<z.ZodString>;
+            agentId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "AgentId", "out">>;
             version: z.ZodNumber;
             runId: z.ZodString;
         }, z.core.$strict>>>;
@@ -1415,8 +1530,8 @@ export const CreateAgentFromVersionResponseSchema: z.ZodReadonly<z.ZodObject<{
     }, z.core.$strict>>;
     version: z.ZodReadonly<z.ZodObject<{
         id: z.ZodString;
-        agentId: z.ZodString;
-        workspaceId: z.ZodString;
+        agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         number: z.ZodNumber;
         summary: z.ZodString;
         via: z.ZodEnum<{
@@ -1613,6 +1728,29 @@ export const CreateAgentFromVersionResponseSchema: z.ZodReadonly<z.ZodObject<{
                     card: "card";
                     table: "table";
                 }>>>>;
+                resultCharts: z.ZodOptional<z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
+                    kind: z.ZodEnum<{
+                        bar: "bar";
+                        line: "line";
+                    }>;
+                    field: z.ZodString;
+                    label: z.ZodString;
+                    value: z.ZodString;
+                    title: z.ZodReadonly<z.ZodObject<{
+                        ja: z.ZodString;
+                        en: z.ZodString;
+                    }, z.core.$strict>>;
+                    axes: z.ZodReadonly<z.ZodObject<{
+                        label: z.ZodReadonly<z.ZodObject<{
+                            ja: z.ZodString;
+                            en: z.ZodString;
+                        }, z.core.$strict>>;
+                        value: z.ZodReadonly<z.ZodObject<{
+                            ja: z.ZodString;
+                            en: z.ZodString;
+                        }, z.core.$strict>>;
+                    }, z.core.$strict>>;
+                }, z.core.$strict>>>>>;
                 allowedOrigins: z.ZodOptional<z.ZodReadonly<z.ZodArray<z.ZodString>>>;
                 limits: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
                     turnsPerConversation: z.ZodOptional<z.ZodInt>;
@@ -1640,7 +1778,7 @@ export const CreateAgentFromVersionResponseSchema: z.ZodReadonly<z.ZodObject<{
                 name: z.ZodString;
             }, z.core.$strict>>], "kind">>>>;
         }, z.core.$strict>>;
-        createdByPrincipalId: z.ZodString;
+        createdByPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
         createdAt: z.ZodISODateTime;
     }, z.core.$strict>>;
 }, z.core.$strict>>;
@@ -1842,6 +1980,29 @@ export const CreateAgentVersionRequestSchema: z.ZodReadonly<z.ZodObject<{
                 card: "card";
                 table: "table";
             }>>>>;
+            resultCharts: z.ZodOptional<z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
+                kind: z.ZodEnum<{
+                    bar: "bar";
+                    line: "line";
+                }>;
+                field: z.ZodString;
+                label: z.ZodString;
+                value: z.ZodString;
+                title: z.ZodReadonly<z.ZodObject<{
+                    ja: z.ZodString;
+                    en: z.ZodString;
+                }, z.core.$strict>>;
+                axes: z.ZodReadonly<z.ZodObject<{
+                    label: z.ZodReadonly<z.ZodObject<{
+                        ja: z.ZodString;
+                        en: z.ZodString;
+                    }, z.core.$strict>>;
+                    value: z.ZodReadonly<z.ZodObject<{
+                        ja: z.ZodString;
+                        en: z.ZodString;
+                    }, z.core.$strict>>;
+                }, z.core.$strict>>;
+            }, z.core.$strict>>>>>;
             allowedOrigins: z.ZodOptional<z.ZodReadonly<z.ZodArray<z.ZodString>>>;
             limits: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
                 turnsPerConversation: z.ZodOptional<z.ZodInt>;
@@ -1920,8 +2081,8 @@ export type SetAgentPointerResponse = z.infer<typeof SetAgentPointerResponseSche
 // @public
 export const SetAgentPointerResponseSchema: z.ZodReadonly<z.ZodObject<{
     agent: z.ZodReadonly<z.ZodObject<{
-        id: z.ZodString;
-        workspaceId: z.ZodString;
+        id: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         name: z.ZodString;
         instructions: z.ZodString;
         modelConnectionId: z.ZodNullable<z.ZodString>;
@@ -1937,12 +2098,12 @@ export const SetAgentPointerResponseSchema: z.ZodReadonly<z.ZodObject<{
             unrestrictedNetwork: z.ZodBoolean;
         }, z.core.$strict>>;
         createdBy: z.ZodNullable<z.ZodString>;
-        ownerPrincipalId: z.ZodString;
+        ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
         builtin: z.ZodOptional<z.ZodEnum<{
             builder: "builder";
         }>>;
         createdByAgent: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
-            agentId: z.ZodNullable<z.ZodString>;
+            agentId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "AgentId", "out">>;
             version: z.ZodNumber;
             runId: z.ZodString;
         }, z.core.$strict>>>;

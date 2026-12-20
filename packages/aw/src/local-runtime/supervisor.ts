@@ -18,11 +18,18 @@ import { localProjectUrl } from './project.js';
 import { EMBEDDED_INSTALL_FIX, EMBEDDED_PACKAGE } from './resolve.js';
 
 /**
- * How long the local runtime has to stop after it is asked to before it is killed. Long enough for
- * the runtime to stop its embedded PostgreSQL cleanly; short enough that a hung runtime never keeps
- * the terminal (ADR-0109).
+ * How long the local runtime has to stop after it is asked to before it is killed. Short enough that
+ * a hung runtime never keeps the terminal (ADR-0109), and longer than the runtime's own stop grace
+ * (`DEFAULT_STOP_GRACE_MS` in `@indx-workspace/embedded`'s `launcher-lifecycle.ts`, 10 s) plus
+ * {@link LAUNCHER_EXIT_MARGIN_MS}: after its grace the runtime exits by itself, and that exit sends
+ * the detached embedded PostgreSQL its stop signal (`postmaster.ts`). A SIGKILL from here before
+ * then runs no code in the runtime, so the postmaster is left holding its port and the next
+ * `aw dev` reports it in use. `supervisor.test.ts` keeps the two in order.
  */
-const LOCAL_RUNTIME_STOP_GRACE_MS = 10_000;
+export const LOCAL_RUNTIME_STOP_GRACE_MS = 15_000;
+
+/** What the runtime needs, after its own grace, to signal the postmaster and exit. */
+export const LAUNCHER_EXIT_MARGIN_MS = 5_000;
 
 /** The local runtime announced it is serving. */
 interface LocalRuntimeReady {

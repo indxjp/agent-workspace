@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { FeatureIdSchema } from './features.js';
-import { IsoDateTimeSchema, UuidSchema } from './identifiers.js';
+import { asPrincipalId, asWorkspaceId, IsoDateTimeSchema, UuidSchema } from './identifiers.js';
 
 /**
  * Every role a workspace membership can hold, as the membership wire spells them: spec §21's four,
@@ -64,10 +64,10 @@ export type PrincipalKindName = (typeof PRINCIPAL_KINDS)[number];
  */
 export const MeResponseSchema = z
   .object({
-    principalId: z.string().min(1),
+    principalId: asPrincipalId(z.string().min(1)),
     kind: z.enum(PRINCIPAL_KINDS),
     role: z.enum(MEMBERSHIP_ROLES),
-    workspaceId: z.string().min(1),
+    workspaceId: asWorkspaceId(z.string().min(1)),
     userId: z.string().min(1).nullable(),
     label: z.string().min(1),
     features: z.array(FeatureIdSchema),
@@ -89,7 +89,7 @@ export type MeResponse = z.infer<typeof MeResponseSchema>;
 export const MembershipResourceSchema = z
   .object({
     id: z.string().min(1),
-    principalId: UuidSchema,
+    principalId: asPrincipalId(UuidSchema),
     userId: z.string().min(1),
     email: z.string().min(1),
     name: z.string().min(1),

@@ -1,3 +1,4 @@
+import { AgentId, RunId } from '@indx-workspace/contracts';
 import type { EvaluationResource } from '@indx-workspace/contracts/evaluations';
 import { describe, expect, it } from 'vitest';
 
@@ -6,7 +7,7 @@ import { diffAgainst, diffLines, junit, parseMinScore, scoreOf } from './eval-re
 
 /** Issue #799: the pure parts of `aw eval run --min-score --junit --baseline`. */
 
-const RUN = '66666666-6666-4666-8666-666666666666';
+const RUN = RunId.parse('66666666-6666-4666-8666-666666666666');
 
 function evaluation(
   id: string,
@@ -15,7 +16,7 @@ function evaluation(
   const passed = results.filter(([, failures]) => failures.length === 0).length;
   return {
     id,
-    agentId: '33333333-3333-4333-8333-333333333333',
+    agentId: AgentId.parse('33333333-3333-4333-8333-333333333333'),
     version: 7,
     score: passed / results.length,
     passed,

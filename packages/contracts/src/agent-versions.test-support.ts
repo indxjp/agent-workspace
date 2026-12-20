@@ -1,4 +1,5 @@
 import { type AgentVersionResource } from './agent-versions.js';
+import { AgentId, PrincipalId, WorkspaceId } from './identifiers.js';
 import {
   AGENT_DEFINITION_API_VERSION,
   AGENT_DEFINITION_KIND,
@@ -50,8 +51,8 @@ export function surface(name: string, agent = definition.agent.name): SurfaceDef
 }
 
 export const agent: AgentResource = {
-  id: '0f8fad5b-d9cb-469f-a165-70867728950e',
-  workspaceId: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+  id: AgentId.parse('0f8fad5b-d9cb-469f-a165-70867728950e'),
+  workspaceId: WorkspaceId.parse('7c9e6679-7425-40de-944b-e07fc1f90ae7'),
   name: 'Support triage',
   instructions: 'Answer support mail.',
   modelConnectionId: null,
@@ -59,7 +60,7 @@ export const agent: AgentResource = {
   runtimeProfileId: null,
   permissions: definition.agent.permissions,
   createdBy: null,
-  ownerPrincipalId: 'b3a0c2f4-1d2e-4f5a-8b6c-7d8e9f0a1b2c',
+  ownerPrincipalId: PrincipalId.parse('b3a0c2f4-1d2e-4f5a-8b6c-7d8e9f0a1b2c'),
   createdAt: '2026-10-02T00:00:00.000Z',
   updatedAt: '2026-10-02T00:00:00.000Z',
 };

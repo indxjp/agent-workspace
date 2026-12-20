@@ -6,7 +6,14 @@ import path from 'node:path';
 import process from 'node:process';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { MATRIX, lostCells, render, scan, type Report } from '../../scripts/stories/check.mts';
+import {
+  MATRIX,
+  lostCells,
+  readHead,
+  render,
+  scan,
+  type Report,
+} from '../../scripts/stories/check.mts';
 
 const CHECK = path.resolve('scripts/stories/check.mts');
 const TAG = '[US-STO-03][api][sdk]';
@@ -15,6 +22,10 @@ const scanFiles = (files: Record<string, string>): Report => scan(new Map(Object
 const lost = (base: Record<string, string>, head: Record<string, string>) =>
   lostCells(scanFiles(base), scanFiles(head)).map((c) => `${c.story} ${c.entry}`);
 
+// The tests that start the checker (and `git`, for a scratch repository) as child processes take
+// 30 s instead of the default 5: a few hundred milliseconds idle, but process start-up is what a
+// loaded CI host slows most. The bound sits above the speed budgets two of them assert, so a slow
+// scan fails on that assertion rather than on the timeout.
 const temps: string[] = [];
 afterEach(() => {
   for (const dir of temps.splice(0)) rmSync(dir, { recursive: true, force: true });
@@ -201,15 +212,24 @@ describe('stories:check', () => {
     expect(render(scanTests())).toMatch(/22 stories with gaps · 59 missing tests$/);
   });
 
-  it('the repository has no malformed tag, and the scan is fast', () => {
-    const started = Date.now();
+  it('the repository has no malformed tag', () => {
     const run = spawnSync(process.execPath, ['scripts/stories/check.mts', '--json'], {
       encoding: 'utf8',
       maxBuffer: 16 * 1024 * 1024,
     });
     expect(run.status).toBe(0);
     expect(JSON.parse(run.stdout)).toMatchObject({ errors: [] });
-    expect(Date.now() - started).toBeLessThan(5000);
+  }, 30_000);
+
+  it('the scan is fast: under 5 s of CPU time on the whole repository', () => {
+    // CPU time of this thread, not the wall clock: on a shared runner the wall clock also counts
+    // the time other jobs hold the CPU, and the old wall-clock budget failed at 5257 ms there for
+    // a scan that takes about 0.6 s (#2536). The budget is unchanged; a slower scan still fails it.
+    const before = process.threadCpuUsage();
+    const report = scan(readHead());
+    const used = process.threadCpuUsage(before);
+    expect(report.errors).toEqual([]);
+    expect((used.user + used.system) / 1000).toBeLessThan(5000);
   });
 
   it('base comparison fails on an uncovered cell', () => {
@@ -218,12 +238,12 @@ describe('stories:check', () => {
     expect(run.status).toBe(1);
     expect(run.stdout).toContain('US-STO-03 sdk:api');
     expect(run.stdout).toContain('tests/a.test.ts');
-  });
+  }, 30_000);
 
   it('base comparison passes on new coverage', () => {
     const dir = repoWith({ 'tests/x.test.ts': '' }, { 'tests/a.test.ts': tagged(TAG) });
     expect(check(dir, '--base', 'HEAD~1').status).toBe(0);
-  });
+  }, 30_000);
 
   it('base comparison passes on a renamed tagged test', () => {
     const dir = repoWith(
@@ -231,13 +251,34 @@ describe('stories:check', () => {
       { 'tests/a.test.ts': null, 'tests/b.test.ts': tagged(TAG) },
     );
     expect(check(dir, '--base', 'HEAD~1').status).toBe(0);
-  });
+  }, 30_000);
+
+  it('base comparison reads the files on disk: an uncommitted deletion or comment-out fails', () => {
+    const dir = repoWith({
+      'tests/a.test.ts': tagged(TAG),
+      'tests/b.test.ts': tagged('[US-STO-03][api][cli]'),
+      'tests/c.test.ts': '',
+    });
+    rmSync(path.join(dir, 'tests/a.test.ts'));
+    writeFileSync(path.join(dir, 'tests/b.test.ts'), `// ${tagged('[US-STO-03][api][cli]')}`);
+    const run = check(dir, '--base', 'HEAD');
+    expect(run.status).toBe(1);
+    expect(run.stdout).toContain('lost: US-STO-03 sdk:api');
+    expect(run.stdout).toContain('lost: US-STO-03 cli:api');
+  }, 30_000);
+
+  it('a repository without any tag reports every gap and passes', () => {
+    const dir = repoWith({ 'tests/a.test.ts': "it('x')", 'packages/x/a.ts': 'export {};' });
+    const run = check(dir, '--base', 'HEAD');
+    expect(run.status).toBe(0);
+    expect(run.stdout).toMatch(/22 stories with gaps · 59 missing tests$/m);
+  }, 30_000);
 
   it('--report never fails on a lost cell, and an unknown flag exits 2', () => {
     const dir = repoWith({ 'tests/a.test.ts': tagged(TAG) }, { 'tests/a.test.ts': null });
     expect(check(dir, '--report').status).toBe(0);
     expect(check(dir, '--bogus').status).toBe(2);
-  });
+  }, 30_000);
 
   it('--require-complete fails on one gap', () => {
     // Every storage cell but one: US-STO-13 cli has no test.
@@ -259,17 +300,17 @@ describe('stories:check', () => {
       'tests/a.test.ts': [...covering, tagged('[US-STO-13][api][cli]')].join('\n'),
     });
     expect(check(whole, '--report', '--require-complete').status).toBe(0);
-  });
+  }, 30_000);
 
   it('the repository has no storage gap', () => {
     expect(check(process.cwd(), '--report', '--require-complete').status).toBe(0);
-  });
+  }, 30_000);
 
   it('comparing the repository with itself passes in under 10 s', () => {
     const started = Date.now();
     expect(check(process.cwd(), '--base', 'HEAD').status).toBe(0);
     expect(Date.now() - started).toBeLessThan(10_000);
-  });
+  }, 30_000);
 
   it('lostCells: a removed test fails', () => {
     expect(lost({ 'tests/a.test.ts': tagged(TAG) }, {})).toEqual(['US-STO-03 sdk']);

@@ -1,7 +1,14 @@
 import { z } from 'zod';
 
 import { AGENT_PERMISSION_KEYS, AgentPermissionsSchema } from './permissions.js';
-import { IsoDateTimeSchema, UUID_PATTERN, UuidSchema } from '../identifiers.js';
+import {
+  asAgentId,
+  asPrincipalId,
+  asWorkspaceId,
+  IsoDateTimeSchema,
+  UUID_PATTERN,
+  UuidSchema,
+} from '../identifiers.js';
 import { SkillRevisionPinsByIdSchema } from '../skills.js';
 
 // The database columns are unbounded text. These HTTP bounds limit memory amplification and are
@@ -62,7 +69,7 @@ export type BuiltinAgentOperation = (typeof BUILTIN_AGENT_OPERATIONS)[number];
  */
 export const AgentCreatedByAgentSchema = z
   .object({
-    agentId: UuidSchema.nullable(),
+    agentId: asAgentId(UuidSchema).nullable(),
     version: z.number().int().positive(),
     runId: z.string().min(1).max(128),
   })
@@ -77,8 +84,8 @@ export type AgentCreatedByAgent = z.infer<typeof AgentCreatedByAgentSchema>;
  */
 export const AgentResourceSchema = z
   .object({
-    id: z.string().min(1),
-    workspaceId: z.string().min(1),
+    id: asAgentId(z.string().min(1)),
+    workspaceId: asWorkspaceId(z.string().min(1)),
     name: z.string().min(1),
     instructions: z.string(),
     modelConnectionId: z.string().nullable(),
@@ -87,7 +94,7 @@ export const AgentResourceSchema = z
     permissions: AgentPermissionsSchema,
     /** Legacy human creator attribution, or `null` when an API-key principal created the row. */
     createdBy: z.string().min(1).nullable(),
-    ownerPrincipalId: z.string().min(1),
+    ownerPrincipalId: asPrincipalId(z.string().min(1)),
     /** Present only on a built-in agent: people cannot edit it, only the platform does. */
     builtin: BuiltinAgentKeySchema.optional(),
     /**

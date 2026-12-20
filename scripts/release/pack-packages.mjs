@@ -11,6 +11,7 @@ export {
   checkCreatedManifest,
   CREATE_SMOKE_CASES,
   importedSpecifiers,
+  optionalPeers,
   resolveProbe,
 } from './package-smoke.mjs';
 export { readTar } from './package-tar.mjs';

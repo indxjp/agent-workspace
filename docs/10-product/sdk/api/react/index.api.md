@@ -5,14 +5,17 @@
 ```ts
 
 import { ComponentType } from 'react';
+import { JSX } from 'react';
 import { ReactNode } from 'react';
+import { ResultChart as ResultChart_2 } from '@indx-workspace/contracts/surfaces';
+import { ResultChartPoint } from '@indx-workspace/contracts/surfaces';
 import { RunApprovalCall } from '@indx-workspace/contracts/runs';
 import { RunApprovalDecision } from '@indx-workspace/contracts/runs';
 import type { RunFeedbackRating } from '@indx-workspace/contracts/feedback';
 import type { SurfaceDefinition } from '@indx-workspace/contracts/surfaces';
 import type { SurfaceDensity } from '@indx-workspace/contracts/surfaces';
 import type { SurfaceLayout } from '@indx-workspace/contracts/surfaces';
-import type { SurfaceLocale } from '@indx-workspace/contracts/surfaces';
+import { SurfaceLocale } from '@indx-workspace/contracts/surfaces';
 import type { SurfaceThemeMode } from '@indx-workspace/contracts/surfaces';
 import type { SurfaceToolResultComponent } from '@indx-workspace/contracts/surfaces';
 import type { SurfaceToolTraceMode } from '@indx-workspace/contracts/surfaces';
@@ -26,6 +29,15 @@ interface ActivityStep {
     // (undocumented)
     readonly state: 'done' | 'running';
     readonly tool: string | null;
+}
+
+// @public
+export interface AgentAppPartsStrings {
+    readonly planHeading: string;
+    readonly sourceLabel: (source: string) => string;
+    readonly stepDone: string;
+    readonly stepRunning: string;
+    readonly stepsLabel: string;
 }
 
 // @public
@@ -66,6 +78,36 @@ export function AssistantProse(input: {
     readonly text: string;
     readonly className?: string;
 }): ReactNode;
+
+// @public
+export interface AssistantUiMessage {
+    readonly content: string;
+    readonly id: string;
+    readonly role: 'user' | 'assistant';
+}
+
+// @public
+export function assistantUiMessage(message: Message): AssistantUiMessage;
+
+// @public
+export interface AssistantUiNewMessage {
+    readonly content: readonly {
+        readonly type: string;
+        readonly text?: string;
+    }[];
+}
+
+// @public
+export interface AssistantUiStore {
+    readonly convertMessage: (message: Message) => AssistantUiMessage;
+    readonly isDisabled: boolean;
+    readonly isRunning: boolean;
+    readonly messages: readonly Message[];
+    readonly onNew: (message: AssistantUiNewMessage) => Promise<void>;
+}
+
+// @public
+export function assistantUiStore(conversation: Conversation): AssistantUiStore;
 
 // @public
 export function AttachmentChips(input: AttachmentChipsProps): ReactNode;
@@ -181,6 +223,40 @@ export interface Conversation {
 export type ConversationStatus = 'idle' | 'restoring' | 'sending' | 'ended';
 
 // @public
+export function DecisionCard(input: DecisionCardProps): ReactNode;
+
+// @public (undocumented)
+export interface DecisionCardProps {
+    readonly chosen?: string | undefined;
+    // (undocumented)
+    readonly classNames?: {
+        readonly root?: string | undefined;
+        readonly question?: string | undefined;
+        readonly context?: string | undefined;
+        readonly options?: string | undefined;
+        readonly option?: string | undefined;
+        readonly button?: string | undefined;
+        readonly detail?: string | undefined;
+        readonly evidence?: string | undefined;
+    } | undefined;
+    readonly context?: ReactNode;
+    readonly onChoose: (option: DecisionOption) => void;
+    // (undocumented)
+    readonly options: readonly DecisionOption[];
+    readonly pending: boolean;
+    readonly question: string;
+}
+
+// @public
+export interface DecisionOption {
+    readonly answer: string;
+    readonly detail?: string | undefined;
+    readonly evidence?: ReactNode;
+    readonly id: string;
+    readonly label: string;
+}
+
+// @public
 interface EventLine {
     readonly detail: string;
     readonly event: string;
@@ -239,6 +315,33 @@ export interface MessageProps {
 type Paragraph = readonly Inline[];
 
 // @public
+export function PlanChecklist(input: PlanChecklistProps): ReactNode;
+
+// @public (undocumented)
+export interface PlanChecklistProps {
+    // (undocumented)
+    readonly classNames?: {
+        readonly root?: string | undefined;
+        readonly heading?: string | undefined;
+        readonly list?: string | undefined;
+        readonly item?: string | undefined;
+    } | undefined;
+    readonly heading?: string | undefined;
+    // (undocumented)
+    readonly items: readonly PlanItem[];
+    // (undocumented)
+    readonly strings: Pick<AgentAppPartsStrings, 'planHeading' | 'stepDone'>;
+}
+
+// @public
+export interface PlanItem {
+    // (undocumented)
+    readonly done: boolean;
+    // (undocumented)
+    readonly label: string;
+}
+
+// @public
 export function prepareAttachment(file: File): Promise<File>;
 
 // @public
@@ -288,6 +391,37 @@ interface RailGroup {
     readonly items: readonly string[];
     // (undocumented)
     readonly label: string;
+}
+
+// @public
+export const RESULT_CHART_TICK_MAX_CHARACTERS = 14;
+
+// @public
+export function ResultChart(input: ResultChartProps): JSX.Element;
+
+// @public
+export interface ResultChartGeometry {
+    // (undocumented)
+    readonly band: number;
+    // (undocumented)
+    readonly high: number;
+    // (undocumented)
+    readonly low: number;
+    // (undocumented)
+    readonly x: (index: number) => number;
+    // (undocumented)
+    readonly y: (value: number) => number;
+}
+
+// @public
+export function resultChartGeometry(points: readonly ResultChartPoint[]): ResultChartGeometry;
+
+// @public (undocumented)
+export interface ResultChartProps {
+    readonly chart: ResultChart_2;
+    // (undocumented)
+    readonly locale: SurfaceLocale;
+    readonly structured: unknown;
 }
 
 // @public
@@ -348,11 +482,55 @@ export function sendsOnEnter(event: {
 }): boolean;
 
 // @public
+export function sourceHref(href: string): string | undefined;
+
+// @public
+export function SourceTag(input: SourceTagProps): ReactNode;
+
+// @public (undocumented)
+export interface SourceTagProps {
+    // (undocumented)
+    readonly className?: string | undefined;
+    readonly detail?: string | undefined;
+    readonly href?: string | undefined;
+    readonly source: string;
+    // (undocumented)
+    readonly strings: Pick<AgentAppPartsStrings, 'sourceLabel'>;
+}
+
+// @public
 export interface Speaker {
     readonly initials: string;
     // (undocumented)
     readonly name: string;
 }
+
+// @public
+export function StepBar(input: StepBarProps): ReactNode;
+
+// @public (undocumented)
+export interface StepBarProps {
+    // (undocumented)
+    readonly classNames?: {
+        readonly root?: string | undefined;
+        readonly step?: string | undefined;
+        readonly button?: string | undefined;
+        readonly marker?: string | undefined;
+    } | undefined;
+    readonly current: number;
+    readonly onSelect?: ((index: number) => void) | undefined;
+    readonly running?: boolean | undefined;
+    readonly selected?: number | undefined;
+    readonly steps: readonly string[];
+    // (undocumented)
+    readonly strings: Pick<AgentAppPartsStrings, 'stepsLabel' | 'stepDone' | 'stepRunning'>;
+}
+
+// @public
+export type StepState = 'done' | 'current' | 'upcoming';
+
+// @public
+export function stepState(index: number, current: number): StepState;
 
 // @public
 export const SURFACE_DEFAULTS: {
@@ -385,10 +563,15 @@ interface SurfaceStrings {
     readonly handedOff: string;
     readonly launcherLabel: (title: string) => string;
     readonly messageLabel: (agentName: string) => string;
+    readonly planHeading: string;
     readonly rateLimited: (retryAfterSeconds: number | null) => string;
     readonly reject: string;
     readonly removeFile: (name: string) => string;
     readonly send: string;
+    readonly sourceLabel: (source: string) => string;
+    readonly stepDone: string;
+    readonly stepRunning: string;
+    readonly stepsLabel: string;
     readonly suggestedPromptsLabel: string;
     readonly toolActivity: (count: number) => string;
     readonly toolInput: string;

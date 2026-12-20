@@ -55,7 +55,7 @@ export const BUILD_COMMANDS = BUILDS.map((name) => `pnpm --filter ${name} build`
 export const PRUNE_COMMAND = `find . -name node_modules -type d -prune -exec rm -rf {} + && pnpm install --frozen-lockfile --prod --offline ${FILTER}`;
 /** The final stage's OS upgrade and removal of the package managers (ADR-0087); the store goes with them. */
 export const STRIP_COMMAND =
-  'apt-get update && apt-get -o Dpkg::Options::=--force-confold upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/* && rm -rf /usr/local/lib/node_modules /opt/yarn-v* /root/.npm /root/.cache /root/.local/share/pnpm && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg';
+  'apt-get update --error-on=any && apt-get -o Dpkg::Options::=--force-confold upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/* && rm -rf /usr/local/lib/node_modules /opt/yarn-v* /root/.npm /root/.cache /root/.local/share/pnpm && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg';
 
 /**
  * The build context E2B uploads: the git-tracked files under `paths` as one deterministic `tar.gz`,

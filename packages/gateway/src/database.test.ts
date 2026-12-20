@@ -96,6 +96,9 @@ function fakeDatabaseRoot(
     markRunning: () => {
       throw new Error('not used by this fixture');
     },
+    renewLease: () => {
+      throw new Error('not used by this fixture');
+    },
     consumeApprovedCall: () => {
       throw new Error('not used by this fixture');
     },

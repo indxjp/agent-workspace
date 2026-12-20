@@ -3,6 +3,13 @@
 One heading per release, newest first. Released in lock-step with `@indx-workspace/contracts`, with
 the same version (ADR-0082 D3).
 
+## 0.6.14 — unreleased
+
+### Fixed
+
+- `aw dev`'s deployment default model for Anthropic is `claude-sonnet-5-5`. It was `claude-sonnet-4-5`, which Anthropic retired on 2026-11-30, so every run of an agent that names no model was refused `model_unavailable`.
+- `aw dev` from a Windows account with administrator rights (an elevated terminal, or a CI runner) starts the embedded PostgreSQL through `pg_ctl` again. The fallback added in 0.6.13 looked for PostgreSQL's refusal on one line, but PostgreSQL prints it over two, so the start still failed with "the embedded PostgreSQL server exited before it was ready".
+
 ## 0.6.13 — unreleased
 
 ### Added

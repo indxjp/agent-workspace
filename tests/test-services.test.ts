@@ -24,6 +24,7 @@ import {
   SEAWEEDFS_IMAGE,
   SEAWEEDFS_RELEASE_ASSETS,
   SEAWEEDFS_VERSION,
+  SEAWEEDFS_VOLUME_FLAGS,
   seaweedfsAssetFor,
 } from '../scripts/test-services/pins.mjs';
 import {
@@ -157,6 +158,16 @@ describe('the SeaweedFS pins', () => {
     const digests = [...ci.matchAll(/chrislusf\/seaweedfs@sha256:[0-9a-f]{64}/gu)].map((m) => m[0]);
     expect(digests.length).toBeGreaterThan(0);
     for (const digest of digests) expect(digest).toBe(SEAWEEDFS_IMAGE);
+  });
+
+  it('starts every CI S3 server with the same volume flags, so a full disk cannot refuse a bucket', () => {
+    const ci = readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8');
+    const launches = [
+      ...ci.matchAll(/chrislusf\/seaweedfs@sha256:[0-9a-f]{64} \\\n\s*(mini[^\n]*)/gu),
+    ].map((m) => m[1]);
+    expect(launches.length).toBeGreaterThan(0);
+    for (const launch of launches)
+      expect(launch).toBe(['mini', ...SEAWEEDFS_VOLUME_FLAGS].join(' '));
   });
 
   it('pins the same Azurite and fake-gcs-server digests as the CI emulator step', () => {

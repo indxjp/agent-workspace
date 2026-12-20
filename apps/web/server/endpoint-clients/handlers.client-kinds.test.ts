@@ -4,6 +4,7 @@ import type { EndpointClientResource } from '@indx-workspace/contracts/endpoint-
 import { describe, expect, it } from 'vitest';
 
 import { PATCH } from '../../app/api/endpoint-clients/[id]/route';
+import { PrincipalId } from '../newtypes';
 
 import {
   adminCaller,
@@ -118,7 +119,7 @@ describe('a builder client whose acting principal is a Builder-role member', () 
     if (row === undefined) throw new Error('the seeded client is missing');
     fixture.fake.clients.set(client.id, {
       ...row,
-      actsForPrincipalId: fixture.principalIds[caller.email] ?? 'missing',
+      actsForPrincipalId: PrincipalId.fromStore(fixture.principalIds[caller.email] ?? 'missing'),
     });
     return client;
   }

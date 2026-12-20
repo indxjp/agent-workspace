@@ -75,7 +75,7 @@ async function provisionBuilder(agents: AgentStoreProvider): Promise<string> {
       principalId: OWNER_PRINCIPAL,
       ownerPrincipalId: OWNER_PRINCIPAL,
       userId: null,
-      actorLabel: 'platform',
+      actor: 'platform',
     },
     agents,
     versions: createInMemoryAgentVersionStoreProvider({ agents }),

@@ -93,6 +93,7 @@ export interface AppVariable {
   connector_id?: string;
   api_key_secret?: string;
   sign_in?: SignInVariable;
+  always_on?: boolean;
 }
 
 /** An app's `sign_in`: its client ids, and the Secret Manager ids of their secrets, never a secret. */
@@ -108,14 +109,15 @@ interface SignInVariable {
  * role SQL its role job runs with psql, which the Compose overlay renders from the same text. The
  * optional `workspace_id`, `connector_id`, `api_key_secret` (a Secret Manager id, never the key) and
  * `sign_in` (two client ids and two Secret Manager ids) are present only for an app whose project
- * file sets them, so the module sets no variable for an app that has none.
+ * file sets them, so the module sets no variable for an app that has none; so is `always_on`, which
+ * the module takes as true when it is absent.
  */
 export function appVariables(
   apps: Readonly<Record<string, ProductionApp>>,
 ): Record<string, AppVariable> {
   return Object.fromEntries(
     Object.entries(apps).map(
-      ([name, { image, url, workspaceId, connectorId, apiKeySecret, signIn }]) => [
+      ([name, { image, url, workspaceId, connectorId, apiKeySecret, signIn, alwaysOn }]) => [
         name,
         {
           image,
@@ -134,6 +136,7 @@ export function appVariables(
                   app_client_secret: signIn.appClientSecret,
                 },
               }),
+          ...(alwaysOn === undefined ? {} : { always_on: alwaysOn }),
         },
       ],
     ),
@@ -162,7 +165,7 @@ export function webSettingVariables(gcp: ProductionGcp): Record<string, Record<s
 }
 
 /**
- * Write `terraform.tfvars.json` (`project_id`, `region`, `name`, `vertex_location`, plus each optional `gcp` key that is set: `domain`, `armor`, `iap`, `oidc_*`, `data_protection`, `size`, `alerts_email`, `sandbox_internet`, `web_settings`, `web_secret_settings`, and `apps` when the project lists some, each with its optional `workspace_id`, `connector_id`, `api_key_secret` and `sign_in`) into the CLI-owned module directory, where
+ * Write `terraform.tfvars.json` (`project_id`, `region`, `name`, `vertex_location`, plus each optional `gcp` key that is set: `domain`, `armor`, `iap`, `iap_pages_only`, `oidc_*`, `data_protection`, `size`, `alerts_email`, `sandbox_internet`, `web_always_on`, `web_settings`, `web_secret_settings`, and `apps` when the project lists some, each with its optional `workspace_id`, `connector_id`, `api_key_secret` and `sign_in`) into the CLI-owned module directory, where
  * Terraform loads it without a flag. A hand-written `terraform.tfvars` or `TF_VAR_project_id` that
  * names another project is refused, naming both, rather than left to override one silently.
  *
@@ -189,6 +192,7 @@ export async function writeProjectVariables(
         ...(gcp.domain === undefined ? {} : { domain: gcp.domain }),
         ...(gcp.armor === undefined ? {} : { armor: gcp.armor }),
         ...(gcp.iap === undefined ? {} : { iap: gcp.iap }),
+        ...(gcp.iapPagesOnly === undefined ? {} : { iap_pages_only: gcp.iapPagesOnly }),
         ...(gcp.oidc === undefined
           ? {}
           : { oidc_issuer: gcp.oidc.issuer, oidc_client_id: gcp.oidc.clientId }),
@@ -196,6 +200,7 @@ export async function writeProjectVariables(
         ...(gcp.size === undefined ? {} : { size: gcp.size }),
         ...(gcp.alertsEmail === undefined ? {} : { alerts_email: gcp.alertsEmail }),
         ...(gcp.sandboxInternet === undefined ? {} : { sandbox_internet: gcp.sandboxInternet }),
+        ...(gcp.webAlwaysOn === undefined ? {} : { web_always_on: gcp.webAlwaysOn }),
         ...webSettings,
         ...(Object.keys(apps).length === 0 ? {} : { apps: appVariables(apps) }),
       },

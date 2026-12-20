@@ -1,3 +1,4 @@
+import { AgentId } from '@indx-workspace/contracts';
 import { scriptedResourceResponse } from './scripted-resources.ts';
 /**
  * A workspace double for the gallery's flow tests: the SDK client is real, the tools are real, and
@@ -101,7 +102,7 @@ export function scriptedWorkspace(
   builtins: BuiltinTools = {},
   options: ScriptedOptions = {},
 ): ScriptedWorkspace {
-  const agent = fixtures.agent({ id: randomUUID() });
+  const agent = fixtures.agent({ id: AgentId.parse(randomUUID()) });
   const files = new Map<string, Uint8Array>();
   const { streams, settled, runs, begin, start, decide, toolName } = createScriptedRunLifecycle(
     agent,

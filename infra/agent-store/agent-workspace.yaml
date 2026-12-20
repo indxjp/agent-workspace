@@ -45,7 +45,12 @@ environments:
       region: asia-northeast1
       domain: 'app.${STORE_DOMAIN}'
       armor: true
+      # Only the company's Google accounts open the platform's pages: crawlers on the sign-in page
+      # kept web running most of the day. The apps and the deploy call /api, which stays reachable.
+      iap: true
+      iapPagesOnly: true
       alertsEmail: '${STORE_ALERTS_EMAIL}'
+      webAlwaysOn: false
       oidc: { issuer: '${STORE_OIDC_ISSUER}', clientId: '${STORE_OIDC_CLIENT_ID}' }
       # The sign-in page of the store opens the link in the visitor's mail. STORE_SETTINGS_JSON adds
       # the caps and the default models after it.
@@ -54,33 +59,41 @@ environments:
       secretSettings:
         AW_DEMO_OPERATOR_TOKEN: store-demo-operator-token
         AW_DEMO_ANTHROPIC_API_KEY: store-anthropic-api-key
+    # The store is a preview, so nothing is kept running (webAlwaysOn, alwaysOn): the first request
+    # waits for a start, and schedules, sweeps and service-desk's SLA sweep run only while their
+    # service is up. Take the lines out to keep a service on.
     apps:
       store:
         image: '${STORE_IMAGE_STORE}'
+        alwaysOn: false
         url: 'https://${STORE_DOMAIN}'
         workspaceId: '${STORE_APPS_WORKSPACE_ID}'
         apiKeySecret: '${STORE_API_KEY_SECRET_STORE}'
         signIn: { oidcClientId: '${STORE_APP_OIDC_CLIENT_ID_STORE}', oidcClientSecret: store-app-store-oidc-client-secret, appClientId: '${STORE_APP_CLIENT_ID_STORE}', appClientSecret: store-app-store-app-client-secret }
       crm:
         image: '${STORE_IMAGE_CRM}'
+        alwaysOn: false
         url: 'https://crm.${STORE_DOMAIN}'
         workspaceId: '${STORE_APPS_WORKSPACE_ID}'
         apiKeySecret: '${STORE_API_KEY_SECRET_CRM}'
         signIn: { oidcClientId: '${STORE_APP_OIDC_CLIENT_ID_CRM}', oidcClientSecret: store-app-crm-oidc-client-secret, appClientId: '${STORE_APP_CLIENT_ID_CRM}', appClientSecret: store-app-crm-app-client-secret }
       service-desk:
         image: '${STORE_IMAGE_SERVICE_DESK}'
+        alwaysOn: false
         url: 'https://desk.${STORE_DOMAIN}'
         workspaceId: '${STORE_APPS_WORKSPACE_ID}'
         apiKeySecret: '${STORE_API_KEY_SECRET_SERVICE_DESK}'
         signIn: { oidcClientId: '${STORE_APP_OIDC_CLIENT_ID_SERVICE_DESK}', oidcClientSecret: store-app-service-desk-oidc-client-secret, appClientId: '${STORE_APP_CLIENT_ID_SERVICE_DESK}', appClientSecret: store-app-service-desk-app-client-secret }
       wiki:
         image: '${STORE_IMAGE_WIKI}'
+        alwaysOn: false
         url: 'https://wiki.${STORE_DOMAIN}'
         workspaceId: '${STORE_APPS_WORKSPACE_ID}'
         apiKeySecret: '${STORE_API_KEY_SECRET_WIKI}'
         signIn: { oidcClientId: '${STORE_APP_OIDC_CLIENT_ID_WIKI}', oidcClientSecret: store-app-wiki-oidc-client-secret, appClientId: '${STORE_APP_CLIENT_ID_WIKI}', appClientSecret: store-app-wiki-app-client-secret }
       team-chat:
         image: '${STORE_IMAGE_TEAM_CHAT}'
+        alwaysOn: false
         url: 'https://chat.${STORE_DOMAIN}'
         workspaceId: '${STORE_APPS_WORKSPACE_ID}'
         apiKeySecret: '${STORE_API_KEY_SECRET_TEAM_CHAT}'

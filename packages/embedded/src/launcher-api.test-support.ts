@@ -126,7 +126,7 @@ interface AgentModelFields {
 }
 
 /** The Anthropic id in the launcher's `LOCAL_DEPLOYMENT_DEFAULT_MODELS_JSON` (S1-23). */
-export const LOCAL_ANTHROPIC_DEFAULT_MODEL = 'claude-sonnet-4-5';
+export const LOCAL_ANTHROPIC_DEFAULT_MODEL = 'claude-sonnet-5-5';
 
 /**
  * An agent as `aw push` writes it: no runtime profile named, and by default an explicit model and no

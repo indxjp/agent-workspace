@@ -23,9 +23,14 @@ afterEach(() => {
   clearApplicationContext();
 });
 
-async function install(token: string | null) {
+/**
+ * A world holding the `wiki` template; the operations report it and, with `unseeded`, one more
+ * entry that has no template.
+ */
+async function install(token: string | null, { unseeded = false } = {}) {
   const world = createMemoryTemplatesWorld();
   const entry = world.entry('wiki');
+  const gone = world.entry('nda');
   await world.seedTemplate(entry, {
     agent: { name: 'writer', instructions: 'Use the pages.', maxTurns: 8, maxBudgetUsd: 0.3 },
     files: [{ path: 'pages/home.md', text: '# Home' }],
@@ -33,16 +38,18 @@ async function install(token: string | null) {
   });
   const verification = createDemoVerification({
     templates: world.templates,
-    templateEntries: () => Promise.resolve([entry]),
+    templateEntries: () => Promise.resolve(unseeded ? [entry, gone] : [entry]),
+    holdsTemplate: (held) => Promise.resolve((unseeded ? [entry, gone] : [entry]).includes(held)),
     directory: world.directory,
     limits: { maxTurns: 5, maxBudgetUsd: 0.2 },
+    markVerificationWorkspace: () => Promise.resolve(),
   });
   installTestDomains({ demoOperator: { ...NO_DEMO_OPERATOR, token, verification } });
-  return { world, entry };
+  return { world, entry, gone };
 }
 
-const put = (workspaceId: string, headers: Record<string, string> = authorised) =>
-  PUT(new Request(`${URL_BASE}/${workspaceId}`, { method: 'PUT', headers }), {
+const put = (workspaceId: string, headers: Record<string, string> = authorised, query = '') =>
+  PUT(new Request(`${URL_BASE}/${workspaceId}${query}`, { method: 'PUT', headers }), {
     params: Promise.resolve({ workspaceId }),
   });
 
@@ -86,6 +93,39 @@ describe('PUT /api/demo/verification/{workspaceId}', () => {
     expect(await refused.json()).toMatchObject({
       error: { code: 'verification_workspace_refused' },
     });
+    expect(await world.agents(guest.workspaceId)).toEqual([]);
+  });
+
+  it('copies only the entry `?entry=` names, and nothing for a listed entry with no template', async () => {
+    const { world, entry, gone } = await install(TOKEN, { unseeded: true });
+    const owner = await world.newWorkspace();
+    const response = await put(owner.workspaceId, authorised, `?entry=${entry}`);
+    expect(response.status).toBe(200);
+    expect(DemoVerificationFillSchema.parse(await response.json())).toEqual({
+      workspaceId: owner.workspaceId,
+      entries: [entry],
+    });
+    expect((await world.agents(owner.workspaceId)).map((agent) => agent.name)).toEqual(['writer']);
+    const unseeded = await put(owner.workspaceId, authorised, `?entry=${gone}`);
+    expect(unseeded.status).toBe(200);
+    expect(await unseeded.json()).toEqual({ workspaceId: owner.workspaceId, entries: [] });
+  });
+
+  it('answers 400 for an entry that is not a slug and 404 for one the deployment does not hold', async () => {
+    const { world, entry } = await install(TOKEN);
+    const owner = await world.newWorkspace();
+    const invalid = await put(owner.workspaceId, authorised, '?entry=Not%20A%20Slug');
+    expect(invalid.status).toBe(400);
+    expect(await invalid.json()).toMatchObject({ error: { code: 'invalid_entry' } });
+    const unknown = await put(owner.workspaceId, authorised, `?entry=${world.entry('elsewhere')}`);
+    expect(unknown.status).toBe(404);
+    expect(await unknown.json()).toMatchObject({
+      error: { code: 'verification_entry_not_found' },
+    });
+    expect(await world.agents(owner.workspaceId)).toEqual([]);
+    const guest = await world.newGuest();
+    const refused = await put(guest.workspaceId, authorised, `?entry=${entry}`);
+    expect(refused.status).toBe(409);
     expect(await world.agents(guest.workspaceId)).toEqual([]);
   });
 

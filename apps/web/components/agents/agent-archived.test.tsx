@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { PrincipalId } from '@indx-workspace/contracts';
 import { createClient } from '@indx-workspace/sdk';
 import { fetchDouble, fixtures, jsonResponse, type FetchDouble } from '@indx-workspace/sdk/testing';
 import { act, useEffect } from 'react';
@@ -29,7 +30,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const VIEWER = 'principal-viewer';
+const VIEWER = PrincipalId.parse('a1a1a1a1-0000-4000-8000-000000000001');
 const ARCHIVED_AT = '2026-10-01T09:30:00.000Z';
 const NO_ONE: AgentRestoreCapability = {
   canRestoreOwn: false,
@@ -98,12 +99,18 @@ describe('the Restore button', () => {
     const mine = { canRestoreOwn: true, canRestoreOther: false, viewerPrincipalId: VIEWER };
 
     expect(render(archived({ ownerPrincipalId: VIEWER }), mine)).toContain('>Restore</button>');
-    expect(render(archived({ ownerPrincipalId: 'someone-else' }), OWNER_VIEWER)).toContain(
-      '>Restore</button>',
-    );
+    expect(
+      render(
+        archived({ ownerPrincipalId: PrincipalId.parse('a1a1a1a1-0000-4000-8000-000000000002') }),
+        OWNER_VIEWER,
+      ),
+    ).toContain('>Restore</button>');
 
     const denied = [
-      render(archived({ ownerPrincipalId: 'someone-else' }), mine),
+      render(
+        archived({ ownerPrincipalId: PrincipalId.parse('a1a1a1a1-0000-4000-8000-000000000002') }),
+        mine,
+      ),
       render(archived({ ownerPrincipalId: VIEWER }), { ...NO_ONE, viewerPrincipalId: VIEWER }),
       render(archived({ ownerPrincipalId: VIEWER }), NO_ONE),
       render(archived({ ownerPrincipalId: VIEWER, builtin: 'builder' }), OWNER_VIEWER),

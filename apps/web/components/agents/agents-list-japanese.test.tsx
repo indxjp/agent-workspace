@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { AgentId, PrincipalId, WorkspaceId } from '@indx-workspace/contracts';
 import { act, createElement, type ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -54,8 +55,8 @@ const ENGLISH = [...flatten(en).values()].filter((word) => word.length > 1);
 
 function agent(id: string, name: string, model: string | null): AgentResource {
   return {
-    id,
-    workspaceId: 'w1',
+    id: AgentId.parse(id),
+    workspaceId: WorkspaceId.parse('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
     name,
     instructions: `${name} の指示`,
     modelConnectionId: model === null ? null : 'conn-1',
@@ -68,7 +69,7 @@ function agent(id: string, name: string, model: string | null): AgentResource {
       unrestrictedNetwork: false,
     },
     createdBy: null,
-    ownerPrincipalId: 'p1',
+    ownerPrincipalId: PrincipalId.parse('a1a1a1a1-0000-4000-8000-000000000003'),
     createdAt: '2026-11-01T00:00:00.000Z',
     updatedAt: '2026-11-01T00:00:00.000Z',
   };
@@ -144,7 +145,10 @@ describe('the Agents list, mounted', () => {
   it('shows the list in Japanese with lang="ja" and no English UI word', async () => {
     requests.loadAgents.mockResolvedValue({
       ok: true,
-      value: [agent('a1', '契約書レビュー', null), agent('a2', '議事録', 'claude-x')],
+      value: [
+        agent('00000000-0000-4000-8000-0000000000a1', '契約書レビュー', null),
+        agent('00000000-0000-4000-8000-0000000000a2', '議事録', 'claude-x'),
+      ],
     });
     const root = await mount(createElement(AgentsListScreen, { locale: 'ja' }));
     expect(root.querySelector('main')?.getAttribute('lang')).toBe('ja');
@@ -167,7 +171,10 @@ describe('the Agents list, mounted', () => {
   });
 
   it('says so in Japanese when nothing matches the search', async () => {
-    requests.loadAgents.mockResolvedValue({ ok: true, value: [agent('a1', '議事録', null)] });
+    requests.loadAgents.mockResolvedValue({
+      ok: true,
+      value: [agent('00000000-0000-4000-8000-0000000000a1', '議事録', null)],
+    });
     const root = await mount(createElement(AgentsListScreen, { locale: 'ja' }));
     const search = root.querySelector<HTMLInputElement>('input[type="search"]');
     await act(async () => {

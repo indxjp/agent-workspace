@@ -104,6 +104,10 @@ export type ProductionAppSignIn = z.infer<typeof ProductionAppSignInSchema>;
  * (`AW_APP_<NAME>_WORKSPACE_ID`, `_CONNECTOR_ID`, `_API_KEY`) and a `kubernetes` app from the
  * operator's Secret `agent-workspace-app-<name>`. Each is optional, so the first deploy, before
  * any workspace exists, needs none.
+ *
+ * `alwaysOn` is `gcp-cloudrun` only too: unset or `true` keeps one instance running, which an app
+ * with `schedule()` recipes needs because they run in its process; `false` lets the app scale to
+ * zero between requests.
  */
 export const ProductionAppSchema = z
   .strictObject({
@@ -131,6 +135,7 @@ export const ProductionAppSchema = z
       })
       .optional(),
     signIn: ProductionAppSignInSchema.optional(),
+    alwaysOn: z.boolean().optional(),
   })
   .readonly();
 export type ProductionApp = z.infer<typeof ProductionAppSchema>;
@@ -187,14 +192,18 @@ export const PROJECT_WEB_SETTING_MAX_LENGTH = 2_048;
  *
  * Each optional key below is one Terraform variable of the module, and none holds a secret:
  * `domain` is the host name the web app is served at behind the load balancer; `armor` puts Cloud
- * Armor in front of it; `iap` puts Identity-Aware Proxy on it (it runs only with a `domain`);
+ * Armor in front of it; `iap` puts Identity-Aware Proxy on it (it runs only with a `domain`), and
+ * `iapPagesOnly` keeps it to the pages, so the paths programs call (`/api`, `/mcp`, `/.well-known`,
+ * `/oauth/token`, `/oauth/revoke`) stay reachable and keep the web app's own authentication;
  * `oidc` names the single sign-on provider, whose client secret the CLI asks for once and keeps
  * in Secret Manager, never in this file. `size` picks the D-12 preset (`small` or `standard`);
  * `dataProtection` (on by default) keeps the Cloud SQL database, the buckets and the services from
  * deletion, and `aw deploy destroy` needs it `false`, deployed first; `alertsEmail` is the address
  * alert notifications go to, and no alert policy is created without it. `sandboxInternet` adds
  * one egress-proxy VM and a Cloud NAT gateway, and enables restricted and open sandboxes on Cloud
- * Run; without it neither is created. `settings` sets {@link PROJECT_WEB_SETTINGS} on the web
+ * Run; without it neither is created. `webAlwaysOn: false` lets the web service scale to zero
+ * between requests, for a preview: its scheduled triggers and sweeps then run only while it is up,
+ * and there is no uptime check, which would keep it up. `settings` sets {@link PROJECT_WEB_SETTINGS} on the web
  * service, and `secretSettings` maps each {@link PROJECT_WEB_SECRET_SETTINGS} name to the Secret
  * Manager secret that holds its value.
  */
@@ -216,6 +225,7 @@ export const ProductionGcpSchema = z
       .optional(),
     armor: z.boolean().optional(),
     iap: z.boolean().optional(),
+    iapPagesOnly: z.boolean().optional(),
     oidc: z
       .strictObject({
         issuer: z.url({ protocol: /^https$/u, error: 'must be an https:// issuer URL' }).max(2048),
@@ -228,6 +238,7 @@ export const ProductionGcpSchema = z
     dataProtection: z.boolean().optional(),
     alertsEmail: z.email().max(254).optional(),
     sandboxInternet: z.boolean().optional(),
+    webAlwaysOn: z.boolean().optional(),
     settings: z
       .partialRecord(z.enum(PROJECT_WEB_SETTINGS), z.string().max(PROJECT_WEB_SETTING_MAX_LENGTH))
       .readonly()
@@ -245,6 +256,9 @@ export const ProductionGcpSchema = z
       if (gcp[key] === true && gcp.domain === undefined) {
         context.addIssue({ code: 'custom', path: [key], message: 'needs gcp.domain' });
       }
+    }
+    if (gcp.iapPagesOnly === true && gcp.iap !== true) {
+      context.addIssue({ code: 'custom', path: ['iapPagesOnly'], message: 'needs gcp.iap: true' });
     }
   })
   .readonly();
@@ -304,7 +318,7 @@ export const ProductionEnvironmentSchema = z
       return;
     }
     for (const [name, app] of Object.entries(production.apps ?? {})) {
-      for (const key of PRODUCTION_APP_CLOUD_RUN_KEYS) {
+      for (const key of [...PRODUCTION_APP_CLOUD_RUN_KEYS, 'alwaysOn'] as const) {
         if (app[key] === undefined) continue;
         context.addIssue({
           code: 'custom',

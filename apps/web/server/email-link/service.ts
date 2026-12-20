@@ -17,6 +17,7 @@ import type { Clock } from '../clock';
 import { admitClient, perMinuteLimiter } from '../http/rate-limit';
 import { hashApiKeySecret, randomToken } from '../identity';
 import type { IdGenerator } from '../ids';
+import { WorkspaceId } from '../newtypes';
 import {
   EMAIL_LINK_ISSUES_PER_MINUTE_PER_CLIENT,
   EMAIL_LINK_ISSUES_PER_ADDRESS,
@@ -167,7 +168,8 @@ export function createEmailLinkServiceFrom(deps: EmailLinkServiceDependencies): 
       return {
         kind: 'verified',
         body: {
-          workspaceId: binding.workspaceId,
+          // The binder read or created the workspace row in this transaction.
+          workspaceId: WorkspaceId.fromStore(binding.workspaceId),
           workspaceSlug: binding.workspaceSlug,
           role: 'guest',
           created: binding.created,

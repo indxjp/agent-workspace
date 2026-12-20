@@ -10,6 +10,7 @@ import {
   PUBLISHED_PACKAGES,
   checkCreatedManifest,
   consumerEnvironment,
+  optionalPeers,
   parseOptions,
   resolveProbe,
   runtimeEnvironment,
@@ -61,6 +62,53 @@ describe('the consumer import probe', () => {
       default: './dist/styles.css',
     });
     expect(manifest.scripts.build).toContain("'styles.d.css.ts'");
+  });
+});
+
+describe('the optional peers the consumer installs', () => {
+  it('installs every optional peer that is not itself a packed package, at its range', () => {
+    const packed = [
+      {
+        manifest: {
+          name: '@indx-workspace/react',
+          peerDependencies: { react: '^19', '@assistant-ui/react': '^0.15.38' },
+          peerDependenciesMeta: { '@assistant-ui/react': { optional: true } },
+        },
+      },
+      {
+        manifest: {
+          name: '@indx-workspace/aw',
+          peerDependencies: { '@indx-workspace/cli': '0.6.14' },
+          peerDependenciesMeta: { '@indx-workspace/cli': { optional: true } },
+        },
+      },
+      { manifest: { name: '@indx-workspace/cli' } },
+    ];
+    expect(optionalPeers(packed)).toStrictEqual({ '@assistant-ui/react': '^0.15.38' });
+  });
+
+  it('installs a pin over a range, and refuses two different ranges or pins', () => {
+    const peer = (name: string, range: string) => ({
+      manifest: {
+        name,
+        peerDependencies: { x: range },
+        peerDependenciesMeta: { x: { optional: true } },
+      },
+    });
+    expect(() => optionalPeers([peer('a', '^1'), peer('b', '^2')])).toThrow('at ^1 and at ^2');
+    expect(() => optionalPeers([peer('a', '1.0.0'), peer('b', '2.0.0')])).toThrow('at 1.0.0');
+    // A pin beside a range installs the pin, whichever comes first.
+    expect(optionalPeers([peer('a', '^8.2.0'), peer('b', '8.4.0')])).toStrictEqual({ x: '8.4.0' });
+    expect(optionalPeers([peer('a', '8.4.0'), peer('b', '^8.2.0')])).toStrictEqual({ x: '8.4.0' });
+  });
+
+  it('installs the peers the published packages declare today', () => {
+    const manifests = PUBLISHED_PACKAGES.map((dir) => ({
+      manifest: JSON.parse(
+        readFileSync(path.join(import.meta.dirname, '../../packages', dir, 'package.json'), 'utf8'),
+      ) as Record<string, unknown>,
+    }));
+    expect(Object.keys(optionalPeers(manifests))).toContain('@assistant-ui/react');
   });
 });
 

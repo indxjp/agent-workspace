@@ -14,10 +14,14 @@ import { describe, expect, it } from 'vitest';
 import { MOCKUP_AGENTS, MOCKUP_RECENT } from './mockup-fixture';
 import {
   findAgent,
+  findLinkedAgent,
   initialSession,
+  linkedAgentFrom,
+  LINKED_AGENT_MAX,
   offeredBy,
   pinnedAgentFrom,
   pinnedChatHref,
+  runnableLinkedAgent,
   selectAgent,
   selectedChips,
   selectedIn,
@@ -278,5 +282,41 @@ describe('a chat pinned to an agent version', () => {
     ['a repeated version', { agent: AGENT, version: ['1', '2'] }],
   ])('[US-BLD-05][unit][web] ignores the pin for %s', (_name, params) => {
     expect(pinnedAgentFrom(params)).toBeNull();
+  });
+});
+
+describe('a chat opened from a shared workspace link (#2570)', () => {
+  const RUNNABLE: ComposerAgent = {
+    ...LOCKED_DOWN,
+    id: '7c4a1e52-9b3d-4f60-8a2e-5d1c0b9f3e74',
+    name: 'Yield Report',
+    runTarget: { kind: 'runnable', source: 'workspace', connectionName: 'c', model: 'm' },
+  };
+  const LIST: readonly ComposerAgent[] = [LOCKED_DOWN, RUNNABLE];
+
+  it('reads ?agent= without a version, and leaves a pin to pinnedAgentFrom', () => {
+    expect(linkedAgentFrom({ agent: ' Yield Report ' })).toBe('Yield Report');
+    expect(linkedAgentFrom({ agent: RUNNABLE.id, version: '2' })).toBeNull();
+    expect(linkedAgentFrom({ agent: RUNNABLE.id, version: 'x' })).toBeNull();
+    expect(linkedAgentFrom({})).toBeNull();
+    expect(linkedAgentFrom({ agent: ['a', 'b'] })).toBeNull();
+    expect(linkedAgentFrom({ agent: '  ' })).toBeNull();
+    expect(linkedAgentFrom({ agent: 'x'.repeat(LINKED_AGENT_MAX + 1) })).toBeNull();
+  });
+
+  it('finds the agent by id, by name, then by name in any case', () => {
+    expect(findLinkedAgent(LIST, RUNNABLE.id)?.id).toBe(RUNNABLE.id);
+    expect(findLinkedAgent(LIST, 'Yield Report')?.id).toBe(RUNNABLE.id);
+    expect(findLinkedAgent(LIST, 'yield report')?.id).toBe(RUNNABLE.id);
+    expect(findLinkedAgent(LIST, 'Nobody')).toBeNull();
+  });
+
+  it('opens with it only when this person can run it here', () => {
+    expect(runnableLinkedAgent(LIST, 'yield report')?.id).toBe(RUNNABLE.id);
+    expect(runnableLinkedAgent(LIST, 'Locked Down')).toBeNull();
+    expect(runnableLinkedAgent(LIST, 'Nobody')).toBeNull();
+    // Same name: the one this person can run wins, wherever it sits in the list.
+    const twin = { ...LOCKED_DOWN, name: 'Yield Report' };
+    expect(runnableLinkedAgent([twin, RUNNABLE], 'Yield Report')?.id).toBe(RUNNABLE.id);
   });
 });

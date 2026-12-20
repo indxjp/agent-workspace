@@ -22,6 +22,7 @@ import { evaluateAgentVersion, EVALUATION_DEADLINE_MS } from '../../../evaluatio
 import { systemClock, type Clock } from '../../../clock';
 import type { ApiResult } from '../../../http/result';
 import type { Role, RunOwnershipPrincipal } from '../../../identity';
+import { RunId } from '../../../newtypes';
 import {
   IdempotencyKeyTakenError,
   isStoppedRunStatus,
@@ -280,7 +281,7 @@ async function trialResult(
   clock: Clock = systemClock,
 ): Promise<TrialResult> {
   try {
-    return await stoppedTrial(runs, principal, started.id, clock);
+    return await stoppedTrial(runs, principal, RunId.fromStore(started.id), clock);
   } catch (cause) {
     await interruptAfterFailure(runs, principal, started);
     throw cause;
@@ -308,7 +309,7 @@ async function interruptAfterFailure(
 async function stoppedTrial(
   runs: RunReadEnvironment & RunStartEnvironment,
   principal: RunPrincipal,
-  runId: string,
+  runId: RunId,
   clock: Clock = systemClock,
 ): Promise<TrialResult> {
   const run = await stoppedRun(runs, principal, runId, clock);

@@ -222,6 +222,46 @@ describe('the apps lane scripted model', () => {
     ).toThrow('which is no placeholder');
   });
 
+  it("answers a chat's later message from the conversation whose latest it holds", () => {
+    const script = parseModelScript({
+      conversations: [
+        {
+          when: 'e2e-chat',
+          latest: 'thousands',
+          turns: [{ tool: 'note_list', input: {} }, { text: 'Done.' }],
+        },
+        { when: 'e2e-chat', turns: [{ text: 'Which unit?' }] },
+      ],
+    });
+    const first = { role: 'user', content: 'Make the report. e2e-chat' };
+    const asked = { role: 'assistant', content: 'Which unit?' };
+    const answer = { role: 'user', content: 'Read it as thousands.' };
+    expect(scriptedTurn(script, [first])).toStrictEqual({ text: 'Which unit?' });
+    expect(scriptedTurn(script, [first, asked, answer])).toStrictEqual({
+      tool: 'note_list',
+      input: {},
+    });
+    // The tool results before the latest message do not advance it; those after it do.
+    expect(scriptedTurn(script, [first, toolTurn, toolResult, asked, answer])).toStrictEqual({
+      tool: 'note_list',
+      input: {},
+    });
+    expect(scriptedTurn(script, [first, asked, answer, toolTurn, toolResult])).toStrictEqual({
+      text: 'Done.',
+    });
+    // A later message that holds no conversation's latest gets the opening's script.
+    expect(
+      scriptedTurn(script, [first, asked, { role: 'user', content: 'Something else.' }]),
+    ).toStrictEqual({ text: 'Which unit?' });
+    // The opening is never a later message, even when it holds `latest` too.
+    expect(scriptedTurn(script, [{ role: 'user', content: 'e2e-chat thousands' }])).toStrictEqual({
+      text: 'Which unit?',
+    });
+    expect(() =>
+      parseModelScript({ conversations: [{ when: 'x', latest: '', turns: [] }] }),
+    ).toThrow('latest is empty');
+  });
+
   it('matches a conversation by its first user message only', () => {
     const later = { role: 'user', content: 'e2e-fake-model' };
     expect(scriptedTurn(SCRIPT, [{ role: 'user', content: 'hi' }, later])).toBeUndefined();

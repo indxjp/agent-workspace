@@ -1,3 +1,4 @@
+import { AgentId, PrincipalId, WorkspaceId } from '@indx-workspace/contracts';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -29,17 +30,17 @@ import {
 
 const PROJECT: ProjectResource = {
   id: '11111111-1111-4111-8111-111111111111',
-  workspaceId: '22222222-2222-4222-8222-222222222222',
+  workspaceId: WorkspaceId.parse('22222222-2222-4222-8222-222222222222'),
   name: 'Contract Review',
   instructions: 'Be thorough.',
-  defaultAgentId: '33333333-3333-4333-8333-333333333333',
+  defaultAgentId: AgentId.parse('33333333-3333-4333-8333-333333333333'),
   visibility: 'workspace',
   // issue #129 added this pair to `projects`; `ProjectResource` derives from the full row, so
   // this fixture picked it up too. Neither field is exercised by anything in this file.
   defaultModelConnectionId: null,
   defaultModel: null,
   createdBy: '44444444-4444-4444-8444-444444444444',
-  ownerPrincipalId: '55555555-5555-4555-8555-555555555555',
+  ownerPrincipalId: PrincipalId.parse('55555555-5555-4555-8555-555555555555'),
   // issue #183 published the project lifecycle state; this fixture is an active project.
   archivedAt: null,
   createdAt: '2026-01-01T00:00:00.000Z',

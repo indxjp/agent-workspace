@@ -12,6 +12,7 @@ import type {
   UpdateToolConnectorOutcome,
   ResolvedConnectorProbeConfig,
 } from './store';
+import { PrincipalId, WorkspaceId } from '../newtypes';
 
 type ConnectorRepository = ReturnType<
   RepositoryConnectorsStoreDependencies['mcpServers']['forScope']
@@ -26,7 +27,7 @@ type CoreUpdateToolConnectorOutcome = Awaited<
 function toResource(record: CoreMcpServerRecord): ConnectorResource {
   return {
     id: record.id,
-    workspaceId: record.workspaceId,
+    workspaceId: WorkspaceId.fromStore(record.workspaceId),
     name: record.name,
     transport: record.transport,
     command: record.command,
@@ -36,7 +37,7 @@ function toResource(record: CoreMcpServerRecord): ConnectorResource {
     hasCredential: record.credentialSecretId !== null,
     enabled: record.enabled,
     createdBy: record.createdBy,
-    ownerPrincipalId: record.ownerPrincipalId,
+    ownerPrincipalId: PrincipalId.fromStore(record.ownerPrincipalId),
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString(),
     ...identityOf(record.identitySecretName),

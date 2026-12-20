@@ -14,8 +14,10 @@ const GUARD_PREFIX = "    if: github.repository_owner == 'INDXDev'";
 // self-hosted runner would let a fork's pull request run on the Owner's machines.
 const HOSTED_RUNNER = /^(?:ubuntu|windows|macos)-(?:latest|\d+(?:\.\d+)?)(?:-arm)?$/u;
 // The one expression a shared job may use: INDXDev's runner, else the hosted label it names.
+// INDXDev's runner may itself pick by event, `(github.event_name == 'schedule' && '<a>' || '<b>')`
+// (the nightly's flex scheduling, ADR-0053 Amendment 2026-12-20): both sit behind the owner test.
 const INTERNAL_OR_HOSTED =
-  /^\$\{\{ github\.repository_owner == 'INDXDev' && (?:'[^']+'|fromJSON\('[^']+'\)) \|\| '([^']+)' \}\}$/u;
+  /^\$\{\{ github\.repository_owner == 'INDXDev' && (?:'[^']+'|fromJSON\('[^']+'\)|\(github\.event_name == '[a-z_]+' && '[^']+' \|\| '[^']+'\)) \|\| '([^']+)' \}\}$/u;
 
 /**
  * The jobs of a workflow, each with the lines of its body.

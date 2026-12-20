@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { IsoDateTimeSchema } from './identifiers.js';
+import { asWorkspaceId, IsoDateTimeSchema } from './identifiers.js';
 import { CONFERRABLE_ROLES, MembershipResourceSchema, type ConferrableRoleName } from './team.js';
 
 /** The longest token `POST /api/invitations/:id/accept` reads, in string code units. */
@@ -77,7 +77,7 @@ export type IssuedInvitationResponse = z.infer<typeof IssuedInvitationResponseSc
  * same-origin browser client receives.
  */
 export const AcceptedInvitationResponseSchema = z
-  .object({ workspaceId: z.string().min(1), membership: MembershipResourceSchema })
+  .object({ workspaceId: asWorkspaceId(z.string().min(1)), membership: MembershipResourceSchema })
   .strict();
 
 export type AcceptedInvitationResponse = z.infer<typeof AcceptedInvitationResponseSchema>;

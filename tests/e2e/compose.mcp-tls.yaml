@@ -1,0 +1,10 @@
+# Layered over compose.yaml by the Compose E2E jobs (COMPOSE_FILE): `web` trusts the test CA of
+# the HTTPS MCP fixture and lets its connector probe reach that one private host (#2543). The
+# directory is made by scripts/ci/e2e-mcp-tls.sh. Never used outside those jobs.
+services:
+  web:
+    environment:
+      NODE_EXTRA_CA_CERTS: /run/e2e-mcp-tls/ca.pem
+      EGRESS_ALLOW_HOSTS: aw-e2e-mcp
+    volumes:
+      - ${E2E_MCP_TLS_DIR:?set E2E_MCP_TLS_DIR}/ca.pem:/run/e2e-mcp-tls/ca.pem:ro

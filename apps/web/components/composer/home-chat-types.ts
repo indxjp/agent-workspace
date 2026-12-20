@@ -83,6 +83,12 @@ export interface HomeChatProps {
         readonly history?: ResumedHistory;
       }
     | { readonly kind: 'refused'; readonly notice: string };
+  /**
+   * The agent a shared workspace link names (`/?agent=<id or name>`, #2570). The chat opens with
+   * it instead of the remembered agent, and the picker stays open to change it. When the link
+   * named no agent this person can run here, `notice` says so and the chat opens as usual.
+   */
+  readonly linked?: { readonly agentId: string } | { readonly notice: string };
   /** Starts the first run of a new session on this numbered version of the agent. */
   readonly version?: number;
   /** Sets the composer text, and focuses it, each time `nonce` changes. */

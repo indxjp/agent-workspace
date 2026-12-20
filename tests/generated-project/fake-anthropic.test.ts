@@ -47,9 +47,9 @@ describe('the fake Anthropic API of the generated-project E2E', () => {
     ).toBe('Fake Anthropic reply to e2e-nonce-cli2b: the generated project answered.');
   });
 
-  it('lists claude-sonnet-4-5, the model the setup wizard requires, in the adapter’s shape', () => {
+  it('lists claude-sonnet-5-5, the model the setup wizard requires, in the adapter’s shape', () => {
     const list = modelList();
-    expect(FAKE_MODELS).toContain('claude-sonnet-4-5');
+    expect(FAKE_MODELS).toContain('claude-sonnet-5-5');
     expect(list.data.map((model) => model.id)).toEqual([...FAKE_MODELS]);
     for (const model of list.data) {
       expect(model).toEqual({
@@ -63,7 +63,7 @@ describe('the fake Anthropic API of the generated-project E2E', () => {
 
   it('streams the reply in Anthropic’s event order, split across two deltas', () => {
     const text = 'Fake Anthropic reply to e2e-nonce-x: the generated project answered.';
-    const events = messageStreamEvents('msg_1', 'claude-sonnet-4-5', text);
+    const events = messageStreamEvents('msg_1', 'claude-sonnet-5-5', text);
     expect(events.map((event) => event.type)).toEqual([
       'message_start',
       'content_block_start',
@@ -94,7 +94,7 @@ describe('the fake Anthropic API of the generated-project E2E', () => {
     const streamed = await fetch(`${base}/v1/messages?beta=true`, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ model: 'claude-sonnet-4-5', stream: true, messages }),
+      body: JSON.stringify({ model: 'claude-sonnet-5-5', stream: true, messages }),
     });
     expect(streamed.headers.get('content-type')).toBe('text/event-stream');
     expect(await streamed.text()).toContain('event: message_stop');
@@ -113,7 +113,7 @@ describe('the fake Anthropic API of the generated-project E2E', () => {
       const response = await fetch(`${base}/v1/messages`, {
         method: 'POST',
         headers,
-        body: JSON.stringify({ model: 'claude-sonnet-4-5', ...body }),
+        body: JSON.stringify({ model: 'claude-sonnet-5-5', ...body }),
       });
       return ((await response.json()) as { content: { text: string }[] }).content[0]?.text;
     };
@@ -127,7 +127,7 @@ describe('the fake Anthropic API of the generated-project E2E', () => {
     const counted = await fetch(`${base}/v1/messages/count_tokens`, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ model: 'claude-sonnet-4-5', messages }),
+      body: JSON.stringify({ model: 'claude-sonnet-5-5', messages }),
     });
     expect(await counted.json()).toEqual({ input_tokens: 12 });
 
