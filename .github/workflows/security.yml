@@ -40,8 +40,11 @@ jobs:
   # A skipped job reports green, so the opposite condition says out loud that the scans did not run
   # (audit F-03). Secrets and dependencies are still scanned in ci.yml's fast-checks (gitleaks and
   # osv-scanner), which need no Advanced Security.
+  # Nightly and on a dispatch only (ADR-0053, Amendment 2026-12-20b): the notice said the same thing
+  # on every pull request and push, at a GitHub-hosted runner minute each.
   ghas-skipped-notice:
     if: >-
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
       github.event.repository.visibility != 'public' &&
       vars.ENABLE_GITHUB_ADVANCED_SECURITY != 'true'
     runs-on: ubuntu-latest
@@ -54,9 +57,10 @@ jobs:
   # Not on a pull request (ADR-0053, Amendment 2026-11-19e): `pnpm audit` reads the whole lockfile
   # against today's advisories, so on a pull request it answered for main, not for the change. A pull
   # request that changes pnpm-lock.yaml gets the strict osv-scanner gate in ci.yml's fast-checks,
-  # which is required; the push to main and the nightly still run this audit and the inventory.
+  # which is required. Not on the push to main either (ADR-0053, Amendment 2026-12-20b): the lockfile
+  # was already gated on its pull request, so the nightly and a dispatch run the audit and inventory.
   dependency-audit:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.event_name != 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

@@ -112,6 +112,49 @@ describe('the fake Anthropic API that calls the orders tool', () => {
     expect(bodies[0]).toContain(`Please look up order ${NONCE}.`);
   });
 
+  // Claude Code sends its per-turn context as a trailing mid-conversation `system` message for models
+  // that take one (claude-sonnet-5-5), so the user's question is no longer the last message.
+  it('reads past a trailing system message: still calls the tool, then still answers the tool_result', async () => {
+    const toolRequests: ToolRequestRecord[] = [];
+    const url = await serveTools([], toolRequests);
+    const context = { role: 'system', content: 'Per-turn context from Claude Code.' };
+    const question = { role: 'user', content: `Please look up order ${NONCE}.` };
+    const first = (await (
+      await ask({ tools: [ORDER_TOOL], messages: [question, context] }, url)
+    ).json()) as { stop_reason: string; content: { name: string }[] };
+    expect(first.stop_reason).toBe('tool_use');
+    expect(first.content[0]?.name).toBe(TOOL);
+
+    const result = JSON.stringify({ orderNumber: NONCE, note: `order-data-${NONCE}` });
+    const second = (await (
+      await ask(
+        {
+          tools: [ORDER_TOOL],
+          messages: [
+            question,
+            {
+              role: 'assistant',
+              content: [{ type: 'tool_use', id: 't1', name: TOOL, input: { orderNumber: NONCE } }],
+            },
+            {
+              role: 'user',
+              content: [
+                {
+                  type: 'tool_result',
+                  tool_use_id: 't1',
+                  content: [{ type: 'text', text: result }],
+                },
+              ],
+            },
+            context,
+          ],
+        },
+        url,
+      )
+    ).json()) as { content: { text: string }[] };
+    expect(second.content[0]?.text).toBe(`Fake Anthropic reply to ${NONCE}: ${result}`);
+  });
+
   it('streams tool_use as Anthropic does: a tool_use block, JSON deltas, stop_reason tool_use', async () => {
     const url = await serveTools([], []);
     const response = await ask(

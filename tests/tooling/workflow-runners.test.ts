@@ -145,6 +145,29 @@ describe('workflow validator', () => {
     );
   });
 
+  it('takes flex scheduling on the nightly of the offloaded jobs only', async () => {
+    const workflows = await repositoryWorkflowDocuments();
+    const ci = workflows.get('.github/workflows/ci.yml');
+    const template = await readFile(
+      path.join(process.cwd(), '.github/pull_request_template.md'),
+      'utf8',
+    );
+    const flex = `\${{ github.repository_owner == 'INDXDev' && (github.event_name == 'schedule' && 'blacksmith-8vcpu-ubuntu-2404;scheduling=flex' || 'blacksmith-8vcpu-ubuntu-2404') || 'ubuntu-latest' }}`;
+    expect(ci).toContain(`runs-on: ${flex}`);
+    expect(validateWorkflowDocuments(workflows, template)).not.toContainEqual(
+      expect.stringContaining(refusal),
+    );
+
+    // Flex on a pull request, or on a job outside the list, is refused.
+    workflows.set(
+      '.github/workflows/ci.yml',
+      ci!.replace(`runs-on: ${flex}`, `runs-on: ${flex.replace("'schedule'", "'pull_request'")}`),
+    );
+    expect(validateWorkflowDocuments(workflows, template)).toContainEqual(
+      expect.stringContaining(refusal),
+    );
+  });
+
   it('runs the light jobs on plain ubuntu-latest, and no other job', async () => {
     const workflows = await repositoryWorkflowDocuments();
     const template = await readFile(

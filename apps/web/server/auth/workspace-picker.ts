@@ -50,3 +50,36 @@ export function selectionPageHtml(
   </body>
 </html>`;
 }
+
+/**
+ * The page a shared workspace link (#2570) shows a signed-in member who is in another workspace:
+ * one form that posts the switch, because a link (a GET) must never switch a session on its own,
+ * or a link on any other site could. `destination` is already a safe path or `null`.
+ */
+export function openWorkspacePageHtml(
+  email: string,
+  workspaceSlug: string,
+  workspaceName: string,
+  destination: string | null,
+): string {
+  const nextField =
+    destination === null
+      ? ''
+      : `\n      <input type="hidden" name="next" value="${escapeHtml(destination)}" />`;
+  return `<!doctype html>
+<html>
+  <head><meta charset="utf-8" /><title>Open ${escapeHtml(workspaceName)}</title></head>
+  <body>
+    <h1>Open ${escapeHtml(workspaceName)}</h1>
+    <p>Signed in as ${escapeHtml(email)}. This link opens another of your workspaces.</p>
+    <form action="/api/auth/workspace" method="post">
+      <input type="hidden" name="workspace" value="${escapeHtml(workspaceSlug)}" />${nextField}
+      <button type="submit">Open ${escapeHtml(workspaceName)}</button>
+    </form>
+    <p><a href="/">Stay in your current workspace</a></p>
+  </body>
+</html>`;
+}
+
+/** The most characters a link's `?workspace=` may hold: a slug or a workspace id. */
+export const LINK_WORKSPACE_MAX = 100;

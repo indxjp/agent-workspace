@@ -6,6 +6,7 @@
 import path from 'node:path';
 
 import { WORKFLOWS_DIRECTORY } from './ci-text.mjs';
+import { checkServiceImages } from './docker-hub.mjs';
 
 const HOSTED = /^(?:ubuntu|windows|macos)-(?:latest|\d+(?:\.\d+)?)(?:-arm)?$/u;
 export const ACTIONLINT_CONFIG = '.github/actionlint.yaml';
@@ -88,7 +89,13 @@ function expressionLabels(value) {
       : [];
   return [
     ...labels,
-    ...Array.from(rest.matchAll(/["']([a-z0-9][a-z0-9.-]*)["']/gu), (match) => match[1] ?? ''),
+    // A literal compared with `==` / `!=` (`github.event_name == 'schedule'`) is not a label, and a
+    // Blacksmith flex label (`<label>;scheduling=flex`, ADR-0053 Amendment 2026-12-20) names the
+    // runner `<label>`.
+    ...Array.from(
+      rest.matchAll(/(?<![=!]=\s*)["']([a-z0-9][a-z0-9.-]*)(?:;scheduling=flex)?["']/gu),
+      (match) => match[1] ?? '',
+    ),
   ];
 }
 
@@ -227,6 +234,7 @@ export function validateWorkflowTree(failures, workflows, actionlintConfig) {
   for (const [relativePath, source] of workflows) {
     checkAwBuildsPlatforms(failures, relativePath, source);
     checkCloudRunEnv(failures, relativePath, source);
+    checkServiceImages(failures, relativePath, source);
   }
   const preview = workflows.get(PREVIEW);
   if (preview !== undefined) checkPreviewIamProbe(failures, preview);

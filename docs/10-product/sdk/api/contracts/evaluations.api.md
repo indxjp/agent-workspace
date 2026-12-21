@@ -177,7 +177,7 @@ export type EvaluationCaseResult = z.infer<typeof EvaluationCaseResultSchema>;
 export const EvaluationCaseResultSchema: z.ZodReadonly<z.ZodObject<{
     name: z.ZodString;
     passed: z.ZodBoolean;
-    runId: z.ZodNullable<z.ZodString>;
+    runId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "RunId", "out">>;
     failures: z.ZodReadonly<z.ZodArray<z.ZodString>>;
 }, z.core.$strict>>;
 
@@ -190,7 +190,7 @@ export type EvaluationResource = z.infer<typeof EvaluationResourceSchema>;
 // @public
 export const EvaluationResourceSchema: z.ZodReadonly<z.ZodObject<{
     id: z.ZodString;
-    agentId: z.ZodString;
+    agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
     version: z.ZodNumber;
     score: z.ZodNumber;
     passed: z.ZodNumber;
@@ -198,7 +198,7 @@ export const EvaluationResourceSchema: z.ZodReadonly<z.ZodObject<{
     results: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
         name: z.ZodString;
         passed: z.ZodBoolean;
-        runId: z.ZodNullable<z.ZodString>;
+        runId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "RunId", "out">>;
         failures: z.ZodReadonly<z.ZodArray<z.ZodString>>;
     }, z.core.$strict>>>>;
     createdAt: z.ZodISODateTime;
@@ -214,7 +214,7 @@ export const EvaluationRunResourceSchema: z.ZodReadonly<z.ZodObject<{
         running: "running";
     }>;
     id: z.ZodString;
-    agentId: z.ZodString;
+    agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
     version: z.ZodNumber;
     score: z.ZodNumber;
     passed: z.ZodNumber;
@@ -222,7 +222,7 @@ export const EvaluationRunResourceSchema: z.ZodReadonly<z.ZodObject<{
     results: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
         name: z.ZodString;
         passed: z.ZodBoolean;
-        runId: z.ZodNullable<z.ZodString>;
+        runId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "RunId", "out">>;
         failures: z.ZodReadonly<z.ZodArray<z.ZodString>>;
     }, z.core.$strict>>>>;
     createdAt: z.ZodISODateTime;

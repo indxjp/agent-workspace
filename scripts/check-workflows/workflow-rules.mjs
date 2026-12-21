@@ -62,6 +62,15 @@ const MS_A2_RUNS_ON = internalOr(`fromJSON('["self-hosted","ms-a2"]')`, 'ubuntu-
 // inner-loop jobs every pull request and queue group waits on (typecheck-lint, heavy-checks), and
 // the Docker E2Es that need a daemon of their own. Keyed by
 // `<workflow>#<job id>`; any other job on that label is still refused.
+const OFFLOADED_RUNS_ON = internalOr(`'blacksmith-8vcpu-ubuntu-2404'`, 'ubuntu-latest');
+// The nightly (`schedule`) run of those jobs takes Blacksmith's flex scheduling (ADR-0053,
+// Amendment 2026-12-20): the same 8-vCPU runner at 40% off, started within 24 hours. Nobody waits on
+// the nightly, so a pull request, the queue, a push, a dispatch and the release gate keep the
+// standard label. formal-cache runs on a push to main only, so it never has a nightly to defer.
+const OFFLOADED_NIGHTLY_FLEX_RUNS_ON = internalOr(
+  `(github.event_name == 'schedule' && 'blacksmith-8vcpu-ubuntu-2404;scheduling=flex' || 'blacksmith-8vcpu-ubuntu-2404')`,
+  'ubuntu-latest',
+);
 /** @type {Map<string, string>} */
 const OFFLOADED_JOBS = new Map([
   ...[
@@ -78,7 +87,7 @@ const OFFLOADED_JOBS = new Map([
     (job) =>
       /** @type {[string, string]} */ ([
         `${CI_WORKFLOW}#${job}`,
-        internalOr(`'blacksmith-8vcpu-ubuntu-2404'`, 'ubuntu-latest'),
+        job === 'formal-cache' ? OFFLOADED_RUNS_ON : OFFLOADED_NIGHTLY_FLEX_RUNS_ON,
       ]),
   ),
   // The Lean cache lookup on main (ADR-0053, Amendment 2026-11-10): seconds of work on most

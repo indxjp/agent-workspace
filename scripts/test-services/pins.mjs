@@ -24,6 +24,18 @@ export const FAKE_GCS_SERVER_IMAGE =
   'fsouza/fake-gcs-server@sha256:797ce226d62f947c009dc40246b30cfb456b8473d8241407f9d6f2c04e4d69ef';
 
 /**
+ * How many volumes `weed mini` may make, and how big each is. Every bucket is a SeaweedFS collection
+ * with a volume of its own, and by default the count is free disk / 1 GiB, so on a machine with
+ * little free disk a new bucket fails with InternalError ("Not enough data nodes found"). A fixed
+ * count of small volumes does not depend on the disk; a volume takes only the space written to it.
+ * The CI workflow starts the server with the same two flags.
+ */
+export const SEAWEEDFS_VOLUME_FLAGS = Object.freeze([
+  '-volume.max=1000',
+  '-master.volumeSizeLimitMB=32',
+]);
+
+/**
  * Release archives of https://github.com/seaweedfs/seaweedfs/releases/tag/4.47, keyed by Node's
  * `${process.platform}-${process.arch}`. Each contains the single `weed` binary.
  *

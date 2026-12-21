@@ -306,8 +306,9 @@ resource "google_cloud_run_v2_job" "app_role" {
 # Each depends on its role job and never on web, so the app chain runs beside web once Cloud SQL is
 # up and adds nothing to the first deploy's critical path.
 #
-# Always on (min 1, CPU always allocated): the CLI cannot see schedule() inside an image, so every
-# app is treated as one that may run background work. One instance at most, so migrations
+# Always on by default (min 1, CPU always allocated): the CLI cannot see schedule() inside an image,
+# so an app is treated as one that may run background work unless the project file says
+# `alwaysOn: false`, which lets it scale to zero. One instance at most, so migrations
 # (AW_APP_MIGRATE_ON_START) and schedules never run twice.
 
 resource "google_cloud_run_v2_service" "app" {
@@ -320,7 +321,7 @@ resource "google_cloud_run_v2_service" "app" {
 
   # Service-level scaling, as web's (see the gateway service); the minimum matches the template's.
   scaling {
-    min_instance_count    = 1
+    min_instance_count    = each.value.always_on ? 1 : 0
     manual_instance_count = 0
   }
 
@@ -334,7 +335,7 @@ resource "google_cloud_run_v2_service" "app" {
       egress = "PRIVATE_RANGES_ONLY"
     }
     scaling {
-      min_instance_count = 1
+      min_instance_count = each.value.always_on ? 1 : 0
       max_instance_count = 1
     }
     containers {

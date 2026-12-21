@@ -71,7 +71,9 @@ import { cookies, headers } from 'next/headers';
 import { initialsFrom } from '../../components/shell/identity';
 import { HomeChat, type ComposerAgents } from '../../components/composer/home-chat';
 import {
+  linkedAgentFrom,
   pinnedAgentFrom,
+  runnableLinkedAgent,
   resumedSessionFrom,
   type RecentSession,
 } from '../../components/composer/model';
@@ -399,13 +401,15 @@ export default async function HomePage({
   const off = await switchedOffPanel('chat');
   if (off !== null) return off;
   const locale = versionsLocaleOf((await headers()).get('accept-language'));
-  const [agents, user, modelConnections, pinned, files, resumed] = await Promise.all([
-    composerAgents(composerStrings(locale)),
+  const strings = composerStrings(locale);
+  const [agents, user, modelConnections, pinned, files, resumed, linkedName] = await Promise.all([
+    composerAgents(strings),
     composerUser(),
     composerModelConnections(),
     searchParams.then(pinnedAgentFrom),
     featureGate('files'),
     searchParams.then(resumedSessionFrom),
+    searchParams.then(linkedAgentFrom),
   ]);
   const resume = resumed === null ? null : await resumeFor(resumed, agents, locale);
   if (resume !== null) {
@@ -436,6 +440,21 @@ export default async function HomePage({
       {...(pinned === null
         ? {}
         : { agent: { id: pinned.agentId, locked: true as const }, version: pinned.version })}
+      {...(linkedName === null ? {} : { linked: linkedFor(agents, linkedName, strings) })}
     />
   );
+}
+
+/**
+ * What a shared link's `?agent=` opens the chat with (#2570): that agent, when this person can run
+ * it here, otherwise a notice. The notice names no agent: it neither repeats the link's text nor
+ * says whether such an agent exists.
+ */
+function linkedFor(
+  agents: ComposerAgents,
+  linkedName: string,
+  strings: ReturnType<typeof composerStrings>,
+): NonNullable<HomeChatProps['linked']> {
+  const found = agents.kind === 'agents' ? runnableLinkedAgent(agents.agents, linkedName) : null;
+  return found === null ? { notice: strings.linkedAgentUnavailable } : { agentId: found.id };
 }

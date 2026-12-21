@@ -16,7 +16,7 @@ const OWNER = {
   principalId: PRINCIPAL,
   ownerPrincipalId: PRINCIPAL,
   userId: null,
-  actorLabel: 'platform',
+  actor: 'platform',
 };
 
 describe('ensureBuilderAgent', () => {

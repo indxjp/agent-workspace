@@ -6,7 +6,7 @@ import {
   AGENT_NAME_MAX_LENGTH,
   AgentDefinitionSchema,
 } from '../agents.js';
-import { IsoDateTimeSchema } from '../identifiers.js';
+import { asAgentId, asPrincipalId, asWorkspaceId, IsoDateTimeSchema } from '../identifiers.js';
 import {
   PORTABLE_AGENT_DESCRIPTION_MAX_LENGTH,
   PORTABLE_AGENT_LIST_MAX,
@@ -244,13 +244,13 @@ export type CreateAgentVersionRequestInput = z.input<typeof CreateAgentVersionRe
 export const AgentVersionResourceSchema = z
   .object({
     id: z.string().min(1),
-    agentId: z.string().min(1),
-    workspaceId: z.string().min(1),
+    agentId: asAgentId(z.string().min(1)),
+    workspaceId: asWorkspaceId(z.string().min(1)),
     number: AgentVersionNumberSchema,
     summary: AgentVersionSummarySchema,
     via: AgentVersionViaSchema,
     body: AgentVersionBodySchema,
-    createdByPrincipalId: z.string().min(1),
+    createdByPrincipalId: asPrincipalId(z.string().min(1)),
     createdAt: IsoDateTimeSchema,
   })
   .strict()

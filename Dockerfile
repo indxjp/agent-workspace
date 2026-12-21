@@ -78,8 +78,9 @@ WORKDIR /srv
 # finding for the release trivy gate whenever a bundled copy falls behind. `base` above keeps
 # corepack and pnpm for the build stages only; nothing from it reaches an image. `apt-get upgrade`
 # applies the Debian security fixes published since the pinned Node image was built.
+# `--error-on=any`: an unreachable mirror fails the build instead of upgrading nothing silently.
 FROM ${NODE_IMAGE} AS runtime-base
-RUN apt-get update \
+RUN apt-get update --error-on=any \
     && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && rm -rf /usr/local/lib/node_modules /opt/yarn-v* /root/.npm /root/.cache \
@@ -197,9 +198,9 @@ ENV NODE_ENV=production \
 # package also brought the daemon, containerd and runc, built with a Go toolchain long out of
 # support, and the runner runs none of them. Bump the version and both checksums together, from
 # https://download.docker.com/linux/static/stable/<x86_64|aarch64>/docker-<version>.tgz.
-ARG DOCKER_CLI_VERSION=29.10.0
-ARG DOCKER_CLI_SHA256_AMD64=7c1ebadc65c716cdc6d35fc78759ed0e4317debf43c21dd12f066f2006999def
-ARG DOCKER_CLI_SHA256_ARM64=6e5159e8b5615e0c0c2954a2a1a2a12bc65f5d9b603595dba24a10cb367408cd
+ARG DOCKER_CLI_VERSION=29.10.2
+ARG DOCKER_CLI_SHA256_AMD64=6813af07af22b513006ef8c5a06ce9de8e19342274fdd300999ebd11ef5501d9
+ARG DOCKER_CLI_SHA256_ARM64=99b00c61e432feedd1c723fb95c9d8b639e7d46948d527346764f467611d205f
 ARG TARGETARCH
 ADD --checksum=sha256:${DOCKER_CLI_SHA256_AMD64} \
     https://download.docker.com/linux/static/stable/x86_64/docker-${DOCKER_CLI_VERSION}.tgz /tmp/docker-amd64.tgz

@@ -12,10 +12,15 @@ reaches; the merge queue runs the same set on the merged commit and nothing more
 from the remote cache its pull request wrote; the heavy tier (the Docker and end-to-end jobs,
 coverage, the release checks, `formal` and the `image-scan` trivy gate) runs nightly on `main` and as
 the release gate, which `publish-packages.yml` and `images.yml` call with
-`full: true` before they publish; a push to `main` only builds and writes the cache. A failed nightly
+`full: true` before they publish; a push to `main` runs no Nx job, because the merge queue already
+built and cached that commit (ADR-0053, Amendment 2026-12-20b). A failed nightly
 opens or updates an issue (`nightly-alarm.yml`). The label `ci:full` on a pull request runs the heavy
 tier early, from the next push after it is added. A body edit re-runs the fast checks only, even on a
-`ci:full` pull request.
+`ci:full` pull request. One coverage suite runs below the heavy tier: the use cases'
+(`pnpm test:coverage:use-cases`, 100% per file) runs on the pull request and in the queue whenever
+the diff reaches the use cases' tests, with the check that `use-cases/SCOREBOARD.md` claims no
+coverage its summary does not show; the `plan` job decides it (`scripts/ci/ci-plan.mjs`,
+`COVERAGE_SUITES`), and `CI success` requires the `coverage` job wherever the plan names it.
 
 The workflows beside `ci.yml` start only where their work is (ADR-0053, Amendment 2026-11-19e).
 `quality.yml` (the Helm render) runs when `infra/helm/**` changes, `internal-checks.yml` when the
@@ -25,8 +30,9 @@ those patterns). The Isolation `kind` and `kind-deploy` lanes no longer run on a
 push to `main` that merges a change under `isolation.yml`'s paths runs them, as do the weekly
 schedule and a dispatch, and a red Isolation run on `main` opens or updates the issue "Isolation on
 main failed" (`nightly-alarm.yml`); a pull request still runs the docker lane. `security.yml`'s
-`pnpm audit` runs on the push to `main` and nightly, not on a pull request, whose lockfile change
-the strict osv-scanner step of `fast-checks` gates. `OSS export · dry run` and `CI success`, the
+`pnpm audit` runs nightly and on a dispatch, not on a pull request, whose lockfile change
+the strict osv-scanner step of `fast-checks` gates, nor on the push that merges it (ADR-0053,
+Amendment 2026-12-20b); its GHAS notice prints on the nightly only. `OSS export · dry run` and `CI success`, the
 two required checks, keep running on every pull request, queue group and push: `scripts/check-workflows`
 refuses a `paths`, `paths-ignore` or `branches-ignore` filter on a workflow that produces one.
 Dependabot opens its grouped updates once a week (Monday 06:00 JST) and never rebases them on its
@@ -93,7 +99,15 @@ route and screen inventories, the RF-001 register, the catalog fakes and the dup
 with the tracked tree, and `pnpm test-inputs:check` proves that every `tests/` Nx project's `test`
 inputs cover what its tests read (ADR-0053, Amendment 2026-11-19f). The jobs that build Docker images free
 room first (`.github/actions/free-disk`): about 30 GB of unused SDKs are deleted in the background
-while the job installs. The jobs that need embedded run after `build` only, beside `build-embedded`, and
+while the job installs. Docker Hub limits anonymous pulls per address and CI's runners share
+addresses, so every job that pulls a Docker Hub image or resolves its digest runs
+`.github/actions/docker-hub-mirror` right after checkout: the CLI looks Docker Hub digests up at
+Google's public mirror `mirror.gcr.io` (`AW_DOCKER_HUB_MIRROR`, still pinning the docker.io
+repository; a pull from Docker Hub verifies the digest), and a GitHub-hosted runner's Docker daemon
+pulls through it, so there CI trusts `mirror.gcr.io` for Docker Hub content. A self-hosted daemon is
+shared, so the action leaves it alone; its mirror is configured on the host. Service containers start
+before any step, so their images name `mirror.gcr.io` directly (`pnpm workflows:check` enforces both).
+The jobs that need embedded run after `build` only, beside `build-embedded`, and
 `.github/actions/workspace-build` waits for its artifact; `generated-project-e2e` and
 `tool-sandbox-e2e` (which needs no build job at all) build their Docker images before that wait.
 `journey-e2e` runs the journey and the first-hour stopwatch as two matrix legs, and `docs-claims`
@@ -113,8 +127,8 @@ its files read, so a docs-only change runs only the tests that read that documen
 `node --test scripts/ci/nx-affected.test.mjs` (a fast-checks step) holds these selections; when it
 fails after an input change, decide whether the new selection is right before updating it.
 A red `fast-checks` cancels the rest of the run on a pull request and in the merge queue only; on a
-push to `main`, the nightly, a dispatch and the release gate the build and the heavy tier run on
-(the build writes the remote cache) and `CI success` still fails.
+push to `main` (which runs no Nx job), the nightly, a dispatch and the release gate nothing is
+cancelled and `CI success` still fails.
 
 The fast path (ADR-0053, Amendment 2026-11-19b). A `plan` job on a GitHub-hosted runner runs first
 and decides, from those same selections, which of `build`, `build-embedded`, `typecheck-lint` and
@@ -123,7 +137,7 @@ task, after a root-only `pnpm install --filter .`). A job none of whose tasks th
 skipped: `typecheck-lint` when no typecheck or lint task is reached (a docs-only change),
 `build-embedded` when none of embedded's tasks is, `build` when nothing but embedded is, and each
 test shard that has no affected project (the plan makes the `heavy-checks`
-matrix, `TEST_SHARDS` in that script). A push to `main` always builds both; the nightly, a dispatch,
+matrix, `TEST_SHARDS` in that script). A push to `main` builds neither; the nightly, a dispatch,
 a `ci:full` pull request and the release gate run everything. `CI success` accepts the skip of those
 four jobs only where the plan's output for that job is `false`; `scripts/ci/ci-success.test.mjs`
 runs its gate script against fixed `needs` contexts in fast-checks. To see why a job ran or was

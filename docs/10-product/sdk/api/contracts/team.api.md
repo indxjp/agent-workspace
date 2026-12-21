@@ -39,7 +39,7 @@ export const CreatedUserResponseSchema: z.ZodObject<{
     }, z.core.$strict>;
     membership: z.ZodObject<{
         id: z.ZodString;
-        principalId: z.ZodString;
+        principalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
         userId: z.ZodString;
         email: z.ZodString;
         name: z.ZodString;
@@ -74,7 +74,7 @@ export type MembershipListResponse = z.infer<typeof MembershipListResponseSchema
 export const MembershipListResponseSchema: z.ZodObject<{
     memberships: z.ZodArray<z.ZodObject<{
         id: z.ZodString;
-        principalId: z.ZodString;
+        principalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
         userId: z.ZodString;
         email: z.ZodString;
         name: z.ZodString;
@@ -95,7 +95,7 @@ export type MembershipResource = z.infer<typeof MembershipResourceSchema>;
 // @public
 export const MembershipResourceSchema: z.ZodObject<{
     id: z.ZodString;
-    principalId: z.ZodString;
+    principalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
     userId: z.ZodString;
     email: z.ZodString;
     name: z.ZodString;
@@ -116,7 +116,7 @@ export type MembershipResponse = z.infer<typeof MembershipResponseSchema>;
 export const MembershipResponseSchema: z.ZodObject<{
     membership: z.ZodObject<{
         id: z.ZodString;
-        principalId: z.ZodString;
+        principalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
         userId: z.ZodString;
         email: z.ZodString;
         name: z.ZodString;
@@ -139,7 +139,7 @@ export type MeResponse = z.infer<typeof MeResponseSchema>;
 
 // @public
 export const MeResponseSchema: z.ZodObject<{
-    principalId: z.ZodString;
+    principalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
     kind: z.ZodEnum<{
         membership: "membership";
         "api-key": "api-key";
@@ -151,7 +151,7 @@ export const MeResponseSchema: z.ZodObject<{
         viewer: "viewer";
         guest: "guest";
     }>;
-    workspaceId: z.ZodString;
+    workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
     userId: z.ZodNullable<z.ZodString>;
     label: z.ZodString;
     features: z.ZodArray<z.ZodEnum<{

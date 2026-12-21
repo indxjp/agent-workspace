@@ -69,10 +69,10 @@ export const API_SCHEMAS: {
         }, z.core.$strict>;
     }, z.core.$strict>]>;
     readonly AcceptedInvitationResponseSchema: z.ZodObject<{
-        workspaceId: z.ZodString;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         membership: z.ZodObject<{
             id: z.ZodString;
-            principalId: z.ZodString;
+            principalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
             userId: z.ZodString;
             email: z.ZodString;
             name: z.ZodString;
@@ -261,8 +261,8 @@ export const API_SCHEMAS: {
     }, z.core.$strict>>;
     readonly AgentListResponseSchema: z.ZodReadonly<z.ZodObject<{
         agents: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
-            id: z.ZodString;
-            workspaceId: z.ZodString;
+            id: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
+            workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
             name: z.ZodString;
             instructions: z.ZodString;
             modelConnectionId: z.ZodNullable<z.ZodString>;
@@ -278,12 +278,12 @@ export const API_SCHEMAS: {
                 unrestrictedNetwork: z.ZodBoolean;
             }, z.core.$strict>>;
             createdBy: z.ZodNullable<z.ZodString>;
-            ownerPrincipalId: z.ZodString;
+            ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
             builtin: z.ZodOptional<z.ZodEnum<{
                 builder: "builder";
             }>>;
             createdByAgent: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
-                agentId: z.ZodNullable<z.ZodString>;
+                agentId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "AgentId", "out">>;
                 version: z.ZodNumber;
                 runId: z.ZodString;
             }, z.core.$strict>>>;
@@ -548,8 +548,8 @@ export const API_SCHEMAS: {
         }, z.core.$strict>>>>>;
     }, z.core.$strict>>;
     readonly AgentResourceSchema: z.ZodReadonly<z.ZodObject<{
-        id: z.ZodString;
-        workspaceId: z.ZodString;
+        id: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         name: z.ZodString;
         instructions: z.ZodString;
         modelConnectionId: z.ZodNullable<z.ZodString>;
@@ -565,12 +565,12 @@ export const API_SCHEMAS: {
             unrestrictedNetwork: z.ZodBoolean;
         }, z.core.$strict>>;
         createdBy: z.ZodNullable<z.ZodString>;
-        ownerPrincipalId: z.ZodString;
+        ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
         builtin: z.ZodOptional<z.ZodEnum<{
             builder: "builder";
         }>>;
         createdByAgent: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
-            agentId: z.ZodNullable<z.ZodString>;
+            agentId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "AgentId", "out">>;
             version: z.ZodNumber;
             runId: z.ZodString;
         }, z.core.$strict>>>;
@@ -581,30 +581,30 @@ export const API_SCHEMAS: {
     readonly AgentTeamListResponseSchema: z.ZodReadonly<z.ZodObject<{
         items: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
             id: z.ZodString;
-            workspaceId: z.ZodString;
+            workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
             name: z.ZodString;
             description: z.ZodNullable<z.ZodString>;
             latestVersion: z.ZodNullable<z.ZodReadonly<z.ZodObject<{
                 id: z.ZodString;
                 teamId: z.ZodString;
-                workspaceId: z.ZodString;
+                workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
                 version: z.ZodNumber;
                 mode: z.ZodEnum<{
                     handoff: "handoff";
                 }>;
                 lead: z.ZodReadonly<z.ZodObject<{
-                    agentId: z.ZodString;
+                    agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
                     agentVersionId: z.ZodString;
                 }, z.core.$strict>>;
                 members: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
                     name: z.ZodString;
-                    agentId: z.ZodString;
+                    agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
                     agentVersionId: z.ZodString;
                 }, z.core.$strict>>>>;
                 createdBy: z.ZodNullable<z.ZodString>;
                 createdAt: z.ZodISODateTime;
             }, z.core.$strict>>>;
-            ownerPrincipalId: z.ZodString;
+            ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
             createdBy: z.ZodNullable<z.ZodString>;
             createdAt: z.ZodISODateTime;
             updatedAt: z.ZodISODateTime;
@@ -613,30 +613,30 @@ export const API_SCHEMAS: {
     }, z.core.$strict>>;
     readonly AgentTeamResourceSchema: z.ZodReadonly<z.ZodObject<{
         id: z.ZodString;
-        workspaceId: z.ZodString;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         name: z.ZodString;
         description: z.ZodNullable<z.ZodString>;
         latestVersion: z.ZodNullable<z.ZodReadonly<z.ZodObject<{
             id: z.ZodString;
             teamId: z.ZodString;
-            workspaceId: z.ZodString;
+            workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
             version: z.ZodNumber;
             mode: z.ZodEnum<{
                 handoff: "handoff";
             }>;
             lead: z.ZodReadonly<z.ZodObject<{
-                agentId: z.ZodString;
+                agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
                 agentVersionId: z.ZodString;
             }, z.core.$strict>>;
             members: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
                 name: z.ZodString;
-                agentId: z.ZodString;
+                agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
                 agentVersionId: z.ZodString;
             }, z.core.$strict>>>>;
             createdBy: z.ZodNullable<z.ZodString>;
             createdAt: z.ZodISODateTime;
         }, z.core.$strict>>>;
-        ownerPrincipalId: z.ZodString;
+        ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
         createdBy: z.ZodNullable<z.ZodString>;
         createdAt: z.ZodISODateTime;
         updatedAt: z.ZodISODateTime;
@@ -645,18 +645,18 @@ export const API_SCHEMAS: {
         items: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
             id: z.ZodString;
             teamId: z.ZodString;
-            workspaceId: z.ZodString;
+            workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
             version: z.ZodNumber;
             mode: z.ZodEnum<{
                 handoff: "handoff";
             }>;
             lead: z.ZodReadonly<z.ZodObject<{
-                agentId: z.ZodString;
+                agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
                 agentVersionId: z.ZodString;
             }, z.core.$strict>>;
             members: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
                 name: z.ZodString;
-                agentId: z.ZodString;
+                agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
                 agentVersionId: z.ZodString;
             }, z.core.$strict>>>>;
             createdBy: z.ZodNullable<z.ZodString>;
@@ -667,18 +667,18 @@ export const API_SCHEMAS: {
     readonly AgentTeamVersionSchema: z.ZodReadonly<z.ZodObject<{
         id: z.ZodString;
         teamId: z.ZodString;
-        workspaceId: z.ZodString;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         version: z.ZodNumber;
         mode: z.ZodEnum<{
             handoff: "handoff";
         }>;
         lead: z.ZodReadonly<z.ZodObject<{
-            agentId: z.ZodString;
+            agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
             agentVersionId: z.ZodString;
         }, z.core.$strict>>;
         members: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
             name: z.ZodString;
-            agentId: z.ZodString;
+            agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
             agentVersionId: z.ZodString;
         }, z.core.$strict>>>>;
         createdBy: z.ZodNullable<z.ZodString>;
@@ -691,8 +691,8 @@ export const API_SCHEMAS: {
     readonly AgentVersionListResponseSchema: z.ZodReadonly<z.ZodObject<{
         items: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
             id: z.ZodString;
-            agentId: z.ZodString;
-            workspaceId: z.ZodString;
+            agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
+            workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
             number: z.ZodNumber;
             summary: z.ZodString;
             via: z.ZodEnum<{
@@ -889,6 +889,29 @@ export const API_SCHEMAS: {
                         card: "card";
                         table: "table";
                     }>>>>;
+                    resultCharts: z.ZodOptional<z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
+                        kind: z.ZodEnum<{
+                            bar: "bar";
+                            line: "line";
+                        }>;
+                        field: z.ZodString;
+                        label: z.ZodString;
+                        value: z.ZodString;
+                        title: z.ZodReadonly<z.ZodObject<{
+                            ja: z.ZodString;
+                            en: z.ZodString;
+                        }, z.core.$strict>>;
+                        axes: z.ZodReadonly<z.ZodObject<{
+                            label: z.ZodReadonly<z.ZodObject<{
+                                ja: z.ZodString;
+                                en: z.ZodString;
+                            }, z.core.$strict>>;
+                            value: z.ZodReadonly<z.ZodObject<{
+                                ja: z.ZodString;
+                                en: z.ZodString;
+                            }, z.core.$strict>>;
+                        }, z.core.$strict>>;
+                    }, z.core.$strict>>>>>;
                     allowedOrigins: z.ZodOptional<z.ZodReadonly<z.ZodArray<z.ZodString>>>;
                     limits: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
                         turnsPerConversation: z.ZodOptional<z.ZodInt>;
@@ -916,7 +939,7 @@ export const API_SCHEMAS: {
                     name: z.ZodString;
                 }, z.core.$strict>>], "kind">>>>;
             }, z.core.$strict>>;
-            createdByPrincipalId: z.ZodString;
+            createdByPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
             createdAt: z.ZodISODateTime;
         }, z.core.$strict>>>>;
         pointers: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
@@ -939,7 +962,7 @@ export const API_SCHEMAS: {
                 promote: "promote";
                 rollback: "rollback";
             }>;
-            movedByPrincipalId: z.ZodNullable<z.ZodString>;
+            movedByPrincipalId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">>;
             movedAt: z.ZodISODateTime;
         }, z.core.$strict>>>>>;
         evaluations: z.ZodDefault<z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
@@ -951,8 +974,8 @@ export const API_SCHEMAS: {
     }, z.core.$strict>>;
     readonly AgentVersionResourceSchema: z.ZodReadonly<z.ZodObject<{
         id: z.ZodString;
-        agentId: z.ZodString;
-        workspaceId: z.ZodString;
+        agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         number: z.ZodNumber;
         summary: z.ZodString;
         via: z.ZodEnum<{
@@ -1149,6 +1172,29 @@ export const API_SCHEMAS: {
                     card: "card";
                     table: "table";
                 }>>>>;
+                resultCharts: z.ZodOptional<z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
+                    kind: z.ZodEnum<{
+                        bar: "bar";
+                        line: "line";
+                    }>;
+                    field: z.ZodString;
+                    label: z.ZodString;
+                    value: z.ZodString;
+                    title: z.ZodReadonly<z.ZodObject<{
+                        ja: z.ZodString;
+                        en: z.ZodString;
+                    }, z.core.$strict>>;
+                    axes: z.ZodReadonly<z.ZodObject<{
+                        label: z.ZodReadonly<z.ZodObject<{
+                            ja: z.ZodString;
+                            en: z.ZodString;
+                        }, z.core.$strict>>;
+                        value: z.ZodReadonly<z.ZodObject<{
+                            ja: z.ZodString;
+                            en: z.ZodString;
+                        }, z.core.$strict>>;
+                    }, z.core.$strict>>;
+                }, z.core.$strict>>>>>;
                 allowedOrigins: z.ZodOptional<z.ZodReadonly<z.ZodArray<z.ZodString>>>;
                 limits: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
                     turnsPerConversation: z.ZodOptional<z.ZodInt>;
@@ -1176,7 +1222,7 @@ export const API_SCHEMAS: {
                 name: z.ZodString;
             }, z.core.$strict>>], "kind">>>>;
         }, z.core.$strict>>;
-        createdByPrincipalId: z.ZodString;
+        createdByPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
         createdAt: z.ZodISODateTime;
     }, z.core.$strict>>;
     readonly ApiKeyListResponseSchema: z.ZodReadonly<z.ZodObject<{
@@ -1224,9 +1270,9 @@ export const API_SCHEMAS: {
     readonly AuditEventListResponseSchema: z.ZodReadonly<z.ZodObject<{
         events: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
             id: z.ZodString;
-            workspaceId: z.ZodString;
+            workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
             actorUserId: z.ZodNullable<z.ZodString>;
-            actorPrincipalId: z.ZodNullable<z.ZodString>;
+            actorPrincipalId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">>;
             actorLabel: z.ZodString;
             action: z.ZodEnum<{
                 "user-created": "user-created";
@@ -1295,7 +1341,7 @@ export const API_SCHEMAS: {
                 viewer: "viewer";
                 guest: "guest";
             }>;
-            id: z.ZodString;
+            id: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
             slug: z.ZodString;
             name: z.ZodString;
             publicSharingEnabled: z.ZodBoolean;
@@ -1307,7 +1353,7 @@ export const API_SCHEMAS: {
     readonly ConnectorListResponseSchema: z.ZodReadonly<z.ZodObject<{
         connectors: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
             id: z.ZodString;
-            workspaceId: z.ZodString;
+            workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
             name: z.ZodString;
             kind: z.ZodOptional<z.ZodEnum<{
                 mcp: "mcp";
@@ -1331,7 +1377,7 @@ export const API_SCHEMAS: {
             hasCredential: z.ZodBoolean;
             enabled: z.ZodBoolean;
             createdBy: z.ZodNullable<z.ZodString>;
-            ownerPrincipalId: z.ZodString;
+            ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
             createdAt: z.ZodISODateTime;
             updatedAt: z.ZodISODateTime;
             openapi: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
@@ -1370,7 +1416,7 @@ export const API_SCHEMAS: {
     }, z.core.$strict>>;
     readonly ConnectorResourceSchema: z.ZodReadonly<z.ZodObject<{
         id: z.ZodString;
-        workspaceId: z.ZodString;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         name: z.ZodString;
         kind: z.ZodOptional<z.ZodEnum<{
             mcp: "mcp";
@@ -1394,7 +1440,7 @@ export const API_SCHEMAS: {
         hasCredential: z.ZodBoolean;
         enabled: z.ZodBoolean;
         createdBy: z.ZodNullable<z.ZodString>;
-        ownerPrincipalId: z.ZodString;
+        ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
         createdAt: z.ZodISODateTime;
         updatedAt: z.ZodISODateTime;
         openapi: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
@@ -1432,8 +1478,8 @@ export const API_SCHEMAS: {
     }, z.core.$strict>>;
     readonly CreateAgentFromVersionResponseSchema: z.ZodReadonly<z.ZodObject<{
         agent: z.ZodReadonly<z.ZodObject<{
-            id: z.ZodString;
-            workspaceId: z.ZodString;
+            id: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
+            workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
             name: z.ZodString;
             instructions: z.ZodString;
             modelConnectionId: z.ZodNullable<z.ZodString>;
@@ -1449,12 +1495,12 @@ export const API_SCHEMAS: {
                 unrestrictedNetwork: z.ZodBoolean;
             }, z.core.$strict>>;
             createdBy: z.ZodNullable<z.ZodString>;
-            ownerPrincipalId: z.ZodString;
+            ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
             builtin: z.ZodOptional<z.ZodEnum<{
                 builder: "builder";
             }>>;
             createdByAgent: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
-                agentId: z.ZodNullable<z.ZodString>;
+                agentId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "AgentId", "out">>;
                 version: z.ZodNumber;
                 runId: z.ZodString;
             }, z.core.$strict>>>;
@@ -1464,8 +1510,8 @@ export const API_SCHEMAS: {
         }, z.core.$strict>>;
         version: z.ZodReadonly<z.ZodObject<{
             id: z.ZodString;
-            agentId: z.ZodString;
-            workspaceId: z.ZodString;
+            agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
+            workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
             number: z.ZodNumber;
             summary: z.ZodString;
             via: z.ZodEnum<{
@@ -1662,6 +1708,29 @@ export const API_SCHEMAS: {
                         card: "card";
                         table: "table";
                     }>>>>;
+                    resultCharts: z.ZodOptional<z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
+                        kind: z.ZodEnum<{
+                            bar: "bar";
+                            line: "line";
+                        }>;
+                        field: z.ZodString;
+                        label: z.ZodString;
+                        value: z.ZodString;
+                        title: z.ZodReadonly<z.ZodObject<{
+                            ja: z.ZodString;
+                            en: z.ZodString;
+                        }, z.core.$strict>>;
+                        axes: z.ZodReadonly<z.ZodObject<{
+                            label: z.ZodReadonly<z.ZodObject<{
+                                ja: z.ZodString;
+                                en: z.ZodString;
+                            }, z.core.$strict>>;
+                            value: z.ZodReadonly<z.ZodObject<{
+                                ja: z.ZodString;
+                                en: z.ZodString;
+                            }, z.core.$strict>>;
+                        }, z.core.$strict>>;
+                    }, z.core.$strict>>>>>;
                     allowedOrigins: z.ZodOptional<z.ZodReadonly<z.ZodArray<z.ZodString>>>;
                     limits: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
                         turnsPerConversation: z.ZodOptional<z.ZodInt>;
@@ -1689,7 +1758,7 @@ export const API_SCHEMAS: {
                     name: z.ZodString;
                 }, z.core.$strict>>], "kind">>>>;
             }, z.core.$strict>>;
-            createdByPrincipalId: z.ZodString;
+            createdByPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
             createdAt: z.ZodISODateTime;
         }, z.core.$strict>>;
     }, z.core.$strict>>;
@@ -1909,6 +1978,29 @@ export const API_SCHEMAS: {
                     card: "card";
                     table: "table";
                 }>>>>;
+                resultCharts: z.ZodOptional<z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
+                    kind: z.ZodEnum<{
+                        bar: "bar";
+                        line: "line";
+                    }>;
+                    field: z.ZodString;
+                    label: z.ZodString;
+                    value: z.ZodString;
+                    title: z.ZodReadonly<z.ZodObject<{
+                        ja: z.ZodString;
+                        en: z.ZodString;
+                    }, z.core.$strict>>;
+                    axes: z.ZodReadonly<z.ZodObject<{
+                        label: z.ZodReadonly<z.ZodObject<{
+                            ja: z.ZodString;
+                            en: z.ZodString;
+                        }, z.core.$strict>>;
+                        value: z.ZodReadonly<z.ZodObject<{
+                            ja: z.ZodString;
+                            en: z.ZodString;
+                        }, z.core.$strict>>;
+                    }, z.core.$strict>>;
+                }, z.core.$strict>>>>>;
                 allowedOrigins: z.ZodOptional<z.ZodReadonly<z.ZodArray<z.ZodString>>>;
                 limits: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
                     turnsPerConversation: z.ZodOptional<z.ZodInt>;
@@ -1945,8 +2037,8 @@ export const API_SCHEMAS: {
     }, z.core.$strict>>;
     readonly CreateAgentWithAssignmentsResponseSchema: z.ZodReadonly<z.ZodObject<{
         agent: z.ZodReadonly<z.ZodObject<{
-            id: z.ZodString;
-            workspaceId: z.ZodString;
+            id: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
+            workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
             name: z.ZodString;
             instructions: z.ZodString;
             modelConnectionId: z.ZodNullable<z.ZodString>;
@@ -1962,12 +2054,12 @@ export const API_SCHEMAS: {
                 unrestrictedNetwork: z.ZodBoolean;
             }, z.core.$strict>>;
             createdBy: z.ZodNullable<z.ZodString>;
-            ownerPrincipalId: z.ZodString;
+            ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
             builtin: z.ZodOptional<z.ZodEnum<{
                 builder: "builder";
             }>>;
             createdByAgent: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
-                agentId: z.ZodNullable<z.ZodString>;
+                agentId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "AgentId", "out">>;
                 version: z.ZodNumber;
                 runId: z.ZodString;
             }, z.core.$strict>>>;
@@ -2074,14 +2166,14 @@ export const API_SCHEMAS: {
                 webhook: "webhook";
                 schedule: "schedule";
             }>;
-            agentId: z.ZodString;
+            agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
             prompt: z.ZodString;
             cron: z.ZodNullable<z.ZodString>;
             timezone: z.ZodNullable<z.ZodString>;
             enabled: z.ZodBoolean;
             outputSchema: z.ZodNullable<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
             subject: z.ZodNullable<z.ZodString>;
-            ownerPrincipalId: z.ZodString;
+            ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
             hasSecret: z.ZodBoolean;
             hasZoomSecretToken: z.ZodBoolean;
             lastFiredAt: z.ZodNullable<z.ZodISODateTime>;
@@ -2099,14 +2191,14 @@ export const API_SCHEMAS: {
                 webhook: "webhook";
                 schedule: "schedule";
             }>;
-            agentId: z.ZodString;
+            agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
             prompt: z.ZodString;
             cron: z.ZodNullable<z.ZodString>;
             timezone: z.ZodNullable<z.ZodString>;
             enabled: z.ZodBoolean;
             outputSchema: z.ZodNullable<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
             subject: z.ZodNullable<z.ZodString>;
-            ownerPrincipalId: z.ZodString;
+            ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
             hasSecret: z.ZodBoolean;
             hasZoomSecretToken: z.ZodBoolean;
             lastFiredAt: z.ZodNullable<z.ZodISODateTime>;
@@ -2125,7 +2217,7 @@ export const API_SCHEMAS: {
     readonly CreateWebhookResponseSchema: z.ZodReadonly<z.ZodObject<{
         webhook: z.ZodReadonly<z.ZodObject<{
             id: z.ZodString;
-            workspaceId: z.ZodString;
+            workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
             url: z.ZodString;
             events: z.ZodArray<z.ZodEnum<{
                 "run.completed": "run.completed";
@@ -2145,7 +2237,7 @@ export const API_SCHEMAS: {
         }, z.core.$strict>;
         membership: z.ZodObject<{
             id: z.ZodString;
-            principalId: z.ZodString;
+            principalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
             userId: z.ZodString;
             email: z.ZodString;
             name: z.ZodString;
@@ -2162,7 +2254,7 @@ export const API_SCHEMAS: {
     readonly DeleteModelConnectionResponseSchema: z.ZodReadonly<z.ZodObject<{
         deleted: z.ZodLiteral<true>;
         referencedBy: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
-            agentId: z.ZodString;
+            agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
             agentName: z.ZodString;
         }, z.core.$strict>>>>;
     }, z.core.$strict>>;
@@ -2206,12 +2298,12 @@ export const API_SCHEMAS: {
                 "a2a-agent": "a2a-agent";
                 "app-backend": "app-backend";
             }>;
-            agentIds: z.ZodReadonly<z.ZodArray<z.ZodString>>;
+            agentIds: z.ZodReadonly<z.ZodArray<z.core.$ZodBranded<z.ZodString, "AgentId", "out">>>;
             toolNames: z.ZodNullable<z.ZodReadonly<z.ZodArray<z.ZodString>>>;
             redirectUris: z.ZodReadonly<z.ZodArray<z.ZodString>>;
             oidcAudience: z.ZodNullable<z.ZodString>;
             hasClientSecret: z.ZodBoolean;
-            actsForPrincipalId: z.ZodString;
+            actsForPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
             apiKeyIds: z.ZodReadonly<z.ZodArray<z.ZodString>>;
             revokedAt: z.ZodNullable<z.ZodISODateTime>;
             createdAt: z.ZodISODateTime;
@@ -2228,12 +2320,12 @@ export const API_SCHEMAS: {
                 "a2a-agent": "a2a-agent";
                 "app-backend": "app-backend";
             }>;
-            agentIds: z.ZodReadonly<z.ZodArray<z.ZodString>>;
+            agentIds: z.ZodReadonly<z.ZodArray<z.core.$ZodBranded<z.ZodString, "AgentId", "out">>>;
             toolNames: z.ZodNullable<z.ZodReadonly<z.ZodArray<z.ZodString>>>;
             redirectUris: z.ZodReadonly<z.ZodArray<z.ZodString>>;
             oidcAudience: z.ZodNullable<z.ZodString>;
             hasClientSecret: z.ZodBoolean;
-            actsForPrincipalId: z.ZodString;
+            actsForPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
             apiKeyIds: z.ZodReadonly<z.ZodArray<z.ZodString>>;
             revokedAt: z.ZodNullable<z.ZodISODateTime>;
             createdAt: z.ZodISODateTime;
@@ -2290,7 +2382,7 @@ export const API_SCHEMAS: {
         options: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
     }, z.core.$strict>>;
     readonly PlatformExportResponseSchema: z.ZodReadonly<z.ZodObject<{
-        agentId: z.ZodString;
+        agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
         version: z.ZodNumber;
         platform: z.ZodEnum<{
             "aws-agentcore": "aws-agentcore";
@@ -2433,7 +2525,7 @@ export const API_SCHEMAS: {
     }, z.core.$strict>>;
     readonly EvaluationResourceSchema: z.ZodReadonly<z.ZodObject<{
         id: z.ZodString;
-        agentId: z.ZodString;
+        agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
         version: z.ZodNumber;
         score: z.ZodNumber;
         passed: z.ZodNumber;
@@ -2441,7 +2533,7 @@ export const API_SCHEMAS: {
         results: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
             name: z.ZodString;
             passed: z.ZodBoolean;
-            runId: z.ZodNullable<z.ZodString>;
+            runId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "RunId", "out">>;
             failures: z.ZodReadonly<z.ZodArray<z.ZodString>>;
         }, z.core.$strict>>>>;
         createdAt: z.ZodISODateTime;
@@ -2452,7 +2544,7 @@ export const API_SCHEMAS: {
             running: "running";
         }>;
         id: z.ZodString;
-        agentId: z.ZodString;
+        agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
         version: z.ZodNumber;
         score: z.ZodNumber;
         passed: z.ZodNumber;
@@ -2460,7 +2552,7 @@ export const API_SCHEMAS: {
         results: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
             name: z.ZodString;
             passed: z.ZodBoolean;
-            runId: z.ZodNullable<z.ZodString>;
+            runId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "RunId", "out">>;
             failures: z.ZodReadonly<z.ZodArray<z.ZodString>>;
         }, z.core.$strict>>>>;
         createdAt: z.ZodISODateTime;
@@ -2517,12 +2609,12 @@ export const API_SCHEMAS: {
     }, z.core.$strict>>;
     readonly InterruptRunResponseSchema: z.ZodReadonly<z.ZodObject<{
         run: z.ZodReadonly<z.ZodObject<{
-            id: z.ZodString;
-            workspaceId: z.ZodString;
-            agentId: z.ZodString;
+            id: z.core.$ZodBranded<z.ZodString, "RunId", "out">;
+            workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
+            agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
             projectId: z.ZodNullable<z.ZodString>;
             initiatingUserId: z.ZodNullable<z.ZodString>;
-            sessionId: z.ZodString;
+            sessionId: z.core.$ZodBranded<z.ZodString, "SessionId", "out">;
             agentVersion: z.ZodNullable<z.ZodNumber>;
             status: z.ZodEnum<{
                 completed: "completed";
@@ -2584,7 +2676,7 @@ export const API_SCHEMAS: {
                 partial: "partial";
             }>;
             accountingError: z.ZodNullable<z.ZodString>;
-            parentRunId: z.ZodNullable<z.ZodString>;
+            parentRunId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "RunId", "out">>;
         }, z.core.$strict>>;
     }, z.core.$strict>>;
     readonly InvitationListResponseSchema: z.ZodObject<{
@@ -2642,7 +2734,7 @@ export const API_SCHEMAS: {
         warning: z.ZodString;
     }, z.core.$strict>;
     readonly MeResponseSchema: z.ZodObject<{
-        principalId: z.ZodString;
+        principalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
         kind: z.ZodEnum<{
             membership: "membership";
             "api-key": "api-key";
@@ -2654,7 +2746,7 @@ export const API_SCHEMAS: {
             viewer: "viewer";
             guest: "guest";
         }>;
-        workspaceId: z.ZodString;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         userId: z.ZodNullable<z.ZodString>;
         label: z.ZodString;
         features: z.ZodArray<z.ZodEnum<{
@@ -2674,7 +2766,7 @@ export const API_SCHEMAS: {
     readonly MembershipListResponseSchema: z.ZodObject<{
         memberships: z.ZodArray<z.ZodObject<{
             id: z.ZodString;
-            principalId: z.ZodString;
+            principalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
             userId: z.ZodString;
             email: z.ZodString;
             name: z.ZodString;
@@ -2691,7 +2783,7 @@ export const API_SCHEMAS: {
     readonly MembershipResponseSchema: z.ZodObject<{
         membership: z.ZodObject<{
             id: z.ZodString;
-            principalId: z.ZodString;
+            principalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
             userId: z.ZodString;
             email: z.ZodString;
             name: z.ZodString;
@@ -2859,10 +2951,10 @@ export const API_SCHEMAS: {
     readonly ProjectListResponseSchema: z.ZodObject<{
         projects: z.ZodArray<z.ZodObject<{
             id: z.ZodString;
-            workspaceId: z.ZodString;
+            workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
             name: z.ZodString;
             instructions: z.ZodNullable<z.ZodString>;
-            defaultAgentId: z.ZodNullable<z.ZodString>;
+            defaultAgentId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "AgentId", "out">>;
             defaultModelConnectionId: z.ZodNullable<z.ZodString>;
             defaultModel: z.ZodNullable<z.ZodString>;
             visibility: z.ZodEnum<{
@@ -2871,7 +2963,7 @@ export const API_SCHEMAS: {
                 public: "public";
             }>;
             createdBy: z.ZodNullable<z.ZodString>;
-            ownerPrincipalId: z.ZodString;
+            ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
             archivedAt: z.ZodNullable<z.ZodISODateTime>;
             createdAt: z.ZodISODateTime;
             updatedAt: z.ZodISODateTime;
@@ -2881,10 +2973,10 @@ export const API_SCHEMAS: {
     }, z.core.$strict>;
     readonly ProjectResourceSchema: z.ZodObject<{
         id: z.ZodString;
-        workspaceId: z.ZodString;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         name: z.ZodString;
         instructions: z.ZodNullable<z.ZodString>;
-        defaultAgentId: z.ZodNullable<z.ZodString>;
+        defaultAgentId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "AgentId", "out">>;
         defaultModelConnectionId: z.ZodNullable<z.ZodString>;
         defaultModel: z.ZodNullable<z.ZodString>;
         visibility: z.ZodEnum<{
@@ -2893,7 +2985,7 @@ export const API_SCHEMAS: {
             public: "public";
         }>;
         createdBy: z.ZodNullable<z.ZodString>;
-        ownerPrincipalId: z.ZodString;
+        ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
         archivedAt: z.ZodNullable<z.ZodISODateTime>;
         createdAt: z.ZodISODateTime;
         updatedAt: z.ZodISODateTime;
@@ -2902,12 +2994,12 @@ export const API_SCHEMAS: {
     }, z.core.$strict>;
     readonly ProjectSessionMoveResponseSchema: z.ZodReadonly<z.ZodObject<{
         projectId: z.ZodString;
-        sessionId: z.ZodString;
+        sessionId: z.core.$ZodBranded<z.ZodString, "SessionId", "out">;
     }, z.core.$strict>>;
     readonly ProjectSessionResponseSchema: z.ZodReadonly<z.ZodObject<{
         id: z.ZodString;
         projectId: z.ZodString;
-        agentId: z.ZodString;
+        agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
     }, z.core.$strict>>;
     readonly PromoteAgentRequestSchema: z.ZodReadonly<z.ZodObject<{
         version: z.ZodOptional<z.ZodNumber>;
@@ -2954,7 +3046,7 @@ export const API_SCHEMAS: {
     }, z.core.$strict>>;
     readonly RunFeedbackListResponseSchema: z.ZodReadonly<z.ZodObject<{
         items: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
-            runId: z.ZodString;
+            runId: z.core.$ZodBranded<z.ZodString, "RunId", "out">;
             rating: z.ZodEnum<{
                 up: "up";
                 down: "down";
@@ -2974,12 +3066,12 @@ export const API_SCHEMAS: {
     }, z.core.$strict>>;
     readonly RunListResponseSchema: z.ZodReadonly<z.ZodObject<{
         runs: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
-            id: z.ZodString;
-            workspaceId: z.ZodString;
-            agentId: z.ZodString;
+            id: z.core.$ZodBranded<z.ZodString, "RunId", "out">;
+            workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
+            agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
             projectId: z.ZodNullable<z.ZodString>;
             initiatingUserId: z.ZodNullable<z.ZodString>;
-            sessionId: z.ZodString;
+            sessionId: z.core.$ZodBranded<z.ZodString, "SessionId", "out">;
             agentVersion: z.ZodNullable<z.ZodNumber>;
             status: z.ZodEnum<{
                 completed: "completed";
@@ -3041,19 +3133,19 @@ export const API_SCHEMAS: {
                 partial: "partial";
             }>;
             accountingError: z.ZodNullable<z.ZodString>;
-            parentRunId: z.ZodNullable<z.ZodString>;
+            parentRunId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "RunId", "out">>;
         }, z.core.$strict>>>>;
         nextCursor: z.ZodNullable<z.ZodString>;
     }, z.core.$strict>>;
     readonly RunDetailResponseSchema: z.ZodReadonly<z.ZodObject<{
         run: z.ZodReadonly<z.ZodObject<{
             children: z.ZodExactOptional<z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
-                id: z.ZodString;
-                workspaceId: z.ZodString;
-                agentId: z.ZodString;
+                id: z.core.$ZodBranded<z.ZodString, "RunId", "out">;
+                workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
+                agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
                 projectId: z.ZodNullable<z.ZodString>;
                 initiatingUserId: z.ZodNullable<z.ZodString>;
-                sessionId: z.ZodString;
+                sessionId: z.core.$ZodBranded<z.ZodString, "SessionId", "out">;
                 agentVersion: z.ZodNullable<z.ZodNumber>;
                 status: z.ZodEnum<{
                     completed: "completed";
@@ -3115,18 +3207,18 @@ export const API_SCHEMAS: {
                     partial: "partial";
                 }>;
                 accountingError: z.ZodNullable<z.ZodString>;
-                parentRunId: z.ZodNullable<z.ZodString>;
+                parentRunId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "RunId", "out">>;
             }, z.core.$strict>>>>>;
             treeCost: z.ZodExactOptional<z.ZodReadonly<z.ZodObject<{
                 amount: z.ZodString;
                 currency: z.ZodString;
             }, z.core.$strict>>>;
-            id: z.ZodString;
-            workspaceId: z.ZodString;
-            agentId: z.ZodString;
+            id: z.core.$ZodBranded<z.ZodString, "RunId", "out">;
+            workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
+            agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
             projectId: z.ZodNullable<z.ZodString>;
             initiatingUserId: z.ZodNullable<z.ZodString>;
-            sessionId: z.ZodString;
+            sessionId: z.core.$ZodBranded<z.ZodString, "SessionId", "out">;
             agentVersion: z.ZodNullable<z.ZodNumber>;
             status: z.ZodEnum<{
                 completed: "completed";
@@ -3188,17 +3280,17 @@ export const API_SCHEMAS: {
                 partial: "partial";
             }>;
             accountingError: z.ZodNullable<z.ZodString>;
-            parentRunId: z.ZodNullable<z.ZodString>;
+            parentRunId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "RunId", "out">>;
         }, z.core.$strict>>;
     }, z.core.$strict>>;
     readonly RunResponseSchema: z.ZodReadonly<z.ZodObject<{
         run: z.ZodReadonly<z.ZodObject<{
-            id: z.ZodString;
-            workspaceId: z.ZodString;
-            agentId: z.ZodString;
+            id: z.core.$ZodBranded<z.ZodString, "RunId", "out">;
+            workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
+            agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
             projectId: z.ZodNullable<z.ZodString>;
             initiatingUserId: z.ZodNullable<z.ZodString>;
-            sessionId: z.ZodString;
+            sessionId: z.core.$ZodBranded<z.ZodString, "SessionId", "out">;
             agentVersion: z.ZodNullable<z.ZodNumber>;
             status: z.ZodEnum<{
                 completed: "completed";
@@ -3260,7 +3352,7 @@ export const API_SCHEMAS: {
                 partial: "partial";
             }>;
             accountingError: z.ZodNullable<z.ZodString>;
-            parentRunId: z.ZodNullable<z.ZodString>;
+            parentRunId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "RunId", "out">>;
         }, z.core.$strict>>;
     }, z.core.$strict>>;
     readonly RunStatusEventDataSchema: z.ZodReadonly<z.ZodObject<{
@@ -3276,9 +3368,9 @@ export const API_SCHEMAS: {
     }, z.core.$strict>>;
     readonly RunTelemetryListResponseSchema: z.ZodReadonly<z.ZodObject<{
         runs: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
-            runId: z.ZodString;
-            workspaceId: z.ZodString;
-            agentId: z.ZodString;
+            runId: z.core.$ZodBranded<z.ZodString, "RunId", "out">;
+            workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
+            agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
             status: z.ZodEnum<{
                 completed: "completed";
                 failed: "failed";
@@ -3340,7 +3432,7 @@ export const API_SCHEMAS: {
     readonly RuntimeProfileListResponseSchema: z.ZodReadonly<z.ZodObject<{
         runtimeProfiles: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
             id: z.ZodString;
-            workspaceId: z.ZodString;
+            workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
             name: z.ZodString;
             driver: z.ZodEnum<{
                 local: "local";
@@ -3381,7 +3473,7 @@ export const API_SCHEMAS: {
     }, z.core.$strict>>;
     readonly RuntimeProfileResourceSchema: z.ZodReadonly<z.ZodObject<{
         id: z.ZodString;
-        workspaceId: z.ZodString;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         name: z.ZodString;
         driver: z.ZodEnum<{
             local: "local";
@@ -3567,11 +3659,11 @@ export const API_SCHEMAS: {
     }, z.core.$strict>>;
     readonly SessionListResponseSchema: z.ZodReadonly<z.ZodObject<{
         sessions: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
-            id: z.ZodString;
-            workspaceId: z.ZodString;
-            agentId: z.ZodString;
+            id: z.core.$ZodBranded<z.ZodString, "SessionId", "out">;
+            workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
+            agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
             userId: z.ZodNullable<z.ZodString>;
-            ownerPrincipalId: z.ZodString;
+            ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
             projectId: z.ZodNullable<z.ZodString>;
             engineSessionId: z.ZodNullable<z.ZodString>;
             engine: z.ZodNullable<z.ZodEnum<{
@@ -3601,12 +3693,12 @@ export const API_SCHEMAS: {
     }, z.core.$strict>>;
     readonly RunApprovalResponseSchema: z.ZodReadonly<z.ZodObject<{
         run: z.ZodReadonly<z.ZodObject<{
-            id: z.ZodString;
-            workspaceId: z.ZodString;
-            agentId: z.ZodString;
+            id: z.core.$ZodBranded<z.ZodString, "RunId", "out">;
+            workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
+            agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
             projectId: z.ZodNullable<z.ZodString>;
             initiatingUserId: z.ZodNullable<z.ZodString>;
-            sessionId: z.ZodString;
+            sessionId: z.core.$ZodBranded<z.ZodString, "SessionId", "out">;
             agentVersion: z.ZodNullable<z.ZodNumber>;
             status: z.ZodEnum<{
                 completed: "completed";
@@ -3668,17 +3760,17 @@ export const API_SCHEMAS: {
                 partial: "partial";
             }>;
             accountingError: z.ZodNullable<z.ZodString>;
-            parentRunId: z.ZodNullable<z.ZodString>;
+            parentRunId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "RunId", "out">>;
         }, z.core.$strict>>;
         events: z.ZodString;
     }, z.core.$strict>>;
     readonly SessionResponseSchema: z.ZodReadonly<z.ZodObject<{
         session: z.ZodReadonly<z.ZodObject<{
-            id: z.ZodString;
-            workspaceId: z.ZodString;
-            agentId: z.ZodString;
+            id: z.core.$ZodBranded<z.ZodString, "SessionId", "out">;
+            workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
+            agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
             userId: z.ZodNullable<z.ZodString>;
-            ownerPrincipalId: z.ZodString;
+            ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
             projectId: z.ZodNullable<z.ZodString>;
             engineSessionId: z.ZodNullable<z.ZodString>;
             engine: z.ZodNullable<z.ZodEnum<{
@@ -3707,8 +3799,8 @@ export const API_SCHEMAS: {
     }, z.core.$strict>>;
     readonly SetAgentPointerResponseSchema: z.ZodReadonly<z.ZodObject<{
         agent: z.ZodReadonly<z.ZodObject<{
-            id: z.ZodString;
-            workspaceId: z.ZodString;
+            id: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
+            workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
             name: z.ZodString;
             instructions: z.ZodString;
             modelConnectionId: z.ZodNullable<z.ZodString>;
@@ -3724,12 +3816,12 @@ export const API_SCHEMAS: {
                 unrestrictedNetwork: z.ZodBoolean;
             }, z.core.$strict>>;
             createdBy: z.ZodNullable<z.ZodString>;
-            ownerPrincipalId: z.ZodString;
+            ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
             builtin: z.ZodOptional<z.ZodEnum<{
                 builder: "builder";
             }>>;
             createdByAgent: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
-                agentId: z.ZodNullable<z.ZodString>;
+                agentId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "AgentId", "out">>;
                 version: z.ZodNumber;
                 runId: z.ZodString;
             }, z.core.$strict>>>;
@@ -3901,12 +3993,12 @@ export const API_SCHEMAS: {
     }, z.core.$strict>>;
     readonly StartRunResponseSchema: z.ZodReadonly<z.ZodObject<{
         run: z.ZodReadonly<z.ZodObject<{
-            id: z.ZodString;
-            workspaceId: z.ZodString;
-            agentId: z.ZodString;
+            id: z.core.$ZodBranded<z.ZodString, "RunId", "out">;
+            workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
+            agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
             projectId: z.ZodNullable<z.ZodString>;
             initiatingUserId: z.ZodNullable<z.ZodString>;
-            sessionId: z.ZodString;
+            sessionId: z.core.$ZodBranded<z.ZodString, "SessionId", "out">;
             agentVersion: z.ZodNullable<z.ZodNumber>;
             status: z.ZodEnum<{
                 completed: "completed";
@@ -3968,7 +4060,7 @@ export const API_SCHEMAS: {
                 partial: "partial";
             }>;
             accountingError: z.ZodNullable<z.ZodString>;
-            parentRunId: z.ZodNullable<z.ZodString>;
+            parentRunId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "RunId", "out">>;
         }, z.core.$strict>>;
         events: z.ZodString;
     }, z.core.$strict>>;
@@ -4032,7 +4124,7 @@ export const API_SCHEMAS: {
         entry: z.ZodOptional<z.ZodString>;
     }, z.core.$strict>>;
     readonly EmailLinkVerifiedResponseSchema: z.ZodReadonly<z.ZodObject<{
-        workspaceId: z.ZodString;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         workspaceSlug: z.ZodString;
         role: z.ZodLiteral<"guest">;
         created: z.ZodBoolean;
@@ -4093,14 +4185,14 @@ export const API_SCHEMAS: {
                 webhook: "webhook";
                 schedule: "schedule";
             }>;
-            agentId: z.ZodString;
+            agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
             prompt: z.ZodString;
             cron: z.ZodNullable<z.ZodString>;
             timezone: z.ZodNullable<z.ZodString>;
             enabled: z.ZodBoolean;
             outputSchema: z.ZodNullable<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
             subject: z.ZodNullable<z.ZodString>;
-            ownerPrincipalId: z.ZodString;
+            ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
             hasSecret: z.ZodBoolean;
             hasZoomSecretToken: z.ZodBoolean;
             lastFiredAt: z.ZodNullable<z.ZodISODateTime>;
@@ -4116,14 +4208,14 @@ export const API_SCHEMAS: {
                 webhook: "webhook";
                 schedule: "schedule";
             }>;
-            agentId: z.ZodString;
+            agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
             prompt: z.ZodString;
             cron: z.ZodNullable<z.ZodString>;
             timezone: z.ZodNullable<z.ZodString>;
             enabled: z.ZodBoolean;
             outputSchema: z.ZodNullable<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
             subject: z.ZodNullable<z.ZodString>;
-            ownerPrincipalId: z.ZodString;
+            ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
             hasSecret: z.ZodBoolean;
             hasZoomSecretToken: z.ZodBoolean;
             lastFiredAt: z.ZodNullable<z.ZodISODateTime>;
@@ -4139,14 +4231,14 @@ export const API_SCHEMAS: {
                 webhook: "webhook";
                 schedule: "schedule";
             }>;
-            agentId: z.ZodString;
+            agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
             prompt: z.ZodString;
             cron: z.ZodNullable<z.ZodString>;
             timezone: z.ZodNullable<z.ZodString>;
             enabled: z.ZodBoolean;
             outputSchema: z.ZodNullable<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
             subject: z.ZodNullable<z.ZodString>;
-            ownerPrincipalId: z.ZodString;
+            ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
             hasSecret: z.ZodBoolean;
             hasZoomSecretToken: z.ZodBoolean;
             lastFiredAt: z.ZodNullable<z.ZodISODateTime>;
@@ -4209,7 +4301,7 @@ export const API_SCHEMAS: {
     readonly WebhookListResponseSchema: z.ZodReadonly<z.ZodObject<{
         webhooks: z.ZodArray<z.ZodReadonly<z.ZodObject<{
             id: z.ZodString;
-            workspaceId: z.ZodString;
+            workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
             url: z.ZodString;
             events: z.ZodArray<z.ZodEnum<{
                 "run.completed": "run.completed";
@@ -4247,7 +4339,7 @@ export const API_SCHEMAS: {
                 viewer: "viewer";
                 guest: "guest";
             }>;
-            id: z.ZodString;
+            id: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
             slug: z.ZodString;
             name: z.ZodString;
             publicSharingEnabled: z.ZodBoolean;
@@ -4265,7 +4357,7 @@ export const API_SCHEMAS: {
                 viewer: "viewer";
                 guest: "guest";
             }>;
-            id: z.ZodString;
+            id: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
             slug: z.ZodString;
             name: z.ZodString;
             publicSharingEnabled: z.ZodBoolean;
@@ -4276,7 +4368,7 @@ export const API_SCHEMAS: {
     }, z.core.$strict>>;
     readonly WorkspaceResponseSchema: z.ZodReadonly<z.ZodObject<{
         workspace: z.ZodReadonly<z.ZodObject<{
-            id: z.ZodString;
+            id: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
             slug: z.ZodString;
             name: z.ZodString;
             publicSharingEnabled: z.ZodBoolean;
@@ -4297,7 +4389,7 @@ export const API_SCHEMAS: {
                 viewer: "viewer";
                 guest: "guest";
             }>;
-            id: z.ZodString;
+            id: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
             slug: z.ZodString;
             name: z.ZodString;
             publicSharingEnabled: z.ZodBoolean;

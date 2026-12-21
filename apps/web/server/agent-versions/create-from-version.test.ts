@@ -26,7 +26,7 @@ const OWNER = {
   principalId: '36377a6a-7a0b-4610-8efc-d31547dcc38a',
   ownerPrincipalId: '36377a6a-7a0b-4610-8efc-d31547dcc38a',
   userId: null,
-  actorLabel: 'owner key',
+  actor: 'owner key',
 };
 
 interface Harness {

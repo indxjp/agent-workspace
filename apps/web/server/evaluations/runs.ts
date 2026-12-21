@@ -28,6 +28,7 @@ import { agentVersionNotFound, isUuid, type WorkspaceAgentVersionStore } from '.
 import { formatIssues, problem, type ApiResult } from '../http/result';
 import { readBoundedJson } from '../http/json-transport';
 import type { RunApiEnvironment, RunEvaluationEnvironment, RunPrincipal } from '../execution';
+import { AgentId } from '../newtypes';
 import { runCase } from './handlers';
 import { score } from './score';
 
@@ -105,7 +106,7 @@ export async function startEvaluationRun(
   });
   const body: EvaluationRunResource = {
     id: started.id,
-    agentId,
+    agentId: AgentId.fromStore(found.agentId),
     version,
     status: 'running',
     score: 0,
@@ -254,7 +255,7 @@ type StoredEvaluation = NonNullable<
 function resource(stored: StoredEvaluation): EvaluationRunResource {
   return {
     id: stored.id,
-    agentId: stored.agentId,
+    agentId: AgentId.fromStore(stored.agentId),
     version: stored.version,
     status: stored.status,
     score: Number(stored.score),

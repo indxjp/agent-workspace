@@ -21,6 +21,7 @@ export function useHomeChatState({
   run = null,
   user = null,
   agent: lockedAgent,
+  linked,
   version,
   prefill,
   onAgentEvent,
@@ -35,6 +36,7 @@ export function useHomeChatState({
     lockedAgent,
     setupAgentId,
     rememberedKey,
+    linked !== undefined && 'agentId' in linked ? linked.agentId : null,
   );
   const agent = session === null ? null : findAgent(list, session.agentId);
   const { draft, setDraft, composerRef } = useComposerDraft(prefill);

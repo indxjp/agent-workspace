@@ -24,8 +24,9 @@
  *
  * This file knows no persistence: the composition root binds {@link AgentArchiveStore}.
  */
-import type { AgentCreatedByAgent } from '@indx-workspace/contracts/agents';
 import type { Logger } from '@agent-workspace/core/telemetry';
+
+import type { AgentLineageRecord } from '../contract';
 
 /** An agent-made agent with no run and no creation inside this many days is archived. */
 export const AGENT_AUTO_ARCHIVE_DAYS = 30;
@@ -46,7 +47,7 @@ export interface ArchiveCandidate {
   /** The newest run of any session of the agent, or `null` when it never ran. */
   readonly lastRunAt: Date | null;
   /** The agent's lineage; `null` for a person-made agent. */
-  readonly createdByAgent: AgentCreatedByAgent | null;
+  readonly createdByAgent: AgentLineageRecord | null;
 }
 
 /** One workspace's agents, as the sweep needs them. */

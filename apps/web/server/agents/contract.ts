@@ -13,8 +13,17 @@ import type {
   AgentResource,
   AgentResourceAssignmentsInput,
 } from '../../contracts/agents';
+import { AgentId, PrincipalId, WorkspaceId } from '../newtypes';
 
 export { isUuid } from '@indx-workspace/contracts';
+
+/**
+ * Which agent made an agent, as the store holds it (issue #1851): an {@link AgentCreatedByAgent}
+ * whose agent id is a plain string. {@link toAgentResource} brands it.
+ */
+export type AgentLineageRecord = Omit<AgentCreatedByAgent, 'agentId'> & {
+  readonly agentId: string | null;
+};
 
 /**
  * One agent as the store holds it — the `agents` table's columns, with timestamps as `Date`.
@@ -39,7 +48,7 @@ export interface AgentRecord {
   /** Which built-in agent this is; absent on every ordinary agent. */
   readonly builtin?: BuiltinAgentKey;
   /** Lineage of an agent made by an agent; absent on a person-made agent (issue #1851). */
-  readonly createdByAgent?: AgentCreatedByAgent;
+  readonly createdByAgent?: AgentLineageRecord;
   /** When the agent was archived; absent while active (issue #1851). */
   readonly archivedAt?: Date;
   readonly createdAt: Date;
@@ -49,8 +58,8 @@ export interface AgentRecord {
 /** Serialise a stored agent for the wire. The only transformation is `Date` → ISO-8601. */
 export function toAgentResource(agent: AgentRecord): AgentResource {
   return {
-    id: agent.id,
-    workspaceId: agent.workspaceId,
+    id: AgentId.fromStore(agent.id),
+    workspaceId: WorkspaceId.fromStore(agent.workspaceId),
     name: agent.name,
     instructions: agent.instructions,
     modelConnectionId: agent.modelConnectionId,
@@ -58,13 +67,20 @@ export function toAgentResource(agent: AgentRecord): AgentResource {
     runtimeProfileId: agent.runtimeProfileId,
     permissions: { ...agent.permissions },
     createdBy: agent.createdBy,
-    ownerPrincipalId: agent.ownerPrincipalId,
+    ownerPrincipalId: PrincipalId.fromStore(agent.ownerPrincipalId),
     ...(agent.builtin === undefined ? {} : { builtin: agent.builtin }),
-    ...(agent.createdByAgent === undefined ? {} : { createdByAgent: agent.createdByAgent }),
+    ...(agent.createdByAgent === undefined
+      ? {}
+      : { createdByAgent: toAgentCreatedByAgent(agent.createdByAgent) }),
     ...(agent.archivedAt === undefined ? {} : { archivedAt: agent.archivedAt.toISOString() }),
     createdAt: agent.createdAt.toISOString(),
     updatedAt: agent.updatedAt.toISOString(),
   };
+}
+
+function toAgentCreatedByAgent(lineage: AgentLineageRecord): AgentCreatedByAgent {
+  const { agentId } = lineage;
+  return { ...lineage, agentId: agentId === null ? null : AgentId.fromStore(agentId) };
 }
 
 /** The assignment arrays of `PUT /api/agents/:id/resources` and the compound create, or `null`. */

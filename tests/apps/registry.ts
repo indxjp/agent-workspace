@@ -17,6 +17,7 @@ import serviceDesk from '../../examples/service-desk/benchmark.ts';
 import store from '../../examples/store/benchmark.ts';
 import teamChat from '../../examples/team-chat/benchmark.ts';
 import wiki from '../../examples/wiki/benchmark.ts';
+import yieldReport from '../../examples/yield-report/benchmark.ts';
 import { defineAppBenchmark, type AppBenchmark } from './benchmark.ts';
 
 export const REPOSITORY_ROOT = path.resolve(
@@ -33,6 +34,7 @@ const BENCHMARKS: readonly AppBenchmark[] = [
   defineAppBenchmark(crm),
   defineAppBenchmark(serviceDesk),
   defineAppBenchmark(store),
+  defineAppBenchmark(yieldReport),
 ];
 
 /** One registered app: its directory and its benchmark. */

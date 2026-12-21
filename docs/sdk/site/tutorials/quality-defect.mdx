@@ -448,7 +448,12 @@ not by the eval, because they depend on the query the model chose.
     # the platform signs the caller with it (aw dev holds an Admin key)
     aw files upload fmea/press-pfmea.xlsx
     aw push --yes
+    aw chat quality-defect --as "吉田 恒一" -p "現象: バリ／品番: BRK-2201／ロット: L260928-2／工程: プレス／発生数: 48"
     ```
+    `--as "吉田 恒一"` names the stand-in QMS's test QA lead as the run's `subject`, so the QMS
+    tool's identity assertion carries him; without it the run is refused with
+    `connector_identity_unsupported`. `aw chat --as` works only against the local `aw dev` runtime;
+    in production your backend starts the run with an API key and `runs.start({ subject })`.
     The grant on `fmea` resolves once a file is uploaded into it, so the folder needs no `aw files mkdir`. If `aw dev` refused the agent with `agent_definition_references_missing [file:fmea]` before the upload, `aw push --yes` syncs it, and so does saving the agent file again.
   </Step>
   <Step title="Check that the skill script may run">

@@ -40,7 +40,7 @@ jobs:
       cancel-in-progress: false
     services:
       postgres:
-        image: postgres:18-alpine
+        image: mirror.gcr.io/library/postgres:18-alpine
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -57,7 +57,7 @@ jobs:
       E2E_PROVIDER_API_KEY: ${{ secrets.E2E_PROVIDER_API_KEY }}
       E2E_ADMIN_EMAIL: e2e-admin@example.invalid
       E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
-      E2E_MCP_URL: http://aw-e2e-mcp:4319/mcp
+      E2E_MCP_URL: https://aw-e2e-mcp:4319/mcp
       DATABASE_URL: postgres://agent_workspace:agent_workspace@postgres:5432/agent_workspace
       MASTER_ENCRYPTION_KEY: ${{ secrets.E2E_MASTER_ENCRYPTION_KEY }}
       SESSION_SECRET: ${{ secrets.E2E_SESSION_SECRET }}
@@ -108,6 +108,13 @@ jobs:
             echo "RUNTIME_IMAGE=$RUN_RUNTIME_IMAGE"
             echo "EGRESS_PROXY_IMAGE=$RUN_EGRESS_PROXY_IMAGE"
           } >> .env
+          # The MCP fixture serves HTTPS with a throwaway CA that only `web` trusts, through
+          # tests/e2e/compose.mcp-tls.yaml (#2543). COMPOSE_FILE layers it on every compose call below.
+          bash scripts/ci/e2e-mcp-tls.sh "$RUNNER_TEMP/e2e-mcp-tls"
+          {
+            echo "E2E_MCP_TLS_DIR=$RUNNER_TEMP/e2e-mcp-tls"
+            echo "COMPOSE_FILE=compose.yaml:tests/e2e/compose.mcp-tls.yaml"
+          } >> "$GITHUB_ENV"
       # As ci.yml's full-e2e builds them, for the one engine compose.yaml wires.
       - name: Build this run's runtime and egress proxy images
         run: |
@@ -139,9 +146,13 @@ jobs:
           network="$(docker inspect "$web_id" --format '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{end}}')"
           docker run --detach --rm --name aw-e2e-mcp --network "$network" \
             --volume "$PWD:/workspace:ro" --workdir /workspace \
+            --volume "$E2E_MCP_TLS_DIR:/run/e2e-mcp-tls:ro" \
+            --env E2E_MCP_TLS_CERT=/run/e2e-mcp-tls/fixture.pem \
+            --env E2E_MCP_TLS_KEY=/run/e2e-mcp-tls/fixture.key \
+            --env NODE_EXTRA_CA_CERTS=/run/e2e-mcp-tls/ca.pem \
             --env E2E_MCP_HOST=0.0.0.0 node:24-alpine node tests/e2e/mcp-fixture.mjs
           for _ in $(seq 1 30); do
-            docker exec aw-e2e-mcp wget -qO- http://127.0.0.1:4319/healthz && exit 0
+            docker exec aw-e2e-mcp node -e "fetch('https://localhost:4319/healthz').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))" && exit 0
             sleep 1
           done
           docker logs aw-e2e-mcp

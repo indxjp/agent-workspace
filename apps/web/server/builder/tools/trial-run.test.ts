@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 
+import { RunId } from '@indx-workspace/contracts';
 import { BUILDER_DEFAULT_LIMITS, BUILDER_REFUSAL_CODES } from '@indx-workspace/contracts/builder';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -233,7 +234,7 @@ describe('trial_run through the shell', () => {
     const text = 'a'.repeat(100);
     vi.spyOn(runner, 'trial').mockResolvedValueOnce({
       ok: true,
-      runId: crypto.randomUUID(),
+      runId: RunId.parse(crypto.randomUUID()),
       status: 'completed',
       output: text,
       truncated: true,

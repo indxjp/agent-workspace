@@ -9,6 +9,7 @@ import {
   type AgentTeamVersion,
 } from '@indx-workspace/contracts/agent-teams';
 
+import { AgentId, PrincipalId, WorkspaceId } from '../newtypes';
 import { readListCursor } from '../pagination/list-cursor';
 import type { AgentTeamListPosition, AgentTeamRecord, AgentTeamVersionRecord } from './wiring';
 
@@ -19,13 +20,16 @@ export function toAgentTeamVersion(record: AgentTeamVersionRecord): AgentTeamVer
   return {
     id: record.id,
     teamId: record.teamId,
-    workspaceId: record.workspaceId,
+    workspaceId: WorkspaceId.fromStore(record.workspaceId),
     version: record.number,
     mode: record.mode,
-    lead: { agentId: record.lead.agentId, agentVersionId: record.lead.agentVersionId },
+    lead: {
+      agentId: AgentId.fromStore(record.lead.agentId),
+      agentVersionId: record.lead.agentVersionId,
+    },
     members: record.members.map(({ name, agentId, agentVersionId }) => ({
       name,
-      agentId,
+      agentId: AgentId.fromStore(agentId),
       agentVersionId,
     })),
     createdBy: record.createdBy,
@@ -36,11 +40,11 @@ export function toAgentTeamVersion(record: AgentTeamVersionRecord): AgentTeamVer
 export function toAgentTeamResource(record: AgentTeamRecord): AgentTeamResource {
   return {
     id: record.id,
-    workspaceId: record.workspaceId,
+    workspaceId: WorkspaceId.fromStore(record.workspaceId),
     name: record.name,
     description: record.description,
     latestVersion: record.latestVersion === null ? null : toAgentTeamVersion(record.latestVersion),
-    ownerPrincipalId: record.ownerPrincipalId,
+    ownerPrincipalId: PrincipalId.fromStore(record.ownerPrincipalId),
     createdBy: record.createdBy,
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString(),

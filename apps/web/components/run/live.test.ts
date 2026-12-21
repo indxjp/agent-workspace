@@ -5,6 +5,7 @@
  * No real network runs here: every test hands the module an SDK client over the SDK's own
  * `fetchDouble`, with its event-stream response doubles for the stream.
  */
+import { RunId, SessionId } from '@indx-workspace/contracts';
 import type { RunResource } from '@indx-workspace/contracts/runs';
 import { createClient, type RunEventFrame } from '@indx-workspace/sdk';
 import {
@@ -146,7 +147,7 @@ describe('followRunEvents', () => {
 
 // ── startAgentRun ───────────────────────────────────────────────────────────────────────────────
 
-const SESSION = '77777777-7777-4777-8777-777777777777';
+const SESSION = SessionId.parse('77777777-7777-4777-8777-777777777777');
 const problem = (status: number, code: string, message: string) =>
   jsonResponse(status, { error: { code, message } });
 
@@ -333,15 +334,15 @@ describe('a follow-up message resumes its session through the same route', () =>
     const { client, calls } = clientFor(() => {
       attempt += 1;
       return attempt === 1
-        ? accepted({ sessionId: 'session-1' })
+        ? accepted({ sessionId: SESSION })
         : problem(422, 'model_connection_unresolved', 'no workspace default is configured.');
     });
 
     await expect(
-      startAgentRunForSession('agent-1', 'second', null, 'session-1', 'project-1', client),
-    ).resolves.toMatchObject({ kind: 'started', sessionId: 'session-1' });
+      startAgentRunForSession('agent-1', 'second', null, SESSION, 'project-1', client),
+    ).resolves.toMatchObject({ kind: 'started', sessionId: SESSION });
     await expect(
-      startAgentRunForSession('agent-1', 'third', null, 'session-1', 'project-1', client),
+      startAgentRunForSession('agent-1', 'third', null, SESSION, 'project-1', client),
     ).resolves.toEqual({
       kind: 'rejected',
       status: 422,
@@ -352,16 +353,16 @@ describe('a follow-up message resumes its session through the same route', () =>
       '/api/agents/agent-1/runs',
       '/api/agents/agent-1/runs',
     ]);
-    expect(calls[0]?.json).toMatchObject({ prompt: 'second', sessionId: 'session-1' });
+    expect(calls[0]?.json).toMatchObject({ prompt: 'second', sessionId: SESSION });
     expect(calls[0]?.json).not.toHaveProperty('attachments');
   });
 
   // @story US-STO-11
   it('[US-STO-11][unit][chat] sends the files attached in the session with the follow-up', async () => {
-    const { client, calls } = clientFor(() => accepted({ sessionId: 'session-1' }));
-    await startAgentRunForSession('agent-1', 'read it', null, 'session-1', null, client, ['f1']);
+    const { client, calls } = clientFor(() => accepted({ sessionId: SESSION }));
+    await startAgentRunForSession('agent-1', 'read it', null, SESSION, null, client, ['f1']);
     expect(calls[0]?.json).toMatchObject({
-      sessionId: 'session-1',
+      sessionId: SESSION,
       attachments: [{ fileId: 'f1' }],
     });
   });
@@ -406,7 +407,7 @@ describe('a run pinned to a version', () => {
 // ── decideRunApproval (#1490) ───────────────────────────────────────────────────────────────────
 
 describe('decideRunApproval', () => {
-  const CONTINUATION = '88888888-8888-4888-8888-888888888888';
+  const CONTINUATION = RunId.parse('88888888-8888-4888-8888-888888888888');
 
   it('posts the decision and names the continuation run the 202 started', async () => {
     const { client, calls } = clientFor(() => accepted({ id: CONTINUATION }));

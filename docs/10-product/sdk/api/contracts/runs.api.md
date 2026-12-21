@@ -18,12 +18,12 @@ export type InterruptRunResponse = z.infer<typeof InterruptRunResponseSchema>;
 // @public
 export const InterruptRunResponseSchema: z.ZodReadonly<z.ZodObject<{
     run: z.ZodReadonly<z.ZodObject<{
-        id: z.ZodString;
-        workspaceId: z.ZodString;
-        agentId: z.ZodString;
+        id: z.core.$ZodBranded<z.ZodString, "RunId", "out">;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
+        agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
         projectId: z.ZodNullable<z.ZodString>;
         initiatingUserId: z.ZodNullable<z.ZodString>;
-        sessionId: z.ZodString;
+        sessionId: z.core.$ZodBranded<z.ZodString, "SessionId", "out">;
         agentVersion: z.ZodNullable<z.ZodNumber>;
         status: z.ZodEnum<{
             completed: "completed";
@@ -85,7 +85,7 @@ export const InterruptRunResponseSchema: z.ZodReadonly<z.ZodObject<{
             partial: "partial";
         }>;
         accountingError: z.ZodNullable<z.ZodString>;
-        parentRunId: z.ZodNullable<z.ZodString>;
+        parentRunId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "RunId", "out">>;
     }, z.core.$strict>>;
 }, z.core.$strict>>;
 
@@ -268,12 +268,12 @@ export type RunApprovalResponse = z.infer<typeof RunApprovalResponseSchema>;
 // @public
 export const RunApprovalResponseSchema: z.ZodReadonly<z.ZodObject<{
     run: z.ZodReadonly<z.ZodObject<{
-        id: z.ZodString;
-        workspaceId: z.ZodString;
-        agentId: z.ZodString;
+        id: z.core.$ZodBranded<z.ZodString, "RunId", "out">;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
+        agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
         projectId: z.ZodNullable<z.ZodString>;
         initiatingUserId: z.ZodNullable<z.ZodString>;
-        sessionId: z.ZodString;
+        sessionId: z.core.$ZodBranded<z.ZodString, "SessionId", "out">;
         agentVersion: z.ZodNullable<z.ZodNumber>;
         status: z.ZodEnum<{
             completed: "completed";
@@ -335,7 +335,7 @@ export const RunApprovalResponseSchema: z.ZodReadonly<z.ZodObject<{
             partial: "partial";
         }>;
         accountingError: z.ZodNullable<z.ZodString>;
-        parentRunId: z.ZodNullable<z.ZodString>;
+        parentRunId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "RunId", "out">>;
     }, z.core.$strict>>;
     events: z.ZodString;
 }, z.core.$strict>>;
@@ -360,12 +360,12 @@ export type RunDetailResponse = z.infer<typeof RunDetailResponseSchema>;
 export const RunDetailResponseSchema: z.ZodReadonly<z.ZodObject<{
     run: z.ZodReadonly<z.ZodObject<{
         children: z.ZodExactOptional<z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
-            id: z.ZodString;
-            workspaceId: z.ZodString;
-            agentId: z.ZodString;
+            id: z.core.$ZodBranded<z.ZodString, "RunId", "out">;
+            workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
+            agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
             projectId: z.ZodNullable<z.ZodString>;
             initiatingUserId: z.ZodNullable<z.ZodString>;
-            sessionId: z.ZodString;
+            sessionId: z.core.$ZodBranded<z.ZodString, "SessionId", "out">;
             agentVersion: z.ZodNullable<z.ZodNumber>;
             status: z.ZodEnum<{
                 completed: "completed";
@@ -427,18 +427,18 @@ export const RunDetailResponseSchema: z.ZodReadonly<z.ZodObject<{
                 partial: "partial";
             }>;
             accountingError: z.ZodNullable<z.ZodString>;
-            parentRunId: z.ZodNullable<z.ZodString>;
+            parentRunId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "RunId", "out">>;
         }, z.core.$strict>>>>>;
         treeCost: z.ZodExactOptional<z.ZodReadonly<z.ZodObject<{
             amount: z.ZodString;
             currency: z.ZodString;
         }, z.core.$strict>>>;
-        id: z.ZodString;
-        workspaceId: z.ZodString;
-        agentId: z.ZodString;
+        id: z.core.$ZodBranded<z.ZodString, "RunId", "out">;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
+        agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
         projectId: z.ZodNullable<z.ZodString>;
         initiatingUserId: z.ZodNullable<z.ZodString>;
-        sessionId: z.ZodString;
+        sessionId: z.core.$ZodBranded<z.ZodString, "SessionId", "out">;
         agentVersion: z.ZodNullable<z.ZodNumber>;
         status: z.ZodEnum<{
             completed: "completed";
@@ -500,19 +500,19 @@ export const RunDetailResponseSchema: z.ZodReadonly<z.ZodObject<{
             partial: "partial";
         }>;
         accountingError: z.ZodNullable<z.ZodString>;
-        parentRunId: z.ZodNullable<z.ZodString>;
+        parentRunId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "RunId", "out">>;
     }, z.core.$strict>>;
 }, z.core.$strict>>;
 
 // @public
 export const RunDetailSchema: z.ZodReadonly<z.ZodObject<{
     children: z.ZodExactOptional<z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
-        id: z.ZodString;
-        workspaceId: z.ZodString;
-        agentId: z.ZodString;
+        id: z.core.$ZodBranded<z.ZodString, "RunId", "out">;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
+        agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
         projectId: z.ZodNullable<z.ZodString>;
         initiatingUserId: z.ZodNullable<z.ZodString>;
-        sessionId: z.ZodString;
+        sessionId: z.core.$ZodBranded<z.ZodString, "SessionId", "out">;
         agentVersion: z.ZodNullable<z.ZodNumber>;
         status: z.ZodEnum<{
             completed: "completed";
@@ -574,18 +574,18 @@ export const RunDetailSchema: z.ZodReadonly<z.ZodObject<{
             partial: "partial";
         }>;
         accountingError: z.ZodNullable<z.ZodString>;
-        parentRunId: z.ZodNullable<z.ZodString>;
+        parentRunId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "RunId", "out">>;
     }, z.core.$strict>>>>>;
     treeCost: z.ZodExactOptional<z.ZodReadonly<z.ZodObject<{
         amount: z.ZodString;
         currency: z.ZodString;
     }, z.core.$strict>>>;
-    id: z.ZodString;
-    workspaceId: z.ZodString;
-    agentId: z.ZodString;
+    id: z.core.$ZodBranded<z.ZodString, "RunId", "out">;
+    workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
+    agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
     projectId: z.ZodNullable<z.ZodString>;
     initiatingUserId: z.ZodNullable<z.ZodString>;
-    sessionId: z.ZodString;
+    sessionId: z.core.$ZodBranded<z.ZodString, "SessionId", "out">;
     agentVersion: z.ZodNullable<z.ZodNumber>;
     status: z.ZodEnum<{
         completed: "completed";
@@ -647,7 +647,7 @@ export const RunDetailSchema: z.ZodReadonly<z.ZodObject<{
         partial: "partial";
     }>;
     accountingError: z.ZodNullable<z.ZodString>;
-    parentRunId: z.ZodNullable<z.ZodString>;
+    parentRunId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "RunId", "out">>;
 }, z.core.$strict>>;
 
 // @public
@@ -688,12 +688,12 @@ export type RunListResponse = z.infer<typeof RunListResponseSchema>;
 // @public
 export const RunListResponseSchema: z.ZodReadonly<z.ZodObject<{
     runs: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
-        id: z.ZodString;
-        workspaceId: z.ZodString;
-        agentId: z.ZodString;
+        id: z.core.$ZodBranded<z.ZodString, "RunId", "out">;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
+        agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
         projectId: z.ZodNullable<z.ZodString>;
         initiatingUserId: z.ZodNullable<z.ZodString>;
-        sessionId: z.ZodString;
+        sessionId: z.core.$ZodBranded<z.ZodString, "SessionId", "out">;
         agentVersion: z.ZodNullable<z.ZodNumber>;
         status: z.ZodEnum<{
             completed: "completed";
@@ -755,7 +755,7 @@ export const RunListResponseSchema: z.ZodReadonly<z.ZodObject<{
             partial: "partial";
         }>;
         accountingError: z.ZodNullable<z.ZodString>;
-        parentRunId: z.ZodNullable<z.ZodString>;
+        parentRunId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "RunId", "out">>;
     }, z.core.$strict>>>>;
     nextCursor: z.ZodNullable<z.ZodString>;
 }, z.core.$strict>>;
@@ -777,12 +777,12 @@ export type RunResource = z.infer<typeof RunResourceSchema>;
 
 // @public
 export const RunResourceSchema: z.ZodReadonly<z.ZodObject<{
-    id: z.ZodString;
-    workspaceId: z.ZodString;
-    agentId: z.ZodString;
+    id: z.core.$ZodBranded<z.ZodString, "RunId", "out">;
+    workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
+    agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
     projectId: z.ZodNullable<z.ZodString>;
     initiatingUserId: z.ZodNullable<z.ZodString>;
-    sessionId: z.ZodString;
+    sessionId: z.core.$ZodBranded<z.ZodString, "SessionId", "out">;
     agentVersion: z.ZodNullable<z.ZodNumber>;
     status: z.ZodEnum<{
         completed: "completed";
@@ -844,18 +844,18 @@ export const RunResourceSchema: z.ZodReadonly<z.ZodObject<{
         partial: "partial";
     }>;
     accountingError: z.ZodNullable<z.ZodString>;
-    parentRunId: z.ZodNullable<z.ZodString>;
+    parentRunId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "RunId", "out">>;
 }, z.core.$strict>>;
 
 // @public
 export const RunResponseSchema: z.ZodReadonly<z.ZodObject<{
     run: z.ZodReadonly<z.ZodObject<{
-        id: z.ZodString;
-        workspaceId: z.ZodString;
-        agentId: z.ZodString;
+        id: z.core.$ZodBranded<z.ZodString, "RunId", "out">;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
+        agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
         projectId: z.ZodNullable<z.ZodString>;
         initiatingUserId: z.ZodNullable<z.ZodString>;
-        sessionId: z.ZodString;
+        sessionId: z.core.$ZodBranded<z.ZodString, "SessionId", "out">;
         agentVersion: z.ZodNullable<z.ZodNumber>;
         status: z.ZodEnum<{
             completed: "completed";
@@ -917,7 +917,7 @@ export const RunResponseSchema: z.ZodReadonly<z.ZodObject<{
             partial: "partial";
         }>;
         accountingError: z.ZodNullable<z.ZodString>;
-        parentRunId: z.ZodNullable<z.ZodString>;
+        parentRunId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "RunId", "out">>;
     }, z.core.$strict>>;
 }, z.core.$strict>>;
 
@@ -980,12 +980,12 @@ export type StartRunResponse = z.infer<typeof StartRunResponseSchema>;
 // @public
 export const StartRunResponseSchema: z.ZodReadonly<z.ZodObject<{
     run: z.ZodReadonly<z.ZodObject<{
-        id: z.ZodString;
-        workspaceId: z.ZodString;
-        agentId: z.ZodString;
+        id: z.core.$ZodBranded<z.ZodString, "RunId", "out">;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
+        agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
         projectId: z.ZodNullable<z.ZodString>;
         initiatingUserId: z.ZodNullable<z.ZodString>;
-        sessionId: z.ZodString;
+        sessionId: z.core.$ZodBranded<z.ZodString, "SessionId", "out">;
         agentVersion: z.ZodNullable<z.ZodNumber>;
         status: z.ZodEnum<{
             completed: "completed";
@@ -1047,7 +1047,7 @@ export const StartRunResponseSchema: z.ZodReadonly<z.ZodObject<{
             partial: "partial";
         }>;
         accountingError: z.ZodNullable<z.ZodString>;
-        parentRunId: z.ZodNullable<z.ZodString>;
+        parentRunId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "RunId", "out">>;
     }, z.core.$strict>>;
     events: z.ZodString;
 }, z.core.$strict>>;

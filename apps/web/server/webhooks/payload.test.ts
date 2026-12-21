@@ -1,3 +1,4 @@
+import { WorkspaceId } from '@indx-workspace/contracts';
 import { WebhookEventSchema } from '@indx-workspace/contracts/webhooks';
 import { describe, expect, it } from 'vitest';
 
@@ -72,7 +73,7 @@ describe('toWebhookEvent (ADR-SDK-18-N3-250 D3)', () => {
     });
     expect(
       toWebhookEvent(
-        finishedRun({ workspaceId: '66666666-6666-4666-8666-666666666666' }),
+        finishedRun({ workspaceId: WorkspaceId.parse('66666666-6666-4666-8666-666666666666') }),
         delivery,
       ),
     ).toEqual({ ok: false, reason: 'run_mismatch' });

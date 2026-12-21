@@ -53,9 +53,9 @@ export type AuditEventListResponse = z.infer<typeof AuditEventListResponseSchema
 export const AuditEventListResponseSchema: z.ZodReadonly<z.ZodObject<{
     events: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
         id: z.ZodString;
-        workspaceId: z.ZodString;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         actorUserId: z.ZodNullable<z.ZodString>;
-        actorPrincipalId: z.ZodNullable<z.ZodString>;
+        actorPrincipalId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">>;
         actorLabel: z.ZodString;
         action: z.ZodEnum<{
             "user-created": "user-created";
@@ -114,9 +114,9 @@ export const AuditEventListResponseSchema: z.ZodReadonly<z.ZodObject<{
 // @public
 export const AuditEventSchema: z.ZodReadonly<z.ZodObject<{
     id: z.ZodString;
-    workspaceId: z.ZodString;
+    workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
     actorUserId: z.ZodNullable<z.ZodString>;
-    actorPrincipalId: z.ZodNullable<z.ZodString>;
+    actorPrincipalId: z.ZodNullable<z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">>;
     actorLabel: z.ZodString;
     action: z.ZodEnum<{
         "user-created": "user-created";
@@ -188,9 +188,9 @@ export type RunTelemetryListResponse = z.infer<typeof RunTelemetryListResponseSc
 // @public
 export const RunTelemetryListResponseSchema: z.ZodReadonly<z.ZodObject<{
     runs: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
-        runId: z.ZodString;
-        workspaceId: z.ZodString;
-        agentId: z.ZodString;
+        runId: z.core.$ZodBranded<z.ZodString, "RunId", "out">;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
+        agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
         status: z.ZodEnum<{
             completed: "completed";
             failed: "failed";
@@ -206,9 +206,9 @@ export const RunTelemetryListResponseSchema: z.ZodReadonly<z.ZodObject<{
 
 // @public
 export const RunTelemetrySchema: z.ZodReadonly<z.ZodObject<{
-    runId: z.ZodString;
-    workspaceId: z.ZodString;
-    agentId: z.ZodString;
+    runId: z.core.$ZodBranded<z.ZodString, "RunId", "out">;
+    workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
+    agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
     status: z.ZodEnum<{
         completed: "completed";
         failed: "failed";

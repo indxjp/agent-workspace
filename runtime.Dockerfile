@@ -216,7 +216,8 @@ ARG ENGINE
 ARG ENGINE_VERSION
 # No npm and no corepack (see the header): npm, npx, corepack and Yarn are deleted, and `apt-get
 # upgrade` applies the Debian security fixes published since the pinned base was built.
-RUN apt-get update \
+# `--error-on=any`: an unreachable mirror fails the build instead of upgrading nothing silently.
+RUN apt-get update --error-on=any \
     && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && rm -rf /usr/local/lib/node_modules /opt/yarn-v* /root/.npm /root/.cache \

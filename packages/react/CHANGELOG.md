@@ -3,6 +3,16 @@
 One heading per release, newest first. Released in lock-step with `@indx-workspace/contracts` and
 `@indx-workspace/sdk`, with the same version; the deprecation rule is theirs.
 
+## 0.6.14 — unreleased
+
+### Added
+
+- `<ResultChart chart structured locale />` (ADR-0168): one chart a surface declares in
+  `resultCharts`, drawn from a run's typed output as inline SVG, with the same rows as a visually
+  hidden data table for screen readers and a bilingual sentence when the output does not fit.
+  `resultChartGeometry(points)` is its scale. Colours follow the `--accent`, `--muted`, `--border`
+  and `--surface` custom properties when the page sets them, else the text colour.
+
 ## 0.6.13 — unreleased
 
 ### Added

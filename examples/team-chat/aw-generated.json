@@ -52,7 +52,7 @@
       "edits": [
         {
           "path": "package.json",
-          "added": "{\"dependencies\":{\"@indx-workspace/app\":\"0.6.12\"}}"
+          "added": "{\"dependencies\":{\"@indx-workspace/app\":\"0.6.14\"}}"
         },
         {
           "path": "package.json",
@@ -80,11 +80,11 @@
         },
         {
           "path": "package.json",
-          "added": "{\"dependencies\":{\"@indx-workspace/contracts\":\"0.6.12\"}}"
+          "added": "{\"dependencies\":{\"@indx-workspace/contracts\":\"0.6.14\"}}"
         },
         {
           "path": "package.json",
-          "added": "{\"dependencies\":{\"@indx-workspace/react\":\"0.6.12\"}}"
+          "added": "{\"dependencies\":{\"@indx-workspace/react\":\"0.6.14\"}}"
         },
         {
           "path": "package.json",
@@ -129,8 +129,8 @@
         "AGENTS.md": "9421498264f90a0343a846593c06389d793c543ab9d4d2617556530d384bff54",
         "agent-workspace.yaml": "1da4faada0c02ad11a51f4ab38f135dd6c62ced5546c61b97bccea6b10c41504",
         "agents/assistant.ts": "989659dcfefc4a42f2f53b0e7e883fa0970301b5af8ea4b16fefada37d12a567",
-        "package.json": "ffa969e67f282067680196ed21b4743cb5bbe402a00d60ddef927be2fbed5487",
-        "pnpm-workspace.yaml": "bade773569e920bdaef07454c04afdb3459b96ba5682ad294ce3c549af183682",
+        "package.json": "52fabf1a3a8fa7aef73d2b4b3bab5b42006fed14628a40d21af30af770a64d81",
+        "pnpm-workspace.yaml": "2589e544e3866654aa7a952a963aea68309530c435f5656cb5e005166e66f35d",
         "surfaces/main.ts": "cedaa483e1dabb6dba1117d60f671c4e36a7063e9cb023404ea8254b544ceb48"
       },
       "edits": []

@@ -39,7 +39,7 @@ The ratings a visitor may give one run's answer (C19; ADR-0108 SD10, issue #537)
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `runId` | `string` | Yes |  |
+| `runId` | `string & z.core.$brand<"RunId">` | Yes |  |
 | `rating` | `"up" \| "down"` | Yes |  |
 | `comment` | `null \| string` | Yes |  |
 | `input` | `null \| string` | Yes |  |
@@ -54,7 +54,7 @@ One rating of a run of the agent (issue #620), with what an evaluation case need
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `runId` | `string` | Yes |  |
+| `runId` | `string & z.core.$brand<"RunId">` | Yes |  |
 | `rating` | `"up" \| "down"` | Yes |  |
 | `comment` | `null \| string` | Yes |  |
 | `input` | `null \| string` | Yes |  |

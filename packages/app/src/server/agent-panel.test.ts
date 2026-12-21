@@ -1,4 +1,10 @@
-import { ApiProblemSchema } from '@indx-workspace/contracts';
+import {
+  AgentId,
+  ApiProblemSchema,
+  RunId,
+  SessionId,
+  WorkspaceId,
+} from '@indx-workspace/contracts';
 import type { RunResource } from '@indx-workspace/contracts/runs';
 import type { MembershipRoleName } from '@indx-workspace/contracts/team';
 import {
@@ -78,8 +84,8 @@ function signIn(role: MembershipRoleName): { token: string; person: Person } {
 
 function newRun(overrides: Partial<RunResource>): RunResource {
   const created = fixtures.run({
-    id: crypto.randomUUID(),
-    workspaceId: FAKE_WORKSPACE_ID,
+    id: RunId.parse(crypto.randomUUID()),
+    workspaceId: WorkspaceId.parse(FAKE_WORKSPACE_ID),
     ...overrides,
   });
   runs.set(created.id, created);
@@ -113,8 +119,8 @@ function platformRoute(request: RecordedRequest): Response {
       return problemOfPlatform(409, 'session_not_usable');
     }
     const started = newRun({
-      agentId: start[1] ?? '',
-      sessionId: body.sessionId ?? crypto.randomUUID(),
+      agentId: AgentId.parse(start[1]),
+      sessionId: SessionId.parse(body.sessionId ?? crypto.randomUUID()),
     });
     return jsonResponse(202, { run: started, events: `/api/runs/${started.id}/events` });
   }
@@ -454,7 +460,7 @@ describe('agentPanelRoutes GET …/runs/:runId', () => {
     const id = await seed(who);
     const other = await seed(who);
     const runId = await pausedRunOf(token, other);
-    const foreign = newRun({ sessionId: crypto.randomUUID() });
+    const foreign = newRun({ sessionId: SessionId.parse(crypto.randomUUID()) });
     for (const target of [runId, foreign.id, 'x']) {
       expect(await problemOf(await send('GET', ['ticket', id, 'runs', target], { token }))).toEqual(
         { status: 404, code: 'run_not_found' },

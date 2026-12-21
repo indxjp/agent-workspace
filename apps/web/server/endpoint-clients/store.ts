@@ -13,6 +13,7 @@ import type { ApiKeyResource } from '@indx-workspace/contracts/api-keys';
 import type { EndpointClientResource } from '@indx-workspace/contracts/endpoint-clients';
 
 import { mintApiKey, type ResolveRunOwnership } from '../identity';
+import { AgentId, PrincipalId } from '../newtypes';
 import type { EndpointClientsRuntime } from './wiring';
 
 type StoreRoot = Pick<
@@ -25,9 +26,9 @@ function resource(record: EndpointClientRecord): EndpointClientResource {
     id: record.id,
     name: record.name,
     kind: record.kind,
-    agentIds: record.agentIds,
+    agentIds: record.agentIds.map((agentId) => AgentId.fromStore(agentId)),
     toolNames: record.toolNames,
-    actsForPrincipalId: record.actsForPrincipalId,
+    actsForPrincipalId: PrincipalId.fromStore(record.actsForPrincipalId),
     apiKeyIds: record.apiKeyIds,
     redirectUris: record.redirectUris,
     hasClientSecret: record.hasClientSecret,

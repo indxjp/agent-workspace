@@ -95,6 +95,16 @@ export interface SurfaceStrings {
   readonly approvalNotAwaiting: string;
   /** The decision did not reach the server, or its answer could not be read. */
   readonly approvalFailed: string;
+  /** The step bar's accessible name (`StepBar`, #2567). */
+  readonly stepsLabel: string;
+  /** Read out after a finished step or plan item. */
+  readonly stepDone: string;
+  /** Read out on the current step while the agent works on it. */
+  readonly stepRunning: string;
+  /** The plan checklist's heading when the app gives none (`PlanChecklist`). */
+  readonly planHeading: string;
+  /** A source tag's accessible name, naming the source (`SourceTag`). */
+  readonly sourceLabel: (source: string) => string;
 }
 
 const EN: SurfaceStrings = {
@@ -148,6 +158,11 @@ const EN: SurfaceStrings = {
   approvalAlreadyDecided: 'This request has already been decided.',
   approvalNotAwaiting: 'This run is no longer waiting for approval.',
   approvalFailed: 'The decision could not be sent. Try again.',
+  stepsLabel: 'Progress',
+  stepDone: '(done)',
+  stepRunning: 'In progress',
+  planHeading: 'Plan',
+  sourceLabel: (source) => `Source: ${source}`,
 };
 
 const JA: SurfaceStrings = {
@@ -200,6 +215,11 @@ const JA: SurfaceStrings = {
   approvalAlreadyDecided: 'この依頼はすでに判断されています。',
   approvalNotAwaiting: 'この実行はもう承認待ちではありません。',
   approvalFailed: '判断を送信できませんでした。もう一度お試しください。',
+  stepsLabel: '進捗',
+  stepDone: '（完了）',
+  stepRunning: '実行中',
+  planHeading: '計画',
+  sourceLabel: (source) => `出典: ${source}`,
 };
 
 const STRINGS: Readonly<Record<SurfaceLocale, SurfaceStrings>> = { en: EN, ja: JA };

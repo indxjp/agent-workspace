@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { IsoDateTimeSchema } from './identifiers.js';
+import { asAgentId, IsoDateTimeSchema } from './identifiers.js';
 import { MODEL_PROVIDERS, type ModelProvider } from './runs.js';
 
 /** The non-credential settings a model connection can carry; which ones apply is per provider. */
@@ -184,7 +184,7 @@ export const DeleteModelConnectionResponseSchema = z
       .array(
         z
           .object({
-            agentId: z.string().min(1),
+            agentId: asAgentId(z.string().min(1)),
             agentName: z.string(),
           })
           .strict()

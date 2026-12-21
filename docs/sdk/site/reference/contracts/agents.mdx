@@ -215,7 +215,7 @@ The SDK's `PermissionMode`, verbatim from `sdk.d.ts` (R-01 §3, §10). The only 
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `agentId` | `null \| string` | Yes |  |
+| `agentId` | `null \| string & z.core.$brand<"AgentId">` | Yes |  |
 | `version` | `number` | Yes |  |
 | `runId` | `string` | Yes |  |
 
@@ -227,7 +227,7 @@ version and run still say how the row was made.
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `agentId` | `null \| string` | Yes |  |
+| `agentId` | `null \| string & z.core.$brand<"AgentId">` | Yes |  |
 | `version` | `number` | Yes |  |
 | `runId` | `string` | Yes |  |
 
@@ -559,8 +559,8 @@ agentRequestIssueMessages(issues: readonly z.core.$ZodIssue[]): string[]
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | Yes |  |
-| `workspaceId` | `string` | Yes |  |
+| `id` | `string & z.core.$brand<"AgentId">` | Yes |  |
+| `workspaceId` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
 | `name` | `string` | Yes |  |
 | `instructions` | `string` | Yes |  |
 | `modelConnectionId` | `null \| string` | Yes |  |
@@ -568,7 +568,7 @@ agentRequestIssueMessages(issues: readonly z.core.$ZodIssue[]): string[]
 | `runtimeProfileId` | `null \| string` | Yes |  |
 | `permissions` | `AgentPermissions` | Yes |  |
 | `createdBy` | `null \| string` | Yes | Legacy human creator attribution, or `null` when an API-key principal created the row. |
-| `ownerPrincipalId` | `string` | Yes |  |
+| `ownerPrincipalId` | `string & z.core.$brand<"PrincipalId">` | Yes |  |
 | `createdAt` | `string` | Yes |  |
 | `updatedAt` | `string` | Yes |  |
 | `builtin` | `undefined \| "builder"` | No | Present only on a built-in agent: people cannot edit it, only the platform does. |
@@ -623,8 +623,8 @@ ISO-8601 strings.
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | Yes |  |
-| `workspaceId` | `string` | Yes |  |
+| `id` | `string & z.core.$brand<"AgentId">` | Yes |  |
+| `workspaceId` | `string & z.core.$brand<"WorkspaceId">` | Yes |  |
 | `name` | `string` | Yes |  |
 | `instructions` | `string` | Yes |  |
 | `modelConnectionId` | `null \| string` | Yes |  |
@@ -632,7 +632,7 @@ ISO-8601 strings.
 | `runtimeProfileId` | `null \| string` | Yes |  |
 | `permissions` | `AgentPermissions` | Yes |  |
 | `createdBy` | `null \| string` | Yes | Legacy human creator attribution, or `null` when an API-key principal created the row. |
-| `ownerPrincipalId` | `string` | Yes |  |
+| `ownerPrincipalId` | `string & z.core.$brand<"PrincipalId">` | Yes |  |
 | `createdAt` | `string` | Yes |  |
 | `updatedAt` | `string` | Yes |  |
 | `builtin` | `undefined \| "builder"` | No | Present only on a built-in agent: people cannot edit it, only the platform does. |

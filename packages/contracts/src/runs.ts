@@ -2,7 +2,14 @@ import { z } from 'zod';
 
 import { DEMO_RUN_START_PROBLEM_CODES } from './demo.js';
 import { EngineIdSchema } from './engines.js';
-import { IsoDateTimeSchema, UuidSchema } from './identifiers.js';
+import {
+  asAgentId,
+  asRunId,
+  asSessionId,
+  asWorkspaceId,
+  IsoDateTimeSchema,
+  UuidSchema,
+} from './identifiers.js';
 import { IDENTITY_SUBJECT_MAX_LENGTH } from './identity-assertion.js';
 
 /**
@@ -171,13 +178,13 @@ export type RunApprovalCall = z.infer<typeof RunApprovalCallSchema>;
  * detail is the resource plus its tree and nothing that could drift from it.
  */
 const runResourceShape = {
-  id: z.string().min(1),
-  workspaceId: z.string().min(1),
-  agentId: z.string().min(1),
+  id: asRunId(z.string().min(1)),
+  workspaceId: asWorkspaceId(z.string().min(1)),
+  agentId: asAgentId(z.string().min(1)),
   projectId: z.string().nullable(),
   /** Legacy human attribution; `null` for a run started with an API key. */
   initiatingUserId: z.string().nullable(),
-  sessionId: z.string().min(1),
+  sessionId: asSessionId(z.string().min(1)),
   /**
    * The number of the agent version this run's session pins (#612, ADR-0101): the version the run
    * executed, whose definition names the skill revisions it applied. `null` for a legacy session
@@ -231,7 +238,7 @@ const runResourceShape = {
    * acceptance, spec 04 §5.12 "Run trees"), or `null` for a root run. The depth is at most 1, so
    * a run whose `parentRunId` is set has no children.
    */
-  parentRunId: z.string().min(1).nullable(),
+  parentRunId: asRunId(z.string().min(1)).nullable(),
 };
 
 /**

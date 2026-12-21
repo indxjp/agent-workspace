@@ -1,3 +1,4 @@
+import { AgentId } from '@indx-workspace/contracts';
 import { createHash } from 'node:crypto';
 import { rm } from 'node:fs/promises';
 
@@ -76,8 +77,10 @@ function clock(): () => string {
   };
 }
 
-function agentId(index: number): string {
-  return index === 0 ? IDS.agent : `11111111-1111-4111-8111-${String(index).padStart(12, '0')}`;
+function agentId(index: number): AgentId {
+  return index === 0
+    ? IDS.agent
+    : AgentId.parse(`11111111-1111-4111-8111-${String(index).padStart(12, '0')}`);
 }
 
 function isDryRun(body: unknown): boolean {

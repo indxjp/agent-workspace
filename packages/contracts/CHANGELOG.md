@@ -8,6 +8,52 @@ what the policy covers are on the developer site's
 page. `@indx-workspace/contracts`, `@indx-workspace/sdk` and `@indx-workspace/aw` are released
 in lock-step with one version.
 
+## 0.6.14 — unreleased
+
+### Added
+
+- `DEMO_FALLBACK_REASONS` gains `format`, and `demoFallbackReason('output_schema_unsatisfied')`
+  returns it: a demo run whose answer did not satisfy its `outputSchema` (ADR-0143) is shown to the
+  visitor as that answer's fallback, in the visitor's words.
+- `@indx-workspace/contracts/demo-operator`: the record kinds a demo's records stand-in keeps after
+  approval (`DEMO_RECORD_KINDS`: calendar, task, access, booking), their schemas
+  (`DEMO_RECORD_SCHEMAS`) and bilingual samples (`DEMO_RECORD_SAMPLES`), `DemoSeedConnector.recorded`
+  (which write tool records which kind, read back by which read tool), and the stand-in's answer
+  `DemoRecordWriteAnswerSchema` with its codes `demo_record_invalid` and `demo_write_not_recorded`
+  (ADR-0169).
+- `bareToolName(toolName)` and `namesTool(name, toolName)` in `@indx-workspace/contracts/surfaces`: a run's tool name without the engine's prefix (`mcp__<connector>__search_files` is `search_files`), and whether a definition's tool name names a run's tool. `toolResultFor` uses them.
+- `BUILTIN_SKILL_NAMES` lists `office-writer`, so `BuiltinSkillName` and `isBuiltinSkillName` accept
+  it (ADR-0167).
+- `@indx-workspace/contracts/demo-operator`: `DEMO_VERIFICATION_PATH` and `DemoVerificationFillSchema`, the answer of
+  `PUT /api/demo/verification/{workspaceId}` (the workspace and the entries copied into it).
+- `SurfaceDefinitionSchema.resultCharts` (ADR-0168): 1–4 charts a run's result card draws from the
+  run's typed output. `ResultChartSchema` names a `kind` (`bar` or `line`, `RESULT_CHART_KINDS`),
+  the output's array `field`, each row's `label` and `value` keys, and a bilingual `title` and
+  `axes`. `resultChartData(chart, structured)` reads the points, or a `mismatch` reason
+  (`no_field`, `empty`, `too_many_rows` over `RESULT_CHART_POINTS_MAX` rows, or `bad_row`, which
+  includes a value beyond ±`RESULT_CHART_VALUE_MAX`). Exported from
+  `@indx-workspace/contracts/surfaces`.
+- `ApiRoute` takes an optional `description`, which the OpenAPI document publishes as the
+  operation's `description`. The developer site names each HTTP API page after the operation
+  summary, and two summaries broke the docs site build: the long `triggers.fire` summary made a
+  file name longer than 255 bytes (ENAMETOOLONG), and the `?` in the
+  `storage.connections.browse` summary cut its page URL short. Both summaries are now one short
+  line, and the rest of their wording moved to their descriptions.
+
+### Changed
+
+- Response ids are now typed `WorkspaceId` and `RunId` (for example `RunResource.id`,
+  `RunResource.workspaceId`, `parentRunId` and `WorkspaceResource.id`), so the type checker
+  refuses a run id where a workspace id is expected. Each is still a plain string at runtime, and
+  the JSON on the wire does not change. Request fields stay plain `string`, so code that passes an
+  id it holds as a string keeps compiling. To make a branded id yourself, for example in a test
+  fixture, call `WorkspaceId.parse(value)` or `RunId.parse(value)` from
+  `@indx-workspace/contracts`; each checks that the value is a UUID.
+
+### Deprecated
+
+- `@indx-workspace/contracts/storage-settings`: the type `LegacyAreaPrefix` and the function `legacyAreaPrefixes(settings)`, which list where each area kept its objects in the old per-area naming. Nothing reads that naming since 0.6.12 moved every object off it, and neither the server nor `agent-workspace doctor` calls them. They still compile and return the same values; they are removed in the next major release.
+
 ## 0.6.13 — unreleased
 
 ### Added

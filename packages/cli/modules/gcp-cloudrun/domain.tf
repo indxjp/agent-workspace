@@ -4,6 +4,13 @@
 
 locals {
   has_domain = var.domain != ""
+
+  # With iap_pages_only, the paths programs call on web's host. A program cannot sign in to Google in
+  # a browser: the project's apps (AW_URL), API keys, MCP and OAuth clients, and an identity
+  # provider's callback would all be refused. Web authenticates every one of these itself.
+  iap_open_paths = local.iap_enabled && var.iap_pages_only ? [
+    "/api", "/api/*", "/mcp", "/mcp/*", "/.well-known/*", "/oauth/token", "/oauth/revoke",
+  ] : []
 }
 
 # Cross-variable checks: variable validation cannot read another variable before Terraform 1.9.
@@ -12,6 +19,10 @@ resource "terraform_data" "domain_checks" {
     precondition {
       condition     = local.has_domain || (!var.iap && !var.armor)
       error_message = "iap and armor need a load balancer: set domain, or leave both false."
+    }
+    precondition {
+      condition     = var.iap || !var.iap_pages_only
+      error_message = "iap_pages_only says where iap applies: set iap, or leave it false."
     }
   }
 }
@@ -37,6 +48,15 @@ resource "google_compute_region_network_endpoint_group" "web" {
 # Cloud Armor, minimal on purpose: the preconfigured OWASP SQL injection rule set, then allow
 # everything else. Priority 1000 leaves room for operator rules before it; the default rule is
 # always 2147483647.
+#
+# The rule skips requests that carry a body (POST, PUT, PATCH). Those bodies are what people write:
+# chat messages, agent instructions, skills and uploaded files, where SQL is ordinary content, and
+# the rule set refused such text when it mentioned SQL (the store's "sql" template seed in staging,
+# a plain chat question about a query). The server never builds SQL from request text: values
+# go to PostgreSQL as parameters, and the only names it splices in are validated identifiers from
+# the app's own schema. Excluding just the body (`preconfigured_waf_config.exclusion.request_body`)
+# would also keep those requests' URL and headers inspected, but needs provider 8.12; this module
+# pins ~> 6.0. Requests without a body (GET, HEAD, DELETE, OPTIONS) stay fully inspected.
 resource "google_compute_security_policy" "armor" {
   count   = local.has_domain && var.armor ? 1 : 0
   name    = "${var.name}-armor"
@@ -47,10 +67,10 @@ resource "google_compute_security_policy" "armor" {
     priority = 1000
     match {
       expr {
-        expression = "evaluatePreconfiguredWaf('sqli-v33-stable', {'sensitivity': 1})"
+        expression = "request.method != 'POST' && request.method != 'PUT' && request.method != 'PATCH' && evaluatePreconfiguredWaf('sqli-v33-stable', {'sensitivity': 1})"
       }
     }
-    description = "OWASP: SQL injection"
+    description = "OWASP: SQL injection, requests without a body"
   }
 
   rule {
@@ -88,6 +108,20 @@ resource "google_compute_backend_service" "web" {
   }
 }
 
+# The same web service without IAP, for local.iap_open_paths only. Cloud Armor still applies.
+resource "google_compute_backend_service" "web_open" {
+  count                 = length(local.iap_open_paths) > 0 ? 1 : 0
+  name                  = "${var.name}-web-open"
+  project               = var.project_id
+  load_balancing_scheme = "EXTERNAL_MANAGED"
+  protocol              = "HTTPS"
+  security_policy       = var.armor ? google_compute_security_policy.armor[0].id : null
+
+  backend {
+    group = google_compute_region_network_endpoint_group.web[0].id
+  }
+}
+
 resource "google_compute_managed_ssl_certificate" "web" {
   count   = local.has_domain ? 1 : 0
   name    = "${var.name}-web"
@@ -102,6 +136,27 @@ resource "google_compute_url_map" "web" {
   name            = "${var.name}-web"
   project         = var.project_id
   default_service = google_compute_backend_service.web[0].id
+
+  # Web's own host, only when some of its paths stay outside IAP.
+  dynamic "host_rule" {
+    for_each = google_compute_backend_service.web_open
+    content {
+      hosts        = [var.domain]
+      path_matcher = "web"
+    }
+  }
+
+  dynamic "path_matcher" {
+    for_each = google_compute_backend_service.web_open
+    content {
+      name            = "web"
+      default_service = google_compute_backend_service.web[0].id
+      path_rule {
+        paths   = local.iap_open_paths
+        service = path_matcher.value.id
+      }
+    }
+  }
 
   # One host per app (apps.tf); anything else goes to web.
   dynamic "host_rule" {

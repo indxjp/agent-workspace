@@ -49,30 +49,30 @@ export type AgentTeamListResponse = z.infer<typeof AgentTeamListResponseSchema>;
 export const AgentTeamListResponseSchema: z.ZodReadonly<z.ZodObject<{
     items: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
         id: z.ZodString;
-        workspaceId: z.ZodString;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         name: z.ZodString;
         description: z.ZodNullable<z.ZodString>;
         latestVersion: z.ZodNullable<z.ZodReadonly<z.ZodObject<{
             id: z.ZodString;
             teamId: z.ZodString;
-            workspaceId: z.ZodString;
+            workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
             version: z.ZodNumber;
             mode: z.ZodEnum<{
                 handoff: "handoff";
             }>;
             lead: z.ZodReadonly<z.ZodObject<{
-                agentId: z.ZodString;
+                agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
                 agentVersionId: z.ZodString;
             }, z.core.$strict>>;
             members: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
                 name: z.ZodString;
-                agentId: z.ZodString;
+                agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
                 agentVersionId: z.ZodString;
             }, z.core.$strict>>>>;
             createdBy: z.ZodNullable<z.ZodString>;
             createdAt: z.ZodISODateTime;
         }, z.core.$strict>>>;
-        ownerPrincipalId: z.ZodString;
+        ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
         createdBy: z.ZodNullable<z.ZodString>;
         createdAt: z.ZodISODateTime;
         updatedAt: z.ZodISODateTime;
@@ -96,7 +96,7 @@ export const AgentTeamMemberRequestSchema: z.ZodReadonly<z.ZodObject<{
 // @public
 export const AgentTeamMemberSchema: z.ZodReadonly<z.ZodObject<{
     name: z.ZodString;
-    agentId: z.ZodString;
+    agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
     agentVersionId: z.ZodString;
 }, z.core.$strict>>;
 
@@ -129,30 +129,30 @@ export type AgentTeamResource = z.infer<typeof AgentTeamResourceSchema>;
 // @public
 export const AgentTeamResourceSchema: z.ZodReadonly<z.ZodObject<{
     id: z.ZodString;
-    workspaceId: z.ZodString;
+    workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
     name: z.ZodString;
     description: z.ZodNullable<z.ZodString>;
     latestVersion: z.ZodNullable<z.ZodReadonly<z.ZodObject<{
         id: z.ZodString;
         teamId: z.ZodString;
-        workspaceId: z.ZodString;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         version: z.ZodNumber;
         mode: z.ZodEnum<{
             handoff: "handoff";
         }>;
         lead: z.ZodReadonly<z.ZodObject<{
-            agentId: z.ZodString;
+            agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
             agentVersionId: z.ZodString;
         }, z.core.$strict>>;
         members: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
             name: z.ZodString;
-            agentId: z.ZodString;
+            agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
             agentVersionId: z.ZodString;
         }, z.core.$strict>>>>;
         createdBy: z.ZodNullable<z.ZodString>;
         createdAt: z.ZodISODateTime;
     }, z.core.$strict>>>;
-    ownerPrincipalId: z.ZodString;
+    ownerPrincipalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
     createdBy: z.ZodNullable<z.ZodString>;
     createdAt: z.ZodISODateTime;
     updatedAt: z.ZodISODateTime;
@@ -172,18 +172,18 @@ export const AgentTeamVersionListResponseSchema: z.ZodReadonly<z.ZodObject<{
     items: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
         id: z.ZodString;
         teamId: z.ZodString;
-        workspaceId: z.ZodString;
+        workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
         version: z.ZodNumber;
         mode: z.ZodEnum<{
             handoff: "handoff";
         }>;
         lead: z.ZodReadonly<z.ZodObject<{
-            agentId: z.ZodString;
+            agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
             agentVersionId: z.ZodString;
         }, z.core.$strict>>;
         members: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
             name: z.ZodString;
-            agentId: z.ZodString;
+            agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
             agentVersionId: z.ZodString;
         }, z.core.$strict>>>>;
         createdBy: z.ZodNullable<z.ZodString>;
@@ -196,18 +196,18 @@ export const AgentTeamVersionListResponseSchema: z.ZodReadonly<z.ZodObject<{
 export const AgentTeamVersionSchema: z.ZodReadonly<z.ZodObject<{
     id: z.ZodString;
     teamId: z.ZodString;
-    workspaceId: z.ZodString;
+    workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
     version: z.ZodNumber;
     mode: z.ZodEnum<{
         handoff: "handoff";
     }>;
     lead: z.ZodReadonly<z.ZodObject<{
-        agentId: z.ZodString;
+        agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
         agentVersionId: z.ZodString;
     }, z.core.$strict>>;
     members: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
         name: z.ZodString;
-        agentId: z.ZodString;
+        agentId: z.core.$ZodBranded<z.ZodString, "AgentId", "out">;
         agentVersionId: z.ZodString;
     }, z.core.$strict>>>>;
     createdBy: z.ZodNullable<z.ZodString>;

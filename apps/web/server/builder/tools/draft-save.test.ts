@@ -1,3 +1,4 @@
+import { AgentId } from '@indx-workspace/contracts';
 import crypto from 'node:crypto';
 
 import { canonicalCall } from '@indx-workspace/contracts/agents';
@@ -322,7 +323,7 @@ describe('draft_save replay and answered ids', () => {
 
   it('answers the ids the store answered, not anything the arguments say', async () => {
     const approval = new MemoryApproval();
-    const answered = { ok: true as const, agentId: crypto.randomUUID(), version: 7 };
+    const answered = { ok: true as const, agentId: AgentId.parse(crypto.randomUUID()), version: 7 };
     const store: AgentStorePort = {
       localVersion: () => Promise.resolve(null),
       creationsSince: () => Promise.resolve(0),

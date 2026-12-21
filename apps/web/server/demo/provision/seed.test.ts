@@ -9,9 +9,11 @@ import {
   DemoTemplateSeedSchema,
   type DemoTemplateSeed,
 } from '@indx-workspace/contracts/demo-operator';
+import { needsApproval } from '@indx-workspace/contracts/agents';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { buildSeed, liveEntries } from '../../../../../tests/store/seed/build.ts';
+import { approvalGatesForRun } from '../../compose/run-request-approval-gates';
 import { checkSeed, DemoSeedRefusal, templateOwnerEmail } from './seed';
 import type { DemoSandbox } from './ports';
 import type { DemoTemplatesWorld } from './templates.contract';
@@ -20,6 +22,7 @@ import {
   openPostgresTemplatesWorld,
 } from './templates.world.test-support';
 import { isTemplateOwnerEmail } from './template-owner';
+import { readRecordsServerState } from './records-server';
 
 const NOW = new Date('2026-11-16T09:00:00.000Z');
 const encode = (text: string): string => Buffer.from(text, 'utf8').toString('base64');
@@ -181,6 +184,36 @@ function describeSeeding(
       expect(policy.limits).toEqual({ maxTurns: 12, maxBudgetUsd: 0.6 });
     });
 
+    it('stores an approval gate by the connector id, so a rename after seeding keeps the write waiting (#2439)', async () => {
+      const world = await make();
+      const entry = world.entry('agent');
+      const base = seedOf();
+      const policy = base.definition.policy;
+      if (!('tools' in policy)) throw new Error('the seed policy is not on the Claude arm');
+      await seed(world, entry, {
+        ...base,
+        definition: {
+          ...base.definition,
+          policy: { ...policy, requireApproval: ['mcp__crm__contact_update'] },
+        },
+      });
+      const id = (await world.templateId(entry)) ?? '';
+      const [agent] = await world.agents(id);
+      const [crm] = await world.connectors(id);
+      const stored = agent?.policy;
+      if (stored === undefined || stored === null || !('tools' in stored))
+        throw new Error('no policy');
+      expect(stored.requireApproval).toEqual([`mcp__connector-${crm?.id}__contact_update`]);
+      // The template's connector renamed after seeding: a run keys it by its new name.
+      const renamed = 'crm-renamed';
+      const gates = approvalGatesForRun(stored.requireApproval ?? [], {
+        mcpServers: { [renamed]: { type: 'http', url: 'https://crm.example.test/mcp' } },
+        connectorNames: { [renamed]: renamed },
+        connectorKeys: { [crm?.id ?? '']: renamed },
+      });
+      expect(needsApproval(gates, `mcp__${renamed}__contact_update`)).toBe(true);
+    });
+
     it('makes a folder the agent is granted that no sample file is under, empty, and a copy gets it too', async () => {
       const world = await make();
       const entry = world.entry('scratch');
@@ -294,6 +327,39 @@ function describeSeeding(
       expect(JSON.stringify(crm.args)).toContain(DEMO_SEND_RESULT.en);
     });
 
+    it('carries the writes a seed records into the copy: a records stand-in that keeps them (ADR-0169)', async () => {
+      const world = await make();
+      const entry = world.entry('recorded');
+      const base = seedOf();
+      await seed(world, entry, {
+        ...base,
+        connectors: [
+          {
+            name: 'crm',
+            reads: ['contact_list', 'contact_get', 'task_list'],
+            writes: ['contact_update', 'task_create'],
+            recorded: [{ write: 'task_create', kind: 'task', read: 'task_list' }],
+          },
+        ],
+      });
+      const guest = await world.newGuest();
+      await world.templates.copyInto({
+        entry,
+        workspaceId: guest.workspaceId,
+        guestUserId: guest.userId,
+        limits: { maxTurns: 5, maxBudgetUsd: 0.2 },
+        now: NOW,
+      });
+      const [crm] = await world.connectors(guest.workspaceId);
+      if (crm === undefined || crm.transport !== 'stdio') throw new Error('no stand-in');
+      const state = readRecordsServerState(crm);
+      expect(state?.recorded).toEqual([{ write: 'task_create', kind: 'task', read: 'task_list' }]);
+      expect(state?.writes).toEqual(['contact_update', 'task_create']);
+      // The read the write answers with is offered with no sample record of its own.
+      expect(state?.reads['task_list']).toEqual([]);
+      expect(state?.written).toEqual([]);
+    });
+
     it('makes each skill the definition names, assigns them to the agent, and a copy gets them', async () => {
       const world = await make();
       const entry = world.entry('skills');
@@ -380,6 +446,39 @@ function describeSeeding(
       const entries = (await world.operations.report()).templates.map((report) => report.entry);
       expect(entries).toContain(mine);
       expect(entries).not.toContain(squat);
+    });
+
+    it('holds a template exactly when the report lists it with an agent, asked one entry at a time (#2537)', async () => {
+      const world = await make();
+      const whole = world.entry('holds-whole');
+      const half = world.entry('holds-half');
+      const bare = world.entry('holds-bare');
+      const squat = world.entry('holds-squat');
+      const unknown = world.entry('holds-unknown');
+      const draft = {
+        agent: { name: 'x', instructions: 'x', maxTurns: null, maxBudgetUsd: null },
+        files: [],
+        assign: [],
+      };
+      await seed(world, whole, seedOf());
+      await world.seedTemplate(half, draft);
+      await world.seedTemplate(squat, draft, 'person');
+      // The deployment's template workspace, left with no agent: in the report, without one.
+      await world.seedTemplate(bare, draft);
+      const bareId = await world.templateId(bare);
+      if (bareId === null) throw new Error('the bare template was not made');
+      await world.dropAgents(bareId);
+      const listed = new Set(
+        (await world.operations.report()).templates
+          .filter((report) => report.agent !== null)
+          .map((report) => report.entry),
+      );
+      for (const entry of [whole, half, bare, squat, unknown]) {
+        expect(await world.operations.holdsTemplate(entry), entry).toBe(listed.has(entry));
+      }
+      expect(await world.operations.holdsTemplate(whole)).toBe(true);
+      expect(await world.operations.holdsTemplate(bare)).toBe(false);
+      expect(await world.operations.holdsTemplate(unknown)).toBe(false);
     });
 
     it("refuses a workspace that has the slug and is not the deployment's, and writes nothing in it", async () => {

@@ -1372,3 +1372,54 @@ step "Inventories and registers match the tracked tree" (`pnpm policy:check`, pa
 Revert of part 4: take the `tests` shard back to a literal list in `TEST_SHARDS`, remove the two
 `fast-checks` steps (only after reverting parts 1 and 3, whose guarantees they carry), and drop
 `tests` from `vitest-no-skip.mjs`'s roots. The root `typecheck` / `lint` inputs go with part 1.
+
+## Amendment 2026-12-20: the nightly asks Blacksmith for flex scheduling
+
+The CI cost review of 2026-12 found Blacksmith runners to be most of the organisation's CI bill.
+Blacksmith's [flex scheduling](https://docs.blacksmith.sh/blacksmith-runners/flex-scheduling)
+runs a job on the same runner size at 40% off list price, with queue time free, in exchange for a
+start anywhere within 24 hours of being queued; a started job is never pre-empted.
+
+1. **Only the nightly.** The eight offloaded 8-vCPU jobs of `ci.yml` that a nightly runs (`build`,
+   `build-embedded`, `typecheck-lint`, `formal`, `journey-e2e`, `docs-claims`, `tool-sandbox-e2e`,
+   `browser`) take `blacksmith-8vcpu-ubuntu-2404;scheduling=flex` when
+   `github.event_name == 'schedule'`, and the standard label otherwise. Nobody waits on the
+   nightly; a pull request, the merge queue, a push, a dispatch and the release gate
+   (`workflow_call` keeps its caller's event) all keep the standard label. `formal-cache` runs on
+   a push to main only and is unchanged.
+2. **The policy checks the expression.** `OFFLOADED_JOBS` in
+   `scripts/check-workflows/workflow-rules.mjs` holds the flex expression for those jobs, and
+   `expressionLabels` in `tree-rules.mjs` reads `<label>;scheduling=flex` as `<label>` and skips a
+   literal compared with `==` / `!=`, so `.github/actionlint.yaml` gains no entry. The public-tree
+   gate (`isFreeHostedRunner` in `scripts/ci/workflow-jobs.mjs`) accepts the event choice inside
+   the INDXDev branch of the owner expression; the public export still falls back to `ubuntu-latest`.
+
+Consequence: a nightly may finish later in the day (each flex job can wait), and a red nightly may
+open its issue (nightly-alarm.yml) hours later than before. Revert: restore the plain label in the
+eight jobs and in `OFFLOADED_JOBS`.
+
+## Amendment 2026-12-20b: the push to main builds nothing; hosted jobs that only repeat stop
+
+The CI cost review of 2026-12 counted what each event still pays for (job timings of the
+2026-12-01..20 runs). Every commit reaches `main` through the merge queue (ruleset `merge_queue`,
+squash, the required checks `CI success` and `OSS export · dry run`), and the queue's group run has
+already built that very commit and written the Nx remote cache (ADR-0110). The push run then
+rebuilt it on two 8-vCPU Blacksmith runners and replayed the cache.
+
+| stopped or moved                             | was                         | now                    | reason                                                                             | 2026-12-01..20                   |
+| -------------------------------------------- | --------------------------- | ---------------------- | ---------------------------------------------------------------------------------- | -------------------------------- |
+| `ci.yml` `build`, `build-embedded` on a push | every push to main (8 vCPU) | not run (plan `false`) | the merge-queue group built and cached the same commit                             | 85 min, about $1.36 (Blacksmith) |
+| `security.yml` `ghas-skipped-notice`         | every PR, push and nightly  | nightly and dispatch   | the same warning on every run; nothing was scanned                                 | about 82 hosted min              |
+| `security.yml` `dependency-audit` on a push  | push to main and nightly    | nightly and dispatch   | the lockfile was gated on its PR (osv-scanner); the nightly catches new advisories | 26 hosted min                    |
+
+1. `scripts/ci/ci-plan.mjs` returns `false` for every Nx job on a push to `main` (no diff base and
+   not `full`); `CI success` already accepts a skip the plan asked for. The push keeps
+   `fast-checks` (it saves the Prettier cache in `main`'s scope, which a pull request restores) and
+   the Lean cache warm-up (`formal-cache-lookup` / `formal-cache`): GitHub's and Blacksmith's caches
+   written by a queue group are scoped to its `gh-readonly-queue/…` ref and no pull request reads them.
+2. The release gate is unchanged: `publish-packages.yml` and `images.yml` call `ci.yml` with
+   `full: true`, which the plan reads before the push case.
+
+Risk: a commit pushed to `main` around the queue (an admin bypass) is no longer built on the push;
+the nightly builds it. Revert: return `true` for `build` and `build-embedded` in the push case of
+`decidePlan`, and drop the event conditions from the two `security.yml` jobs.

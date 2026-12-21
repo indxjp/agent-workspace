@@ -106,6 +106,14 @@ export function HomeChat(props: HomeChatProps) {
             {props.resume.notice}
           </p>
         )}
+        {props.linked === undefined || !('notice' in props.linked) ? null : (
+          <p
+            role="status"
+            className="mb-3 rounded-(--radius-sm) border border-border bg-surface-2 px-3.5 py-2.5 text-[13.5px] text-text-2"
+          >
+            {props.linked.notice}
+          </p>
+        )}
 
         {/* The textarea draws no outline of its own, so the box shows where the caret is. */}
         <div

@@ -1,4 +1,4 @@
-/* global setTimeout, clearTimeout */
+/* global console, setTimeout, clearTimeout */
 import { spawn } from 'node:child_process';
 import { chmodSync, lstatSync, readdirSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
@@ -116,6 +116,43 @@ export function startDev(aw, cwd, env, args) {
   };
 }
 
+/**
+ * `aw dev`'s refusal to start because a port it was given is held by another process
+ * (`busyPortLine` in `packages/embedded/src/local-environment.ts`).
+ */
+export const PORT_IN_USE = /^ *port \d+ \(\w+\) is already in use\b/mu;
+
+/**
+ * `aw dev` on ports `reserve()` picks, resolved once `until` holds. `freePort()` only checks a
+ * port is free: on the self-hosted CI host several jobs run at once, and another one can take the
+ * port in the seconds before `aw dev` binds it (the 7 and 9 Dec nightlies, #2558). `aw dev` then
+ * refuses to start, so this picks ports again and starts it again, up to `attempts` times; `reserve`
+ * must skip the ports it picked before. Any other failure is thrown at once, with `aw dev`'s output
+ * in its message. A failed `aw dev` is stopped.
+ *
+ * @template {{ devEnv: NodeJS.ProcessEnv, devArgs: readonly string[] }} Runtime
+ * @template {{ output: { stdout: string, stderr: string }, waitFor: (until: (output: { stdout: string, stderr: string }) => boolean) => Promise<void>, stop: () => Promise<void> }} Dev
+ * @param {{ reserve: () => Promise<Runtime>, start: (runtime: Runtime) => Dev, until: (output: { stdout: string, stderr: string }) => boolean, attempts?: number }} options
+ * @returns {Promise<{ dev: Dev, runtime: Runtime }>}
+ */
+export async function startDevOnFreePorts({ reserve, start, until, attempts = 3 }) {
+  for (let attempt = 1; ; attempt += 1) {
+    const runtime = await reserve();
+    const dev = start(runtime);
+    try {
+      await dev.waitFor(until);
+      return { dev, runtime };
+    } catch (error) {
+      await dev.stop();
+      const busy = PORT_IN_USE.exec(`${dev.output.stdout}\n${dev.output.stderr}`);
+      if (busy === null || attempt >= attempts) throw error;
+      console.log(
+        `== aw dev: ${busy[0].trim()} (taken after the check); again on fresh ports, ${String(attempt + 1)} of ${String(attempts)}`,
+      );
+    }
+  }
+}
+
 /** @param {{ stdout: string }} output */
 export const readyWithApp = ({ stdout }) =>
   /^ {2}app {7}http:\/\/127\.0\.0\.1:\d+$/mu.test(stdout) && /^synced: .*"triage"/mu.test(stdout);
@@ -124,9 +161,14 @@ export const readyWithApp = ({ stdout }) =>
 export const readyWithAnyApp = ({ stdout }) =>
   /^ {2}app {7}http:\/\/127\.0\.0\.1:\d+$/mu.test(stdout) && /^synced: /mu.test(stdout);
 
-/** @param {{env: NodeJS.ProcessEnv, scripts: string, bases: {web: number, gateway: number, runner: number, database: number}}} options */
-export async function reserveDevRuntime({ env, scripts, bases }) {
-  const taken = new Set();
+/**
+ * Free ports from `bases` for one `aw dev`, and the environment and arguments that start it on
+ * them. Pass the same `taken` to each attempt of {@link startDevOnFreePorts}, so a port `aw dev`
+ * found held is never picked again.
+ *
+ * @param {{env: NodeJS.ProcessEnv, scripts: string, bases: {web: number, gateway: number, runner: number, database: number}, taken?: Set<number>}} options
+ */
+export async function reserveDevRuntime({ env, scripts, bases, taken = new Set() }) {
   const ports = {
     web: await freePort(bases.web, taken),
     gateway: await freePort(bases.gateway, taken),

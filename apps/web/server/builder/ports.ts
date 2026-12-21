@@ -1,3 +1,4 @@
+import type { AgentId, RunId } from '@indx-workspace/contracts';
 import type { AgentVersionBody } from '@indx-workspace/contracts/agent-versions';
 import type {
   BUILDER_CATALOG_KINDS,
@@ -155,7 +156,7 @@ export type EvalResult =
 export type TrialResult =
   | {
       readonly ok: true;
-      readonly runId: string;
+      readonly runId: RunId;
       readonly status: RunStatus;
       readonly output: string;
       readonly truncated: boolean;
@@ -221,7 +222,7 @@ type SaveRequest =
 
 /** A refused save names the pipeline's own code, or `pointer_moved` with where `local` is now. */
 export type SaveResult =
-  | { readonly ok: true; readonly agentId: string; readonly version: number }
+  | { readonly ok: true; readonly agentId: AgentId; readonly version: number }
   | { readonly ok: false; readonly code: 'pointer_moved'; readonly current: number | null }
   | Extract<CheckResult, { readonly ok: false }>;
 

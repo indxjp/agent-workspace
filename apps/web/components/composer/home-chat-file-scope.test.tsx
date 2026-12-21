@@ -3,13 +3,14 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { SessionId } from '@indx-workspace/contracts';
 import { eventStreamResponse, fixtures, jsonResponse } from '@indx-workspace/sdk/testing';
 
 import { HomeChat, type HomeChatProps } from './home-chat';
 import type { ComposerAgent } from './model';
 
 // RF-502 (#2089): what the home chat sends when files are picked in "+ Files".
-const SESSION = '77777777-7777-4777-8777-777777777777';
+const SESSION = SessionId.parse('77777777-7777-4777-8777-777777777777');
 const AGENT: ComposerAgent = {
   id: 'a',
   name: 'Research',

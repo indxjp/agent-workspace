@@ -15,7 +15,16 @@
  * A request belongs to the first conversation whose `when` its first user message contains. Its
  * turn is the one after as many turns as the request's messages carry `tool_result` answers: the
  * engine sends the result of each tool turn back, and that advances the script, so the fake holds
- * no state between requests. A `tool` turn answers `tool_use` for the offered tool whose name is
+ * no state between requests.
+ *
+ * A later message of the same conversation (a chat resumes its session, so the first user message
+ * stays the same) is scripted with `"latest": "<text that later message holds>"` beside `when`.
+ * Such a conversation matches only when the latest user message that is not a tool result holds
+ * `latest`, wins over one without `latest`, and counts only the `tool_result` answers after that
+ * message. `when` and `latest` are matched against the message's JSON, so neither may hold a
+ * double quote, a backslash or a line break.
+ *
+ * A `tool` turn answers `tool_use` for the offered tool whose name is
  * `tool` or ends in `__<tool>` (an MCP tool is `mcp__<app>__<tool>`); a `text` turn answers that
  * text; a `structured` turn answers the engine's `StructuredOutput` tool with that input when it
  * is offered, else the JSON as text. A request that matches no conversation, has run past its
@@ -119,14 +128,19 @@ export function parseModelScript(value) {
   return {
     conversations: conversations.map((conversation, index) => {
       const where = `conversations[${String(index)}]`;
-      if (!isRecord(conversation) || Object.keys(conversation).sort().join(',') !== 'turns,when') {
-        throw new Error(`${where} is { "when": …, "turns": [...] } and nothing else`);
+      const keys = isRecord(conversation) ? Object.keys(conversation).sort().join(',') : '';
+      if (keys !== 'turns,when' && keys !== 'latest,turns,when') {
+        throw new Error(`${where} is { "when": …, "latest"?: …, "turns": [...] } and nothing else`);
       }
-      const { when, turns } = conversation;
+      const { when, latest, turns } = conversation;
       if (typeof when !== 'string' || when === '') throw new Error(`${where}.when is empty`);
+      if (latest !== undefined && (typeof latest !== 'string' || latest === '')) {
+        throw new Error(`${where}.latest is empty`);
+      }
       if (!Array.isArray(turns)) throw new Error(`${where}.turns is not an array`);
       return {
         when,
+        ...(latest === undefined ? {} : { latest }),
         turns: turns.map((turn, at) => parseTurn(turn, `${where}.turns[${String(at)}]`)),
       };
     }),
@@ -158,15 +172,42 @@ function blocksOf(message) {
   return Array.isArray(content) ? content : [];
 }
 
+/** Whether a message is one of the person's, not the engine's answer with a tool's result. */
+function isPersonMessage(message) {
+  return (
+    isRecord(message) &&
+    message['role'] === 'user' &&
+    !blocksOf(message).some((block) => block?.type === 'tool_result')
+  );
+}
+
+/** The index of the latest user message that is not a tool result, or -1. */
+function latestPersonIndex(messages) {
+  for (let at = messages.length - 1; at >= 0; at -= 1) {
+    if (isPersonMessage(messages[at])) return at;
+  }
+  return -1;
+}
+
 /**
- * The conversation a request belongs to: the first whose `when` its first user message contains.
+ * The conversation a request belongs to: the first whose `when` its first user message contains
+ * and whose `latest`, when it has one, its latest user message contains; one with a `latest`
+ * wins over one without.
  *
  * @param {ReturnType<typeof parseModelScript>} script @param {readonly unknown[]} messages
  */
 function conversationOf(script, messages) {
   const first = messages.find((message) => isRecord(message) && message['role'] === 'user');
   const opening = JSON.stringify(blocksOf(first));
-  return script.conversations.find(({ when }) => opening.includes(when));
+  // Only a message after the first is a later one: the opening never answers a `latest`.
+  const latestAt = latestPersonIndex(messages);
+  const later = latestAt > messages.indexOf(first);
+  const latest = later ? JSON.stringify(blocksOf(messages[latestAt])) : '';
+  const opened = script.conversations.filter(({ when }) => opening.includes(when));
+  return (
+    opened.find((each) => each.latest !== undefined && latest.includes(each.latest)) ??
+    opened.find((each) => each.latest === undefined)
+  );
 }
 
 /**
@@ -179,12 +220,15 @@ function conversationOf(script, messages) {
 export function scriptedTurn(script, messages) {
   const conversation = conversationOf(script, messages);
   if (conversation === undefined) return undefined;
-  const answered = messages.filter(
-    (message) =>
-      isRecord(message) &&
-      message['role'] === 'user' &&
-      blocksOf(message).some((block) => block?.type === 'tool_result'),
-  ).length;
+  const from = conversation.latest === undefined ? 0 : latestPersonIndex(messages) + 1;
+  const answered = messages
+    .slice(from)
+    .filter(
+      (message) =>
+        isRecord(message) &&
+        message['role'] === 'user' &&
+        blocksOf(message).some((block) => block?.type === 'tool_result'),
+    ).length;
   return conversation.turns[answered];
 }
 

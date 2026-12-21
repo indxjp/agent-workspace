@@ -1,6 +1,6 @@
 import type { LaunchContext } from './environment';
 import type { Clock } from '../clock';
-import type { RandomSource } from '../ids';
+import type { IdGenerator, RandomSource } from '../ids';
 import type { RunStatus, RunStore } from './store';
 import type { RuntimeLaunchTarget, RuntimeRunResolver } from './launch-target';
 
@@ -164,8 +164,14 @@ export interface RunnerLauncherOptions {
   /** The capacity wait's backoff jitter. `systemRandom` unless given; for tests. */
   readonly random?: RandomSource;
   /**
-   * How often the launch reads its run's status to learn of a stop written by another replica
-   * (ADR-0151-FU-1440 D1). `CANCELLATION_WATCH_INTERVAL_MS` unless finite and positive; for tests.
+   * Where the launch's run lease token comes from (ADR-0151-FU-1440 D2 Q2): `randomIds`, a random
+   * UUID per claim, unless given; for tests. The token proves a claim, not an identity, and never
+   * leaves the server.
+   */
+  readonly ids?: IdGenerator;
+  /**
+   * How often the launch renews its run's lease, which is how it learns of a stop written by
+   * another replica (ADR-0151-FU-1440 D1, D2 Q1). `CANCELLATION_WATCH_INTERVAL_MS` unless finite and positive; for tests.
    */
   readonly cancellationWatchIntervalMs?: number;
 }

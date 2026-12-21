@@ -332,6 +332,31 @@ describe('the release trivy gate (#373, docs/adr/0087)', () => {
     });
   }, 60_000);
 
+  it('fails a build whose apt-get update cannot reach the mirror, instead of upgrading nothing', () => {
+    // A nightly scan's runner could not resolve deb.debian.org; `apt-get update` only warned, the
+    // upgrade applied nothing, and the egress proxy shipped 20 HIGH Debian findings.
+    for (const dockerfile of [
+      'Dockerfile',
+      'gateway.Dockerfile',
+      'egress-proxy.Dockerfile',
+      'tool-host.Dockerfile',
+      'runtime.Dockerfile',
+    ]) {
+      const updates = read(dockerfile)
+        .split('\n')
+        .filter((line) => !line.trimStart().startsWith('#') && line.includes('apt-get update'));
+      expect(updates, dockerfile).not.toEqual([]);
+      for (const line of updates)
+        expect(line, dockerfile).toContain('apt-get update --error-on=any');
+    }
+    // The E2B templates replay those stages outside this gate, so they fail the same way.
+    for (const template of ['infra/e2b/tool-host-template.mjs', 'infra/e2b/runtime-template.mjs']) {
+      const source = read(template);
+      expect(source, template).toContain("'apt-get update --error-on=any && ");
+      expect(source, template).not.toContain("'apt-get update && ");
+    }
+  });
+
   it('builds with the packageManager pnpm, and keeps npm and corepack out of every final stage', () => {
     const packageManager = /^pnpm@(\d+\.\d+\.\d+)$/u.exec(
       (JSON.parse(read('package.json')) as { packageManager: string }).packageManager,

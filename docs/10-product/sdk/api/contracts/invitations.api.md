@@ -11,10 +11,10 @@ export type AcceptedInvitationResponse = z.infer<typeof AcceptedInvitationRespon
 
 // @public
 export const AcceptedInvitationResponseSchema: z.ZodObject<{
-    workspaceId: z.ZodString;
+    workspaceId: z.core.$ZodBranded<z.ZodString, "WorkspaceId", "out">;
     membership: z.ZodObject<{
         id: z.ZodString;
-        principalId: z.ZodString;
+        principalId: z.core.$ZodBranded<z.ZodString, "PrincipalId", "out">;
         userId: z.ZodString;
         email: z.ZodString;
         name: z.ZodString;

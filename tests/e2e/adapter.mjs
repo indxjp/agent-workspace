@@ -90,6 +90,18 @@ export function includesDiscoveredModelConnection(body, connectionId) {
 }
 
 /** @param {string} text */
+/**
+ * The `add MCP` step's detail line. A failed probe says why (`kind`, `message`: what the API
+ * answers its own callers); without them a red step read only `ok=false` (#2543).
+ */
+export function connectorTestDetail(status, body) {
+  const reason =
+    body['ok'] === false
+      ? `; kind=${String(body['kind'])}; message=${String(body['message'])}`
+      : '';
+  return `connector test=${String(status)}; ok=${String(body['ok'])}${reason}`;
+}
+
 export function streamHasSuccessfulToolExecution(text) {
   return (
     /"type":"tool_use"/u.test(text) &&
@@ -203,7 +215,7 @@ export const runners = {
         name: `E2E resource agent ${state.marker}`,
         instructions: 'Read the assigned E2E file, use the assigned E2E skill and call echo.',
         modelConnectionId: state.modelConnectionId,
-        model: process.env['E2E_MODEL'] ?? 'claude-sonnet-4-5',
+        model: process.env['E2E_MODEL'] ?? 'claude-sonnet-5-5',
         runtimeProfileId: state.runtimeProfileId,
         permissions: {
           readFiles: true,
@@ -293,7 +305,7 @@ export const runners = {
     const testedBody = await responseBody(tested);
     return observation(
       tested.ok && testedBody['ok'] === true,
-      `connector test=${tested.status}; ok=${String(testedBody['ok'])}`,
+      connectorTestDetail(tested.status, testedBody),
     );
   },
 

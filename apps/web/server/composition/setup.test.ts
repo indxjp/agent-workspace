@@ -18,17 +18,21 @@ describe('selectSetupSeededModel', () => {
     expect(
       selectSetupSeededModel('anthropic', [
         'claude-opus-5',
-        'claude-sonnet-4-5-20240929',
-        'claude-sonnet-4-5-20250929',
+        'claude-sonnet-5-5-20260601',
+        'claude-sonnet-5-5-20261020',
       ]),
-    ).toBe('claude-sonnet-4-5-20250929');
+    ).toBe('claude-sonnet-5-5-20261020');
   });
 
   it('prefers the stable alias and rejects unrelated models', () => {
     expect(
-      selectSetupSeededModel('anthropic', ['claude-sonnet-4-5-20250929', 'claude-sonnet-4-5']),
-    ).toBe('claude-sonnet-4-5');
+      selectSetupSeededModel('anthropic', ['claude-sonnet-5-5-20261020', 'claude-sonnet-5-5']),
+    ).toBe('claude-sonnet-5-5');
     expect(selectSetupSeededModel('anthropic', ['claude-sonnet-5'])).toBeNull();
+    // Sonnet 4.5, retired on 2026-11-30, is no longer the seeded default nor a dated release of it.
+    expect(
+      selectSetupSeededModel('anthropic', ['claude-sonnet-4-5', 'claude-sonnet-4-5-20250929']),
+    ).toBeNull();
   });
 });
 
@@ -102,7 +106,7 @@ const ADMIN_CONNECTION: SetupConnectionView = {
   credentialRejected: false,
 };
 const CONNECTIONS = [SETUP_CONNECTION, OLD_SETUP_CONNECTION, ADMIN_CONNECTION];
-const SETUP_SELECTION = { connectionId: 'conn-setup', model: 'claude-sonnet-4-5' };
+const SETUP_SELECTION = { connectionId: 'conn-setup', model: 'claude-sonnet-5-5' };
 
 describe('selectWorkspaceDefaultReconciliation (issue #393)', () => {
   it("writes setup's selection when the workspace has no default", () => {
@@ -175,7 +179,7 @@ describe('selectGeneralReconciliation (issue #393)', () => {
     ).toEqual({
       runtimeProfileId: 'profile-setup',
       modelConnectionId: 'conn-setup',
-      model: 'claude-sonnet-4-5',
+      model: 'claude-sonnet-5-5',
     });
     expect(
       selectGeneralReconciliation(
@@ -184,7 +188,7 @@ describe('selectGeneralReconciliation (issue #393)', () => {
         [SETUP_CONNECTION, { ...ADMIN_CONNECTION, credentialRejected: true }],
         setup,
       ),
-    ).toEqual({ modelConnectionId: 'conn-setup', model: 'claude-sonnet-4-5' });
+    ).toEqual({ modelConnectionId: 'conn-setup', model: 'claude-sonnet-5-5' });
   });
 
   it('preserves a working runtime and model whatever they are named, and ignores other agents', () => {

@@ -58,7 +58,7 @@ export const RUN_ENV = [
  * otherwise write through a link into the removed corepack directory.
  */
 export const STRIP_COMMAND =
-  'apt-get update && apt-get -o Dpkg::Options::=--force-confold upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/* && rm -rf /usr/local/lib/node_modules /opt/yarn-v* /root/.npm /root/.cache /root/.local/share/pnpm /pnpm && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg /usr/local/bin/pnpm /usr/local/bin/pnpx';
+  'apt-get update --error-on=any && apt-get -o Dpkg::Options::=--force-confold upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/* && rm -rf /usr/local/lib/node_modules /opt/yarn-v* /root/.npm /root/.cache /root/.local/share/pnpm /pnpm && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg /usr/local/bin/pnpm /usr/local/bin/pnpx';
 /** The Dockerfile's final-stage `chown`/`mkdir`: the runner runs as `node` and writes only `/workspace`. */
 export const OWNER_COMMAND = `mkdir -p ${WORKSPACE_DIR} && chown -R node:node ${SRV_DIR} ${WORKSPACE_DIR}`;
 

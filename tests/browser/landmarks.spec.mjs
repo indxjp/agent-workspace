@@ -8,6 +8,7 @@
 import { expect, test } from '@playwright/test';
 
 import { bootstrapAdminCredentials, signInAsBootstrapAdmin } from './harness.mjs';
+import { createProject } from './projects-archive-support.mjs';
 
 const credentials = bootstrapAdminCredentials();
 
@@ -58,13 +59,31 @@ test('every console screen has one main landmark with its heading and a margin',
   }
 });
 
-test('no console screen scrolls sideways at phone width (390 px)', async ({ page }) => {
+/**
+ * Screens with a Project <select>, filled from a fetch after the heading is drawn: the check waits
+ * for the long name below to be listed. `/runs` overflowed by 157 px in run 47757273636 once
+ * another spec's long-named projects were listed in its filter.
+ */
+const SCREENS_THAT_LIST_PROJECTS = new Set(['/', '/runs']);
+
+test('no console screen scrolls sideways at phone width (390 px)', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await signInAsBootstrapAdmin(page, credentials);
+  // A project whose name is wider than the phone. The home composer lists projects in a native
+  // <select>, which is as wide as its longest option: it pushed `/` past 390 px whenever another
+  // spec's project happened to exist (nightly run 47549302882). Made here so the check never
+  // depends on what other specs left behind.
+  const longName = `Phone width ${testInfo.project.name} ${String(Date.now())} a project name wider than the screen`;
+  await createProject(page, longName);
   const wider = [];
   for (const screen of SCREENS) {
     await page.goto(screen);
     await expect(page.locator('main h1'), screen).toHaveCount(1);
+    // The projects arrive after the heading is drawn; measure once they are listed.
+    if (SCREENS_THAT_LIST_PROJECTS.has(screen)) {
+      const listed = page.getByLabel('Project').locator('option', { hasText: longName });
+      await expect(listed, screen).toHaveCount(1);
+    }
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );

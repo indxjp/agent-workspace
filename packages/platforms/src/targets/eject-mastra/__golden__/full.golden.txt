@@ -30,7 +30,7 @@ Copy your project's `tools/` directory next to `src/` and add any package your r
 ## Mastra
 
 The agent is a Mastra `Agent`. `src/agent.ts` exports `createAgent()`, which holds the workspace tools each permission enables, the MCP servers, the skills and the subagents; `.mastra/skills/` holds the skills.
-The model is routed by Mastra from `<provider>/<id>`; an agent that names none runs on `anthropic/claude-sonnet-4-5`. Set the key of each provider in `.env`.
+The model is routed by Mastra from `<provider>/<id>`; an agent that names none runs on `anthropic/claude-sonnet-5-5`. Set the key of each provider in `.env`.
 A remote MCP server is reached over streamable HTTP, with a fall back to SSE.
 
 ## What was not carried over
@@ -51,7 +51,7 @@ The platform report that came with this project gives every field a verdict and 
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@indx-workspace/sdk": "0.6.13",
+    "@indx-workspace/sdk": "0.6.14",
     "@mastra/core": "1.81.0",
     "@mastra/mcp": "2.7.0",
     "zod": "4.6.7"

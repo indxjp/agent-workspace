@@ -6,6 +6,7 @@
  */
 import { readFileSync } from 'node:fs';
 
+import { AgentId, PrincipalId, WorkspaceId } from '@indx-workspace/contracts';
 import {
   AGENT_DEFINITION_API_VERSION,
   AGENT_DEFINITION_KIND,
@@ -39,6 +40,8 @@ import {
   samePlan,
   scoreText,
 } from './versions-model';
+
+const AGENT_ID = AgentId.parse('00000000-0000-4000-8000-0000000000a1');
 
 const AT = '2026-10-04T00:00:00.000Z';
 
@@ -74,13 +77,13 @@ function definitionOf(instructions: string, model: string, runCommands = false):
 function version(number: number, definition: AgentDefinition): AgentVersionResource {
   return {
     id: `id-${String(number)}`,
-    agentId: 'agent-1',
-    workspaceId: 'workspace-1',
+    agentId: AGENT_ID,
+    workspaceId: WorkspaceId.parse('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
     number,
     summary: `Summary ${String(number)}`,
     via: 'ui',
     body: { definition, surfaces: [] },
-    createdByPrincipalId: 'principal-1',
+    createdByPrincipalId: PrincipalId.parse('a1a1a1a1-0000-4000-8000-000000000004'),
     createdAt: AT,
   };
 }
@@ -457,7 +460,7 @@ describe('VersionList', () => {
     expect(rows[1]).toContain('>production<');
     expect(rows[1]).toContain('checked');
     expect(rows[1]).toContain('Summary 1');
-    expect(rows[1]).toContain('principal-1');
+    expect(rows[1]).toContain('a1a1a1a1-0000-4000-8000-000000000004');
   });
 
   it("labels a version saved by the Builder 'Builder' (#1847)", () => {
@@ -701,7 +704,7 @@ describe('ReleaseControls', () => {
 describe('AgentVersionsScreen', () => {
   it('renders a language-tagged loading state before the SDK answers', () => {
     const html = renderToStaticMarkup(
-      createElement(AgentVersionsScreen, { agentId: 'agent-1', locale: 'ja' }),
+      createElement(AgentVersionsScreen, { agentId: AGENT_ID, locale: 'ja' }),
     );
     expect(html).toContain('lang="ja"');
     expect(html).toContain(JA.loading);

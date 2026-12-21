@@ -6,6 +6,7 @@ import type { BuiltinAgentKey } from '@indx-workspace/contracts/agents';
 import { AgentCreatedByAgentSchema } from '@indx-workspace/contracts/agents';
 import { AgentCreatedAuditDetailsSchema } from '@indx-workspace/contracts/observability';
 
+import { AgentId } from '../../../newtypes';
 import type { AgentStorePort } from '../../ports';
 import { refuseBuiltinWrite } from '../../../agents/handlers';
 import type { ActorLabel } from '../actor-label';
@@ -135,7 +136,7 @@ export class MemoryAgentStore implements AgentStorePort {
     agent.local = version;
     // The same call writes the agent-created row, as the production store's one transaction does.
     if (created !== null) this.events.push(created);
-    return { ok: true, agentId, version };
+    return { ok: true, agentId: AgentId.fromStore(agentId), version };
   };
 
   agentCount(workspaceId: string): number {

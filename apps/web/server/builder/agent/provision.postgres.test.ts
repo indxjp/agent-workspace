@@ -96,7 +96,7 @@ describe.skipIf(!hasDatabase)('ensureBuilderAgent on PostgreSQL', () => {
         principalId: ws.principalId,
         ownerPrincipalId: ws.principalId,
         userId: null,
-        actorLabel: 'platform',
+        actor: 'platform',
       },
       versions: versionStores,
       agents: agentStores,

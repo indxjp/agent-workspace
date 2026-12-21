@@ -448,10 +448,15 @@ the file is refused.
     # the tool's caller assertion (aw dev holds an Admin key)
     (cd data && for f in $(find trouble-log expert-notes manuals -type f); do aw files upload "$f" "$f"; done)
     aw push --yes
+    aw chat maintenance-troubleshooting --as "佐藤 翔太" -p "プレス2号機 油圧が上がらない"
     aw eval maintenance-troubleshooting # the four cases, on a real model
     aw feedback                         # the expert's ratings; then aw eval add-case <runId> --yes
     ```
     The uploads keep the folders (`trouble-log/PR/PR-02.json`), because the `fileScope` names them.
+    `--as "佐藤 翔太"` names the test technician as the run's `subject`, so the maintenance tool's
+    identity assertion carries him; without it the run is refused with
+    `connector_identity_unsupported`. `aw chat --as` works only against the local `aw dev` runtime;
+    in production the tablet's backend starts the run with an API key and `runs.start({ subject })`.
     To try the project, set `servers[0].url` in `apis/maintenance.openapi.json` to the stand-in's
     `http://127.0.0.1:8793/api/v1`. In production there is no stand-in: the document's `servers`
     is your maintenance system, which applies its own validation to the `logResolution` call the

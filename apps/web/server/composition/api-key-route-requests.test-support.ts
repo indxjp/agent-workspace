@@ -67,7 +67,25 @@ export async function serve(route: ApiRoute, concrete: string, apiKey: string): 
   patternSegments.forEach((segment, index) => {
     if (segment.startsWith(':')) params[segment.slice(1)] = concreteSegments[index] ?? '';
   });
-  return (handler as RouteHandler)(request, { params: Promise.resolve(params) });
+  const response = await (handler as RouteHandler)(request, { params: Promise.resolve(params) });
+  return readThrough(response);
+}
+
+/** The statuses a `Response` may not carry a body on, even an empty one. */
+const NULL_BODY_STATUSES = new Set([101, 103, 204, 205, 304]);
+
+/**
+ * The handler's response with its body read to the end, as an HTTP client reads it. A download's
+ * body is a stream over an open file, and a probe that only checks the status would leave that file
+ * to be closed by garbage collection, which Node reports as an error (`ERR_INVALID_STATE`).
+ */
+async function readThrough(response: Response): Promise<Response> {
+  const body = await response.arrayBuffer();
+  return new Response(NULL_BODY_STATUSES.has(response.status) ? null : body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers,
+  });
 }
 
 export async function ownerCreates(

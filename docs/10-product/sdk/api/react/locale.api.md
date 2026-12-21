@@ -29,10 +29,15 @@ export interface SurfaceStrings {
     readonly handedOff: string;
     readonly launcherLabel: (title: string) => string;
     readonly messageLabel: (agentName: string) => string;
+    readonly planHeading: string;
     readonly rateLimited: (retryAfterSeconds: number | null) => string;
     readonly reject: string;
     readonly removeFile: (name: string) => string;
     readonly send: string;
+    readonly sourceLabel: (source: string) => string;
+    readonly stepDone: string;
+    readonly stepRunning: string;
+    readonly stepsLabel: string;
     readonly suggestedPromptsLabel: string;
     readonly toolActivity: (count: number) => string;
     readonly toolInput: string;

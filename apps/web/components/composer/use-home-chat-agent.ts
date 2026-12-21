@@ -34,7 +34,10 @@ function openingSession(
   list: readonly ComposerAgent[],
   locked: HomeChatProps['agent'],
   setupAgentId: string | null,
+  linkedAgentId: string | null,
 ): ComposerSession | null {
+  const linked = locked === undefined ? findAgent(list, linkedAgentId) : null;
+  if (linked !== null) return startSession(linked, 0);
   if (locked === undefined) return initialSession(list, null, setupAgentId);
   const found = findAgent(list, locked.id);
   return found === null ? null : startSession(found, 0);
@@ -69,19 +72,24 @@ function readRememberedAgent(rememberedKey: string): string | null | undefined {
   }
 }
 
-/** The chat's session: opened on the first agent, then moved to the remembered one on mount. */
+/**
+ * The chat's session: opened on the linked agent when a shared link names one, otherwise on the
+ * first agent and then moved to the remembered one on mount.
+ */
 export function useAgentSession(
   list: readonly ComposerAgent[],
   lockedAgent: HomeChatProps['agent'],
   setupAgentId: string | null,
   rememberedKey: string | null,
+  linkedAgentId: string | null = null,
 ) {
   const [session, setSession] = useState<ComposerSession | null>(() =>
-    openingSession(list, lockedAgent, setupAgentId),
+    openingSession(list, lockedAgent, setupAgentId, linkedAgentId),
   );
 
   useEffect(() => {
-    if (rememberedKey === null) return;
+    // The link chose the agent: the remembered one does not replace it.
+    if (rememberedKey === null || findAgent(list, linkedAgentId) !== null) return;
     const remembered = readRememberedAgent(rememberedKey);
     if (remembered === undefined) return;
     const chosen = preferredAgent(list, remembered, setupAgentId);
@@ -90,7 +98,7 @@ export function useAgentSession(
         ? current
         : startSession(chosen, 1),
     );
-  }, [list, rememberedKey, setupAgentId]);
+  }, [list, rememberedKey, setupAgentId, linkedAgentId]);
 
   const switchAgent = useCallback(
     (agentId: string) => {

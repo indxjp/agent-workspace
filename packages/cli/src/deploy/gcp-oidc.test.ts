@@ -162,7 +162,7 @@ it('names the sign-in, the domain and the DNS record in the summary', async () =
 
 it('writes domain, armor, iap and the oidc settings as Terraform variables, only when set', async () => {
   const { run, moduleDirectory } = await scenario(
-    await withOidc({ domain: 'agents.example.com', armor: true, iap: false }),
+    await withOidc({ domain: 'agents.example.com', armor: true, iap: true, iapPagesOnly: true }),
   );
 
   await run({ readSecret: () => Promise.resolve(SECRET) });
@@ -176,7 +176,8 @@ it('writes domain, armor, iap and the oidc settings as Terraform variables, only
     vertex_location: 'global',
     domain: 'agents.example.com',
     armor: true,
-    iap: false,
+    iap: true,
+    iap_pages_only: true,
     oidc_issuer: oidc.issuer,
     oidc_client_id: oidc.clientId,
   });

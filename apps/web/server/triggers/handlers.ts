@@ -22,6 +22,7 @@ import { problemWithDetail as problem, readJsonBody, type ApiResult } from '../h
 import { decide, mintClientSecret, type Principal } from '../identity';
 import { authorise, type OwnershipResolver } from '../rbac/http';
 import { applicationContext } from '../application-context';
+import { AgentId, PrincipalId } from '../newtypes';
 import type { TriggerRecord, TriggersRuntime, ZoomSecretTokens } from './wiring';
 import { findScheduleError } from './schedule';
 
@@ -131,14 +132,14 @@ function resource(record: TriggerRecord, hasZoomSecretToken: boolean): TriggerRe
     id: record.id,
     name: record.name,
     kind: record.kind,
-    agentId: record.agentId,
+    agentId: AgentId.fromStore(record.agentId),
     prompt: record.promptTemplate,
     cron: record.cron,
     timezone: record.timezone,
     enabled: record.enabled,
     outputSchema: record.outputSchema,
     subject: record.subject,
-    ownerPrincipalId: record.ownerPrincipalId,
+    ownerPrincipalId: PrincipalId.fromStore(record.ownerPrincipalId),
     hasSecret: record.hasSecret,
     hasZoomSecretToken,
     lastFiredAt: record.lastFiredAt?.toISOString() ?? null,

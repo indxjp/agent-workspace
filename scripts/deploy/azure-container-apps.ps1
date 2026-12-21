@@ -8,7 +8,7 @@ param(
   [string]$BootstrapAdminEmail = $env:BOOTSTRAP_ADMIN_EMAIL,
   [string]$GitHubRepository = '',
   [string]$GitHubEnvironment = 'azure-preview',
-  [bool]$EnableDynamicSessions = $true,
+  [bool]$EnableDynamicSessions = $false,
   [ValidatePattern('^(?:[a-z0-9]{1,8})?$')]
   [string]$SessionPoolGeneration = '',
   [switch]$SkipBuild,

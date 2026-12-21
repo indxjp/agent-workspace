@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { API_KEY_NAME_MAX_LENGTH } from './api-keys.js';
-import { IsoDateTimeSchema, UuidSchema } from './identifiers.js';
+import { asAgentId, asPrincipalId, IsoDateTimeSchema, UuidSchema } from './identifiers.js';
 import { NAME_KEY_PATTERN } from './project-file.js';
 import { ToolOperationNameSchema } from './tool-connectors.js';
 
@@ -93,13 +93,13 @@ export const EndpointClientResourceSchema = z
     id: z.string().min(1),
     name: z.string().regex(NAME_KEY_PATTERN),
     kind: z.enum(ENDPOINT_CLIENT_KINDS),
-    agentIds: BoundAgentIdsSchema,
+    agentIds: z.array(asAgentId(UuidSchema)).max(ENDPOINT_CLIENT_AGENTS_MAX).readonly(),
     toolNames: ToolNamesSchema.nullable(),
     redirectUris: RedirectUrisSchema,
     /** The ID token audience of an `app-backend` client; `null` for every other kind. */
     oidcAudience: OidcAudienceSchema.nullable(),
     hasClientSecret: z.boolean(),
-    actsForPrincipalId: z.string().min(1),
+    actsForPrincipalId: asPrincipalId(z.string().min(1)),
     apiKeyIds: z.array(z.string().min(1)).readonly(),
     revokedAt: IsoDateTimeSchema.nullable(),
     createdAt: IsoDateTimeSchema,

@@ -1,4 +1,4 @@
-import { ApiProblemSchema } from '@indx-workspace/contracts';
+import { ApiProblemSchema, RunId, WorkspaceId } from '@indx-workspace/contracts';
 import type { RunResource, RunStatus } from '@indx-workspace/contracts/runs';
 import { createClient } from '@indx-workspace/sdk';
 import {
@@ -49,8 +49,8 @@ function runOf(
 ): RunResource {
   sequence += 1;
   return fixtures.run({
-    id: `00000000-0000-4000-8000-${String(sequence).padStart(12, '0')}`,
-    workspaceId: FAKE_WORKSPACE_ID,
+    id: RunId.parse(`00000000-0000-4000-8000-${String(sequence).padStart(12, '0')}`),
+    workspaceId: WorkspaceId.parse(FAKE_WORKSPACE_ID),
     status,
     createdAt: new Date(NOW.getTime() - hoursAgo * HOUR_MS).toISOString(),
     ...overrides,

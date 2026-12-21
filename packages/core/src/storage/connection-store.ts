@@ -19,35 +19,30 @@
  * through `storageProviderStatus` or `storageRefusalClass` (`connection-refusal.ts`).
  *
  * A `file` connection reads the folder as it is on disk (`folder-store.ts`), not the platform's own
- * `objects/` tree.
+ * `objects/` tree. Each kind's opener is in `connection-openers.ts`, reached through its backend
+ * descriptor (`backend-kinds.ts`).
  */
-import { realpath } from 'node:fs/promises';
-import { isIP } from 'node:net';
-
 import {
   StorageConnectionCredentialSchema,
-  type StorageConnectionCredential,
   type StorageConnectionProblemCode,
 } from '@indx-workspace/contracts/storage-connections';
 import { parseStorageUrl, type StorageLocation } from '@indx-workspace/contracts/storage-url';
 
+import { storageBackend } from './backend-kinds.js';
 import {
-  checkEgress,
-  type EgressAllowed,
-  type EgressPolicyConfig,
-  type EgressResolver,
-} from '../net/egress-policy.js';
-import { outboundProxyFor, type OutboundProxyConfig } from '../net/outbound-proxy.js';
-import { AzureAccountKeyConnection, AzureSasTokenConnection } from './azure-blob-protocol.js';
-import { transportFor } from './connection-pinning.js';
-import type { ConnectionTransport } from './connection-transport.js';
-import { createFolderObjectStore, isInside, type FolderSkipCounts } from './folder-store.js';
-import type { GcsObjectStoreConfig } from './gcs-store.js';
+  ConnectionStoreError,
+  type ConnectionCredential,
+  type ConnectionStoreOptions,
+} from './connection-openers.js';
 import type { ObjectStore } from './object-store.js';
-import type { S3ObjectStoreConfig } from './s3-config.js';
 
-// @story US-STO-12
-export type ConnectionCredential = StorageConnectionCredential;
+export {
+  ConnectionStoreError,
+  parseServiceAccount,
+  resolveFileRoot,
+  type ConnectionCredential,
+  type ConnectionStoreOptions,
+} from './connection-openers.js';
 
 /** A read-only connection was asked to write, or to sign an upload. */
 export class ReadOnlyStoreError extends Error {
@@ -58,43 +53,6 @@ export class ReadOnlyStoreError extends Error {
     super('storage_connection_write_not_allowed');
     this.name = 'ReadOnlyStoreError';
   }
-}
-
-/** A connection that could not be opened. The message is the code; there is never a `cause`. */
-export class ConnectionStoreError extends Error {
-  public constructor(public readonly code: StorageConnectionProblemCode) {
-    super(code);
-    this.name = 'ConnectionStoreError';
-  }
-}
-
-export interface ConnectionStoreOptions {
-  readonly writable: boolean;
-  /** `AW_STORAGE_CONNECTION_FILE_ROOTS`, split. Empty means no `file` connection is allowed. */
-  readonly fileRoots: readonly string[];
-  /** The deployment's egress policy; the caller reads it from the environment. */
-  readonly egress: EgressPolicyConfig;
-  /**
-   * The deployment's outbound proxy; the caller reads it from the environment
-   * (`loadOutboundProxyFromEnv`). Absent means no proxy: every S3 and Azure socket is pinned.
-   */
-  readonly proxy?: OutboundProxyConfig;
-  /**
-   * The process's `STORAGE_EMULATOR_HOST`, which `@google-cloud/storage` reads by itself and then
-   * dials instead of Google. A GCS connection is refused while it is set.
-   */
-  readonly gcsEmulatorHost?: string;
-  /**
-   * Test seam: the JSON API origin a GCS connection dials instead of Google's. The client the SDK
-   * builds must still dial exactly it, so `STORAGE_EMULATOR_HOST` is refused with it too.
-   */
-  readonly gcsApiEndpoint?: string;
-  /** Test seam: the DNS resolver the endpoint check uses. */
-  readonly resolve?: EgressResolver;
-  /** Abandons the open once aborted. The DNS check and the SDK client construction take no signal. */
-  readonly signal?: AbortSignal;
-  /** A `file` connection's listing left entries out. Counts only, never a name or a path. */
-  readonly onSkipped?: (counts: FolderSkipCounts) => void;
 }
 
 /**
@@ -111,8 +69,6 @@ export const MEMBER_ACCESS = {
   write: 'write',
   createSignedUrl: 'sign',
 } as const satisfies Record<keyof ObjectStore, 'read' | 'write' | 'sign'>;
-
-type S3Location = Extract<StorageLocation, { kind: 's3' }>;
 
 const refuseWrite = (): Promise<never> => Promise.reject(new ReadOnlyStoreError());
 
@@ -149,255 +105,6 @@ export function readOnlyStore(store: ObjectStore): ObjectStore {
   };
 }
 
-async function realpathOrNull(candidate: string): Promise<string | null> {
-  try {
-    return await realpath(candidate);
-  } catch {
-    return null;
-  }
-}
-
-/** The real path of `target`, if it exists and lies under the real path of one of `fileRoots`. */
-export async function resolveFileRoot(
-  target: string,
-  fileRoots: readonly string[],
-): Promise<string> {
-  const real = await realpathOrNull(target);
-  if (real !== null) {
-    for (const root of fileRoots) {
-      const realRoot = await realpathOrNull(root);
-      if (realRoot !== null && isInside(realRoot, real)) return real;
-    }
-  }
-  throw new ConnectionStoreError('storage_connection_endpoint_forbidden');
-}
-
-/**
- * AWS's own S3 host for a URL without an endpoint, as the SDK dials it, for the `NO_PROXY` decision
- * only: there is no operator-chosen address there to check or pin.
- */
-function awsS3Host(location: S3Location, region: string): URL {
-  const domain = region.startsWith('cn-') ? 'amazonaws.com.cn' : 'amazonaws.com';
-  const virtualHosted = !location.forcePathStyle && !location.bucket.includes('.');
-  return new URL(`https://${virtualHosted ? `${location.bucket}.` : ''}s3.${region}.${domain}`);
-}
-
-/**
- * The `<bucket>.<host>` URL the S3 client dials for a custom endpoint, or null when it addresses
- * the bucket in the path: path style forced, a bucket name with a dot, or an address literal.
- */
-function virtualHostUrl(endpoint: URL, location: S3Location): string | null {
-  if (location.forcePathStyle || location.bucket.includes('.') || isIP(endpoint.hostname) !== 0) {
-    return null;
-  }
-  if (endpoint.hostname.startsWith('[')) return null;
-  const dialled = new URL(endpoint.toString());
-  dialled.hostname = `${location.bucket}.${endpoint.hostname}`;
-  return dialled.toString();
-}
-
-/** `url`'s egress decision, if the policy allows it; a refusal names no host, only its code. */
-async function assertEgressAllowed(
-  url: string,
-  options: ConnectionStoreOptions,
-): Promise<EgressAllowed> {
-  const decision = await checkEgress(url, options.egress, options.resolve);
-  if (!decision.ok) throw new ConnectionStoreError('storage_connection_endpoint_forbidden');
-  return decision;
-}
-
-/** How the client reaches a custom endpoint, once that endpoint has passed the egress check. */
-async function endpointTransport(
-  endpoint: string,
-  location: S3Location,
-  options: ConnectionStoreOptions,
-): Promise<ConnectionTransport> {
-  const decision = await assertEgressAllowed(endpoint, options);
-  const transport = transportFor(decision.url, decision.addresses, options.proxy);
-  // Pinned, every name the client dials answers with the checked addresses. Through the proxy,
-  // the bucket's virtual host is resolved by the proxy, so that name is checked as well.
-  const bucketHost = transport.kind === 'proxy' ? virtualHostUrl(decision.url, location) : null;
-  if (bucketHost !== null) await assertEgressAllowed(bucketHost, options);
-  return transport;
-}
-
-/** AWS's own host is reached through the proxy that applies to it, else by the SDK's default. */
-function awsDefaultTransport(
-  location: S3Location,
-  region: string,
-  proxy: OutboundProxyConfig | undefined,
-): ConnectionTransport | undefined {
-  const proxyUrl =
-    proxy === undefined ? null : outboundProxyFor(awsS3Host(location, region), proxy);
-  return proxyUrl === null ? undefined : { kind: 'proxy', proxyUrl };
-}
-
-async function s3Transport(
-  location: S3Location,
-  region: string,
-  options: ConnectionStoreOptions,
-): Promise<ConnectionTransport | undefined> {
-  if (location.endpoint === undefined) return awsDefaultTransport(location, region, options.proxy);
-  return endpointTransport(location.endpoint, location, options);
-}
-
-function s3ConnectionConfig(
-  location: S3Location,
-  credential: Extract<ConnectionCredential, { provider: 's3' }>,
-  region: string,
-  transport: ConnectionTransport | undefined,
-): S3ObjectStoreConfig {
-  return {
-    bucket: location.bucket,
-    region,
-    ...(location.endpoint === undefined ? {} : { endpoint: location.endpoint }),
-    ...(location.publicEndpoint === undefined ? {} : { publicEndpoint: location.publicEndpoint }),
-    accessKeyId: credential.accessKeyId,
-    secretAccessKey: credential.secretAccessKey,
-    ...(credential.sessionToken === undefined ? {} : { sessionToken: credential.sessionToken }),
-    forcePathStyle: location.forcePathStyle,
-    createBucketIfMissing: false,
-    // The guide's key lists only under its folder, so it cannot pass a `HeadBucket`.
-    checkBucketOnOpen: false,
-    keyPrefix: location.prefix,
-    ...(transport === undefined ? {} : { transport }),
-  };
-}
-
-async function openS3(
-  location: S3Location,
-  credential: Extract<ConnectionCredential, { provider: 's3' }>,
-  options: ConnectionStoreOptions,
-): Promise<ObjectStore> {
-  const region = location.region ?? 'us-east-1';
-  const transport = await s3Transport(location, region, options);
-  // Nothing here dials the public endpoint, but a signed link names it and whatever fetches the
-  // link (a browser, a runner) would, so it may not point at a private address either. A link
-  // still carries the access key id, as every SigV4 query signature does; never the secret.
-  if (location.publicEndpoint !== undefined) {
-    await assertEgressAllowed(location.publicEndpoint, options);
-  }
-  try {
-    const { createS3ObjectStoreFromConfig } = await import('./s3-store.js');
-    return await createS3ObjectStoreFromConfig(
-      s3ConnectionConfig(location, credential, region, transport),
-    );
-  } catch {
-    // The SDK's error can echo request details, so it is dropped rather than chained.
-    throw new ConnectionStoreError('storage_connection_unreachable');
-  }
-}
-
-interface ServiceAccount {
-  readonly client_email: string;
-  readonly private_key: string;
-  readonly project_id?: string;
-}
-
-/**
- * The key in `json`, or null. Exported for its test: `openConnectionStore` checks the credential
- * against the contracts schema first, which refuses the same `type`s, so the opener never shows
- * this check on its own.
- */
-export function parseServiceAccount(json: string): ServiceAccount | null {
-  let value: unknown;
-  try {
-    value = JSON.parse(json);
-  } catch {
-    return null;
-  }
-  if (typeof value !== 'object' || value === null) return null;
-  const email: unknown = Reflect.get(value, 'client_email');
-  const key: unknown = Reflect.get(value, 'private_key');
-  const project: unknown = Reflect.get(value, 'project_id');
-  if (typeof email !== 'string' || email === '' || typeof key !== 'string' || key === '') {
-    return null;
-  }
-  // An `external_account` or `authorized_user` file is not a key: its sources are never followed.
-  // A key must say what it is, so one with no `type` is refused too.
-  if (Reflect.get(value, 'type') !== 'service_account') return null;
-  return {
-    client_email: email,
-    private_key: key,
-    ...(typeof project === 'string' && project !== '' ? { project_id: project } : {}),
-  };
-}
-
-// The gcs URL grammar has no endpoint parameter, so a GCS connection always dials Google's own
-// API host and there is no address to check or pin.
-async function openGcs(
-  location: Extract<StorageLocation, { kind: 'gcs' }>,
-  credential: Extract<ConnectionCredential, { provider: 'gcs' }>,
-  options: ConnectionStoreOptions,
-): Promise<ObjectStore> {
-  // The SDK sends every request to that host, so a customer connection would bypass the egress
-  // check. A GCS URL names no endpoint to check instead.
-  if (options.gcsEmulatorHost !== undefined) {
-    throw new ConnectionStoreError('storage_connection_endpoint_forbidden');
-  }
-  let auth: Pick<GcsObjectStoreConfig, 'accessToken' | 'credentials'>;
-  let projectId = location.projectId;
-  if ('accessToken' in credential) {
-    // A token names no project; without one the client would look in gcloud or the metadata server.
-    if (projectId === undefined) throw new ConnectionStoreError('storage_connection_url_invalid');
-    auth = { accessToken: credential.accessToken };
-  } else {
-    const account = parseServiceAccount(credential.serviceAccountJson);
-    // Neither the JSON nor a parser's message is chained: either could echo the private key.
-    if (account === null) throw new ConnectionStoreError('storage_connection_url_invalid');
-    projectId ??= account.project_id;
-    auth = {
-      credentials: { client_email: account.client_email, private_key: account.private_key },
-    };
-  }
-  const { createGcsObjectStoreFromConfig, GcsEndpointForbiddenError } =
-    await import('./gcs-store.js');
-  try {
-    return await createGcsObjectStoreFromConfig({
-      bucket: location.bucket,
-      keyPrefix: location.prefix,
-      ...(projectId === undefined ? {} : { projectId }),
-      ...auth,
-      // The guide's object roles cannot read the bucket's metadata.
-      checkBucketOnOpen: false,
-      ...(options.gcsApiEndpoint === undefined ? {} : { apiEndpoint: options.gcsApiEndpoint }),
-      // The variable may be set without the caller passing it; the built client is checked too.
-      requireApiEndpoint: true,
-    });
-  } catch (error) {
-    if (error instanceof GcsEndpointForbiddenError) {
-      throw new ConnectionStoreError('storage_connection_endpoint_forbidden');
-    }
-    throw new ConnectionStoreError('storage_connection_unreachable');
-  }
-}
-
-async function openAzblob(
-  location: Extract<StorageLocation, { kind: 'azblob' }>,
-  credential: Extract<ConnectionCredential, { provider: 'azblob' }>,
-  options: ConnectionStoreOptions,
-): Promise<ObjectStore> {
-  // The default account host is checked and pinned too, not only an `endpoint=` one: the name is
-  // fixed, but what the operator's resolver answers for it is not.
-  const decision = await assertEgressAllowed(location.serviceUrl, options);
-  const transport = transportFor(decision.url, decision.addresses, options.proxy);
-  try {
-    const { createAzureBlobObjectStoreFromConfig } = await import('./azure-blob-store.js');
-    return await createAzureBlobObjectStoreFromConfig({
-      serviceUrl: location.serviceUrl,
-      container: location.container,
-      keyPrefix: location.prefix,
-      connection:
-        'accountKey' in credential
-          ? new AzureAccountKeyConnection(location.account, credential.accountKey)
-          : new AzureSasTokenConnection(location.account, credential.sasToken),
-      transport,
-    });
-  } catch {
-    throw new ConnectionStoreError('storage_connection_unreachable');
-  }
-}
-
 async function openLocation(
   location: StorageLocation,
   credential: ConnectionCredential,
@@ -406,22 +113,7 @@ async function openLocation(
   if (credential.provider !== location.kind) {
     throw new ConnectionStoreError('storage_connection_url_invalid');
   }
-  if (location.kind === 'file') {
-    const root = await resolveFileRoot(location.root, options.fileRoots);
-    return createFolderObjectStore(root, {
-      ...(options.onSkipped === undefined ? {} : { onSkipped: options.onSkipped }),
-    });
-  }
-  if (location.kind === 's3' && credential.provider === 's3') {
-    return openS3(location, credential, options);
-  }
-  if (location.kind === 'gcs' && credential.provider === 'gcs') {
-    return openGcs(location, credential, options);
-  }
-  if (location.kind === 'azblob' && credential.provider === 'azblob') {
-    return openAzblob(location, credential, options);
-  }
-  throw new ConnectionStoreError('storage_connection_url_invalid');
+  return storageBackend(location).openConnection(location, credential, options);
 }
 
 /**

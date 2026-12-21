@@ -122,12 +122,12 @@ Value: `64`
 | `id` | `string` | Yes |  |
 | `name` | `string` | Yes |  |
 | `kind` | `"builder" \| "mcp-project" \| "a2a-agent" \| "app-backend"` | Yes |  |
-| `agentIds` | `readonly string[]` | Yes |  |
+| `agentIds` | `readonly string & z.core.$brand<"AgentId">[]` | Yes |  |
 | `toolNames` | `null \| readonly string[]` | Yes |  |
 | `redirectUris` | `readonly string[]` | Yes |  |
 | `oidcAudience` | `null \| string` | Yes | The ID token audience of an `app-backend` client; `null` for every other kind. |
 | `hasClientSecret` | `false \| true` | Yes |  |
-| `actsForPrincipalId` | `string` | Yes |  |
+| `actsForPrincipalId` | `string & z.core.$brand<"PrincipalId">` | Yes |  |
 | `apiKeyIds` | `readonly string[]` | Yes |  |
 | `revokedAt` | `null \| string` | Yes |  |
 | `createdAt` | `string` | Yes |  |
@@ -144,12 +144,12 @@ shown once, by the mint answer.
 | `id` | `string` | Yes |  |
 | `name` | `string` | Yes |  |
 | `kind` | `"builder" \| "mcp-project" \| "a2a-agent" \| "app-backend"` | Yes |  |
-| `agentIds` | `readonly string[]` | Yes |  |
+| `agentIds` | `readonly string & z.core.$brand<"AgentId">[]` | Yes |  |
 | `toolNames` | `null \| readonly string[]` | Yes |  |
 | `redirectUris` | `readonly string[]` | Yes |  |
 | `oidcAudience` | `null \| string` | Yes | The ID token audience of an `app-backend` client; `null` for every other kind. |
 | `hasClientSecret` | `false \| true` | Yes |  |
-| `actsForPrincipalId` | `string` | Yes |  |
+| `actsForPrincipalId` | `string & z.core.$brand<"PrincipalId">` | Yes |  |
 | `apiKeyIds` | `readonly string[]` | Yes |  |
 | `revokedAt` | `null \| string` | Yes |  |
 | `createdAt` | `string` | Yes |  |
