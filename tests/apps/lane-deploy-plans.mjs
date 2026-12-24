@@ -20,6 +20,7 @@ import {
 import { appImage } from './lane-build-image.mjs';
 
 export {
+  withHostPorts,
   withProductionApps,
   standInImage,
   standInPlatformImages,

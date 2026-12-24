@@ -253,29 +253,29 @@ run "the_gateway_has_an_internal_application_load_balancer" {
 
   assert {
     condition = (
-      google_compute_region_network_endpoint_group.gateway.network_endpoint_type == "SERVERLESS" &&
-      google_compute_region_network_endpoint_group.gateway.cloud_run[0].service == google_cloud_run_v2_service.gateway.name
+      google_compute_region_network_endpoint_group.gateway[0].network_endpoint_type == "SERVERLESS" &&
+      google_compute_region_network_endpoint_group.gateway[0].cloud_run[0].service == google_cloud_run_v2_service.gateway.name
     )
     error_message = "a serverless NEG must point at the gateway Cloud Run service"
   }
 
   assert {
     condition = (
-      google_compute_region_backend_service.gateway.load_balancing_scheme == "INTERNAL_MANAGED" &&
-      [for b in google_compute_region_backend_service.gateway.backend : b.group] == [google_compute_region_network_endpoint_group.gateway.id] &&
-      google_compute_region_url_map.gateway.default_service == google_compute_region_backend_service.gateway.id &&
-      google_compute_region_target_http_proxy.gateway.url_map == google_compute_region_url_map.gateway.id
+      google_compute_region_backend_service.gateway[0].load_balancing_scheme == "INTERNAL_MANAGED" &&
+      [for b in google_compute_region_backend_service.gateway[0].backend : b.group] == [google_compute_region_network_endpoint_group.gateway[0].id] &&
+      google_compute_region_url_map.gateway[0].default_service == google_compute_region_backend_service.gateway[0].id &&
+      google_compute_region_target_http_proxy.gateway[0].url_map == google_compute_region_url_map.gateway[0].id
     )
     error_message = "the backend service must be INTERNAL_MANAGED on the gateway NEG, behind the URL map and target proxy"
   }
 
   assert {
     condition = (
-      google_compute_forwarding_rule.gateway.load_balancing_scheme == "INTERNAL_MANAGED" &&
-      google_compute_forwarding_rule.gateway.port_range == "80" &&
-      google_compute_forwarding_rule.gateway.ip_address == google_compute_address.gateway_internal.id &&
-      google_compute_forwarding_rule.gateway.subnetwork == google_compute_subnetwork.services[0].id &&
-      google_compute_forwarding_rule.gateway.target == google_compute_region_target_http_proxy.gateway.id
+      google_compute_forwarding_rule.gateway[0].load_balancing_scheme == "INTERNAL_MANAGED" &&
+      google_compute_forwarding_rule.gateway[0].port_range == "80" &&
+      google_compute_forwarding_rule.gateway[0].ip_address == google_compute_address.gateway_internal.id &&
+      google_compute_forwarding_rule.gateway[0].subnetwork == google_compute_subnetwork.services[0].id &&
+      google_compute_forwarding_rule.gateway[0].target == google_compute_region_target_http_proxy.gateway[0].id
     )
     error_message = "the internal forwarding rule must serve port 80 at the gateway's internal address in the services subnet"
   }
@@ -411,8 +411,8 @@ run "an_adopted_network_still_gets_the_sandbox_firewall_and_uses_its_subnetwork"
 
   assert {
     condition = (
-      google_compute_forwarding_rule.gateway.network == var.network &&
-      google_compute_forwarding_rule.gateway.subnetwork == var.subnetwork &&
+      google_compute_forwarding_rule.gateway[0].network == var.network &&
+      google_compute_forwarding_rule.gateway[0].subnetwork == var.subnetwork &&
       google_compute_address.gateway_internal.subnetwork == var.subnetwork &&
       length(google_compute_subnetwork.proxy_only) == 0
     )
@@ -633,6 +633,79 @@ run "both_cloud_sql_proxy_sidecars_use_the_private_ip" {
     ])
     error_message = "the web and gateway cloud-sql-proxy sidecars must pass --private-ip"
   }
+}
+
+run "idle_cpu_is_billed_only_where_work_outlives_a_request" {
+  command = plan
+
+  variables {
+    apps = {
+      crm = {
+        image    = "docker.io/example/crm@sha256:6666666666666666666666666666666666666666666666666666666666666666"
+        url      = "https://crm.example.com"
+        role_sql = "create role app_crm;"
+      }
+    }
+  }
+
+  assert {
+    condition = alltrue([
+      for service in [google_cloud_run_v2_service.web, google_cloud_run_v2_service.gateway, google_cloud_run_v2_service.app["crm"]] :
+      one([for c in service.template[0].containers : c.resources[0].limits.cpu if c.name == "cloud-sql-proxy"]) == "250m"
+    ])
+    error_message = "a cloud-sql-proxy sidecar must not be billed as a whole CPU"
+  }
+
+  assert {
+    condition     = google_cloud_run_v2_service.runner_manager.template[0].containers[0].resources[0].cpu_idle == true
+    error_message = "the runner manager works only inside requests, so its CPU is billed only during them"
+  }
+
+  assert {
+    condition = alltrue([
+      for service in [google_cloud_run_v2_service.web, google_cloud_run_v2_service.gateway, google_cloud_run_v2_service.app["crm"]] :
+      service.template[0].containers[0].resources[0].cpu_idle != true
+    ])
+    error_message = "web runs, gateway usage settlement and app recipes continue after the response, so their CPU must not be throttled"
+  }
+}
+
+run "an_app_without_background_work_is_billed_only_during_requests" {
+  command = plan
+
+  variables {
+    apps = {
+      wiki = {
+        image           = "docker.io/example/wiki@sha256:6666666666666666666666666666666666666666666666666666666666666666"
+        url             = "https://wiki.example.com"
+        role_sql        = "create role app_wiki;"
+        always_on       = false
+        background_work = false
+      }
+    }
+  }
+
+  assert {
+    condition     = alltrue([for c in google_cloud_run_v2_service.app["wiki"].template[0].containers : c.resources[0].cpu_idle == true])
+    error_message = "background_work = false must bill every container of the app only during requests"
+  }
+}
+
+run "an_always_on_app_cannot_give_up_background_work" {
+  command = plan
+
+  variables {
+    apps = {
+      wiki = {
+        image           = "docker.io/example/wiki@sha256:6666666666666666666666666666666666666666666666666666666666666666"
+        url             = "https://wiki.example.com"
+        role_sql        = "create role app_wiki;"
+        background_work = false
+      }
+    }
+  }
+
+  expect_failures = [var.apps]
 }
 
 run "cloud_sql_is_postgres_16_enterprise_and_protected_by_default" {
@@ -3017,31 +3090,31 @@ run "sandboxes_reach_web_only_on_its_run_routes_at_the_gateway_load_balancer" {
 
   assert {
     condition = (
-      google_compute_region_network_endpoint_group.web_internal.network_endpoint_type == "SERVERLESS" &&
-      google_compute_region_network_endpoint_group.web_internal.cloud_run[0].service == google_cloud_run_v2_service.web.name &&
-      google_compute_region_backend_service.web_internal.load_balancing_scheme == "INTERNAL_MANAGED" &&
-      [for b in google_compute_region_backend_service.web_internal.backend : b.group] == [google_compute_region_network_endpoint_group.web_internal.id]
+      google_compute_region_network_endpoint_group.web_internal[0].network_endpoint_type == "SERVERLESS" &&
+      google_compute_region_network_endpoint_group.web_internal[0].cloud_run[0].service == google_cloud_run_v2_service.web.name &&
+      google_compute_region_backend_service.web_internal[0].load_balancing_scheme == "INTERNAL_MANAGED" &&
+      [for b in google_compute_region_backend_service.web_internal[0].backend : b.group] == [google_compute_region_network_endpoint_group.web_internal[0].id]
     )
     error_message = "web's internal backend must be an INTERNAL_MANAGED backend service on a serverless NEG for the web service"
   }
 
   assert {
     condition = (
-      google_compute_region_url_map.gateway.default_service == google_compute_region_backend_service.gateway.id &&
-      [for h in google_compute_region_url_map.gateway.host_rule : h.path_matcher] == ["sandbox"] &&
-      alltrue([for h in google_compute_region_url_map.gateway.host_rule : toset(h.hosts) == toset(["*"])]) &&
-      [for p in google_compute_region_url_map.gateway.path_matcher : p.default_service] == [google_compute_region_backend_service.gateway.id] &&
-      length(flatten([for p in google_compute_region_url_map.gateway.path_matcher : p.path_rule])) == 0
+      google_compute_region_url_map.gateway[0].default_service == google_compute_region_backend_service.gateway[0].id &&
+      [for h in google_compute_region_url_map.gateway[0].host_rule : h.path_matcher] == ["sandbox"] &&
+      alltrue([for h in google_compute_region_url_map.gateway[0].host_rule : toset(h.hosts) == toset(["*"])]) &&
+      [for p in google_compute_region_url_map.gateway[0].path_matcher : p.default_service] == [google_compute_region_backend_service.gateway[0].id] &&
+      length(flatten([for p in google_compute_region_url_map.gateway[0].path_matcher : p.path_rule])) == 0
     )
     error_message = "every path but web's run routes, the model API included, must stay on the gateway"
   }
 
   assert {
     condition = (
-      [for r in flatten([for p in google_compute_region_url_map.gateway.path_matcher : p.route_rules]) : r.service] ==
+      [for r in flatten([for p in google_compute_region_url_map.gateway[0].path_matcher : p.route_rules]) : r.service] ==
       ["projects/aw-test-project/regions/asia-northeast1/backendServices/agent-workspace-web-internal"] &&
       toset(flatten([
-        for r in flatten([for p in google_compute_region_url_map.gateway.path_matcher : p.route_rules]) :
+        for r in flatten([for p in google_compute_region_url_map.gateway[0].path_matcher : p.route_rules]) :
         [for m in r.match_rules : m.path_template_match]
         ])) == toset([
         "/api/sessions/*/state-entries",
@@ -3050,7 +3123,7 @@ run "sandboxes_reach_web_only_on_its_run_routes_at_the_gateway_load_balancer" {
         "/api/sessions/*/file-search",
       ]) &&
       alltrue(flatten([
-        for r in flatten([for p in google_compute_region_url_map.gateway.path_matcher : p.route_rules]) : [
+        for r in flatten([for p in google_compute_region_url_map.gateway[0].path_matcher : p.route_rules]) : [
           for m in r.match_rules : m.prefix_match == null && m.full_path_match == null && m.regex_match == null
         ]
       ]))
@@ -3101,4 +3174,126 @@ run "the_session_mirror_host_is_bypassed_by_the_sandbox_egress_proxy" {
     )
     error_message = "the session mirror's host must be the proxy bypass, or the runner manager refuses to start"
   }
+}
+
+# ── The sandboxes' entry VM (sandbox-entry.tf, ADR-0178) ──────────────────────────────────────────
+
+run "the_load_balancer_is_the_default_sandbox_entry" {
+  command = plan
+
+  assert {
+    condition = (
+      length(google_compute_forwarding_rule.gateway) == 1 &&
+      length(google_compute_region_instance_group_manager.sandbox_entry) == 0 &&
+      length(google_compute_instance_template.sandbox_entry) == 0 &&
+      length(google_compute_firewall.sandbox_entry_ingress) == 0
+    )
+    error_message = "without sandbox_entry the load balancer serves sandboxes and no entry VM exists"
+  }
+}
+
+run "a_vm_sandbox_entry_replaces_the_load_balancer_at_the_same_address" {
+  command = plan
+
+  variables {
+    sandbox_entry = "vm"
+  }
+
+  assert {
+    condition = (
+      length(google_compute_forwarding_rule.gateway) == 0 &&
+      length(google_compute_region_target_http_proxy.gateway) == 0 &&
+      length(google_compute_region_url_map.gateway) == 0 &&
+      length(google_compute_region_backend_service.gateway) == 0 &&
+      length(google_compute_region_backend_service.web_internal) == 0 &&
+      length(google_compute_subnetwork.proxy_only) == 0
+    )
+    error_message = "no part of the internal load balancer may be left to bill beside the VM"
+  }
+
+  assert {
+    condition = (
+      google_compute_instance_template.sandbox_entry[0].machine_type == "e2-micro" &&
+      google_compute_instance_template.sandbox_entry[0].network_interface[0].network_ip == google_compute_address.gateway_internal.address &&
+      length(google_compute_instance_template.sandbox_entry[0].network_interface[0].access_config) == 0 &&
+      length(google_compute_instance_template.sandbox_entry[0].service_account) == 0 &&
+      google_compute_region_instance_group_manager.sandbox_entry[0].target_size == 1 &&
+      google_compute_region_instance_group_manager.sandbox_entry[0].distribution_policy_target_shape == "ANY" &&
+      one(google_compute_region_instance_group_manager.sandbox_entry[0].update_policy).max_surge_fixed == 0
+    )
+    error_message = "the entry is one e2-micro on the gateway's internal address, in any zone with room, with no external IP and no service account"
+  }
+
+  assert {
+    condition = (
+      google_compute_firewall.sandbox_allow_gateway.destination_ranges == toset(["10.10.0.50/32"]) &&
+      flatten([for a in google_compute_firewall.sandbox_allow_gateway.allow : tolist(a.ports)]) == ["80"] &&
+      [for d in google_compute_firewall.sandbox_deny_google_vips.deny : d.protocol] == ["all"] &&
+      !contains(google_compute_firewall.sandbox_deny_egress.destination_ranges, "0.0.0.0/0") &&
+      local.gateway_internal_url == "http://10.10.0.50"
+    )
+    error_message = "the sandbox firewall and the address must be the ones the load balancer has"
+  }
+
+  assert {
+    condition = (
+      google_compute_firewall.sandbox_entry_ingress[0].direction == "INGRESS" &&
+      google_compute_firewall.sandbox_entry_ingress[0].target_tags == toset(["aw-sandbox-entry"]) &&
+      google_compute_firewall.sandbox_entry_ingress[0].source_ranges == toset(["10.10.0.0/24", "10.10.4.0/22", "35.191.0.0/16", "130.211.0.0/22"]) &&
+      flatten([for a in google_compute_firewall.sandbox_entry_ingress[0].allow : tolist(a.ports)]) == ["80"]
+    )
+    error_message = "only the services, the sandboxes and Google's health checkers may open tcp 80 on the entry VM"
+  }
+
+  assert {
+    condition = alltrue([
+      for path, to_web in {
+        "/api/sessions/0b1c-a_b/state-entries"          = true
+        "/api/sessions/0b1c/state-streams?after=1"      = true
+        "/api/sessions/0b1c/state-blobs"                = true
+        "/api/sessions/0b1c/file-search"                = true
+        "/v1/messages"                                  = false
+        "/api/sessions/0b1c"                            = false
+        "/api/sessions/0b1c/messages"                   = false
+        "/api/sessions/0b1c/state-entries/x"            = false
+        "/api/sessions/../state-entries"                = false
+        "/api/sessions/a%2F..%2Fb/state-entries"        = false
+        "/api/admin/../sessions/0b1c/state-entries"     = false
+        "/api/admin?x=/api/sessions/0b1c/state-entries" = false
+      } : can(regex("^(${local.sandbox_entry_web_routes})(\\?.*)?$", path)) == to_web
+    ])
+    error_message = "the VM must send web exactly its four run routes, judged on the path as sent"
+  }
+
+  assert {
+    condition = (
+      strcontains(local.sandbox_entry_nginx, "map $request_uri $run_host") &&
+      strcontains(local.sandbox_entry_nginx, "proxy_pass https://$run_host;") &&
+      strcontains(local.sandbox_entry_nginx, "proxy_ssl_verify on;") &&
+      can(regex("@sha256:[0-9a-f]{64}$", local.sandbox_entry_image))
+    )
+    error_message = "nginx must choose the host from the raw path, send that path on, verify TLS, and run from a digest"
+  }
+}
+
+run "a_vm_sandbox_entry_is_refused_on_an_adopted_network" {
+  command = plan
+
+  variables {
+    sandbox_entry = "vm"
+    network       = "projects/aw-test-project/global/networks/existing"
+    subnetwork    = "projects/aw-test-project/regions/asia-northeast1/subnetworks/existing-services"
+  }
+
+  expect_failures = [terraform_data.input_checks]
+}
+
+run "an_unknown_sandbox_entry_is_refused" {
+  command = plan
+
+  variables {
+    sandbox_entry = "none"
+  }
+
+  expect_failures = [var.sandbox_entry]
 }

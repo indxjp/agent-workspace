@@ -127,6 +127,16 @@ variable "web_always_on" {
   default     = true
 }
 
+variable "sandbox_entry" {
+  description = "What answers at the one private address sandboxes may reach. load-balancer is a regional internal Application Load Balancer, redundant and billed for at least three proxy instances; vm is one e2-micro in one zone, for a preview: sandboxes stop working while it is replaced."
+  type        = string
+  default     = "load-balancer"
+  validation {
+    condition     = contains(["load-balancer", "vm"], var.sandbox_entry)
+    error_message = "sandbox_entry must be load-balancer or vm."
+  }
+}
+
 variable "web_max_instance_count" {
   type    = number
   default = 3
@@ -246,7 +256,7 @@ variable "alerts_email" {
 }
 
 variable "apps" {
-  description = "The project's apps, rendered by aw deploy from agent-workspace.yaml: name => image (a digest reference), url (the https address people use) and role_sql (the SQL that creates the app's database role), plus optionally workspace_id (the uuid of the workspace the app acts in), connector_id (the id the platform reaches the app through) and api_key_secret (the id of a Secret Manager secret in this project that holds the app's Admin API key; never the key itself). A set workspace_id or connector_id becomes AW_WORKSPACE_ID or AW_APP_CONNECTOR_ID; api_key_secret becomes AW_APP_API_KEY, read by the app's own service account from that one secret. An optional sign_in (needs oidc_issuer) holds oidc_client_id (the app's own client at oidc_issuer), oidc_client_secret (the id of the Secret Manager secret holding that client's secret), app_client_id (the app's app-backend endpoint client) and app_client_secret (the id of the Secret Manager secret holding that client's secret); it becomes AW_OIDC_ISSUER_URL, AW_OIDC_CLIENT_ID, AW_OIDC_CLIENT_SECRET, AW_APP_CLIENT_ID and AW_APP_CLIENT_SECRET, the two secrets read by the app's own service account. always_on (default true) keeps one instance running, which an app with schedule() recipes needs; false lets it scale to zero. Each app gets a Cloud Run service, a database role, two secrets and a service account. Empty (the default) creates none of it."
+  description = "The project's apps, rendered by aw deploy from agent-workspace.yaml: name => image (a digest reference), url (the https address people use) and role_sql (the SQL that creates the app's database role), plus optionally workspace_id (the uuid of the workspace the app acts in), connector_id (the id the platform reaches the app through) and api_key_secret (the id of a Secret Manager secret in this project that holds the app's Admin API key; never the key itself). A set workspace_id or connector_id becomes AW_WORKSPACE_ID or AW_APP_CONNECTOR_ID; api_key_secret becomes AW_APP_API_KEY, read by the app's own service account from that one secret. An optional sign_in (needs oidc_issuer) holds oidc_client_id (the app's own client at oidc_issuer), oidc_client_secret (the id of the Secret Manager secret holding that client's secret), app_client_id (the app's app-backend endpoint client) and app_client_secret (the id of the Secret Manager secret holding that client's secret); it becomes AW_OIDC_ISSUER_URL, AW_OIDC_CLIENT_ID, AW_OIDC_CLIENT_SECRET, AW_APP_CLIENT_ID and AW_APP_CLIENT_SECRET, the two secrets read by the app's own service account. always_on (default true) keeps one instance running, which an app with schedule() recipes needs; false lets it scale to zero. background_work (default true) keeps CPU allocated for as long as an instance is up, which an app with recipes needs because they go on after the response; false bills CPU only during requests and needs always_on = false. Each app gets a Cloud Run service, a database role, two secrets and a service account. Empty (the default) creates none of it."
   type = map(object({
     image          = string
     url            = string
@@ -260,7 +270,8 @@ variable "apps" {
       app_client_id      = string
       app_client_secret  = string
     }))
-    always_on = optional(bool, true)
+    always_on       = optional(bool, true)
+    background_work = optional(bool, true)
   }))
   default = {}
   validation {
@@ -275,6 +286,10 @@ variable "apps" {
     # Cloud Run service name. A trailing hyphen would end the service and Compute resource names.
     condition     = alltrue([for name, _ in var.apps : can(regex("^[a-z0-9]([a-z0-9-]*[a-z0-9])?$", name)) && length(name) <= 25])
     error_message = "app names must be lower-case kebab (^[a-z0-9]([a-z0-9-]*[a-z0-9])?$) and at most 25 characters."
+  }
+  validation {
+    condition     = alltrue([for _, app in var.apps : app.background_work || !app.always_on])
+    error_message = "an app with background_work = false must also set always_on = false."
   }
   validation {
     condition     = alltrue([for _, app in var.apps : can(regex("^https://[^/:?#@]+(/.*)?$", app.url))])

@@ -86,12 +86,15 @@ while read -r name dockerfile target engine engine_version <&3; do
   fi
   printf '::endgroup::\n'
   printf '%s: trivy gate (%s)\n' "$name" "$platform"
-  if sh infra/release/trivy-gate.sh --platform "$platform" "$reference"; then
-    printf 'passed: %s\n' "$name"
-  else
-    printf '::error::%s has a fixable HIGH or CRITICAL finding; images-v* would refuse to publish it\n' "$name"
-    failed="$failed $name"
-  fi
+  gate=0
+  sh infra/release/trivy-gate.sh --platform "$platform" "$reference" || gate=$?
+  case "$gate" in
+    0) printf 'passed: %s\n' "$name" ;;
+    3) printf '::error::%s has a fixable HIGH or CRITICAL finding; images-v* would refuse to publish it\n' "$name" ;;
+    4) printf '::error::%s was not scanned: trivy could not download its vulnerability database\n' "$name" ;;
+    *) printf '::error::%s was not scanned: trivy exited %s\n' "$name" "$gate" ;;
+  esac
+  [ "$gate" -eq 0 ] || failed="$failed $name"
   # The images are large; keep the runner's disk for the next build.
   docker image rm "$reference" >/dev/null
 done 3< "$plan"

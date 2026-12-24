@@ -120,6 +120,18 @@ describe('the surface chat model (S1-17, #455)', () => {
     expect(state.run.heading.status?.tone).toBe('danger');
   });
 
+  it('keeps a run paused for approval as paused: done does not call it Completed (#2581)', () => {
+    const state = fold([
+      { kind: 'run-status', id: '1', data: { status: 'running', error: null } },
+      agentMessage('m1', 'I will record the yield figures now.'),
+      { kind: 'run-status', id: '2', data: { status: 'awaiting_approval', error: null } },
+      { kind: 'done' },
+    ]);
+    expect(state.outcomeKnown).toBe(true);
+    expect(state.run.heading.status?.label).toBe('Awaiting approval');
+    expect(state.run.failure?.code).toBe('run_awaiting_approval');
+  });
+
   it('shows no failure for a cancelled run', () => {
     const state = fold([{ kind: 'run-failed', data: { status: 'cancelled', message: 'stopped' } }]);
     expect(state.run.failure).toBeNull();
@@ -344,6 +356,22 @@ describe('visibleSurfaceFailure (issue #661)', () => {
       const shown = visibleSurfaceFailure({ code, message: 'Choose a model.' }, undefined, strings);
       expect(shown).toEqual({ code: null, message: strings.unavailable });
     }
+  });
+
+  it('tells the visitor, on the widget and the try page, that this chat cannot approve (#2581)', () => {
+    const paused = fold([
+      { kind: 'run-status', id: '1', data: { status: 'awaiting_approval', error: null } },
+    ]).run.failure;
+    if (paused === null) throw new Error('the pause left no notice');
+    for (const environment of [undefined, 'local'] as const) {
+      expect(visibleSurfaceFailure(paused, environment, strings)).toEqual({
+        code: null,
+        message: strings.approvalUnavailable,
+      });
+    }
+    expect(visibleSurfaceFailure(paused, undefined, surfaceStrings('ja')).message).toBe(
+      surfaceStrings('ja').approvalUnavailable,
+    );
   });
 
   it('leaves every other failure as it was', () => {

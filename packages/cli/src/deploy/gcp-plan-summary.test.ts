@@ -24,6 +24,16 @@ it('prints the standard idle cost when the plan sets size standard', async () =>
   expect(summary).not.toContain('Idle cost: small');
 });
 
+it('names the entry VM instead of the load balancer when the plan sets sandbox_entry = vm', async () => {
+  const plan: unknown = JSON.parse(await fixture('plan.json'));
+  const withEntry = (value: string) =>
+    summarisePlan(JSON.stringify({ ...(plan as object), variables: { sandbox_entry: { value } } }));
+
+  expect(withEntry('vm')).toContain('one e2-micro VM (the sandbox entry) are the idle costs');
+  expect(withEntry('vm')).not.toContain('load balancer');
+  expect(withEntry('load-balancer')).toBe(await fixture('plan-summary.txt'));
+});
+
 it('names the egress proxy VM and Cloud NAT, with no figure, when the plan sets sandbox_internet', async () => {
   const plan: unknown = JSON.parse(await fixture('plan.json'));
   const withInternet = (value: boolean) =>

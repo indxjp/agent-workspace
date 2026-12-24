@@ -31,13 +31,13 @@ theorem clusters_partition_the_tables :
       ((WireEnum.all : List Current.Cluster).map (·.tables.length)).sum =
         Snapshot.tableCount := by decide +kernel
 
-/-- Today's schema has 128 checks that are not closed sets, and every one of them is given a
+/-- Today's schema has 130 checks that are not closed sets, and every one of them is given a
 meaning by at least one cluster. -/
 @[aw_spec (tier := T0)
   (doc := "docs/20-design/formal/inventory.md#5-db-tables-packagescoresrcdbschemats-33-tables")
   (ts := "packages/core/src/db/schema/index.ts")]
 theorem every_other_check_is_refined :
-    Current.otherChecks.length = 128 ∧
+    Current.otherChecks.length = 130 ∧
       (Current.otherChecks.all fun (t, n) => !(Current.refinedBy t n).isEmpty) = true := by decide +kernel
 
 /-- Exactly two checks are given a meaning by two clusters: the default-model pairs of workspaces

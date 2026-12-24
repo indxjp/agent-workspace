@@ -95,6 +95,12 @@ it('writes always_on only when the project file says alwaysOn', () => {
   expect(appVariables({ desk: DESK })['desk']).not.toHaveProperty('always_on');
 });
 
+it('writes background_work only when the project file says backgroundWork', () => {
+  const desk = { ...DESK, alwaysOn: false, backgroundWork: false };
+  expect(appVariables({ desk })['desk']).toHaveProperty('background_work', false);
+  expect(appVariables({ desk: DESK })['desk']).not.toHaveProperty('background_work');
+});
+
 it('writes an app sign-in as two client ids and two Secret Manager ids, and nothing without one', () => {
   const signIn = {
     oidcClientId: 'desk',

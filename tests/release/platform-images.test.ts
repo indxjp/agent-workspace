@@ -220,7 +220,8 @@ describe('the release trivy gate (#373, docs/adr/0087)', () => {
 
   it('writes the gate flags in one script, and both callers run that script', () => {
     for (const flag of [
-      '--exit-code 1',
+      '--exit-code 3',
+      '--skip-db-update',
       '--severity HIGH,CRITICAL',
       '--ignore-unfixed',
       '--ignorefile "$root/.trivyignore.yaml"',
@@ -265,6 +266,61 @@ describe('the release trivy gate (#373, docs/adr/0087)', () => {
     expect(scanned.length).toBe(8);
     for (const image of scanned) expect(result.stdout).toContain(`passed: ${image.name}\n`);
     // Nine images through a POSIX shell: slower than the default 5 s on a Windows host.
+  }, 60_000);
+
+  it('names a database download failure as unscanned, never as a finding (#2592)', () => {
+    // docker builds everything; trivy cannot download its database for the gateway, finds a fixable
+    // HIGH in the tool-host, and passes everything else.
+    const bin = mkdtempSync(path.join(tmpdir(), 'aw-scan-images-'));
+    temporary.push(bin);
+    writeFileSync(
+      path.join(bin, 'trivy'),
+      [
+        '#!/bin/sh',
+        'case "$*" in *--download-db-only*) [ -f "$AW_TEST_NO_DB" ] && exit 1; exit 0 ;; esac',
+        'case "$*" in *agent-workspace-scan/gateway:local*) exit 9 ;; esac',
+        'case "$*" in *agent-workspace-scan/tool-host:local*) exit 3 ;; esac',
+        'exit 0',
+        '',
+      ].join('\n'),
+      { mode: 0o755 },
+    );
+    // The download fails only while the gateway is scanned: the docker stub creates the flag on the
+    // gateway build and removes it on the next image's build.
+    const flag = path.join(bin, 'no-db');
+    writeFileSync(
+      path.join(bin, 'docker'),
+      [
+        '#!/bin/sh',
+        `case "$*" in *agent-workspace-scan/gateway:local*buildx*|*buildx*agent-workspace-scan/gateway:local*) : > '${flag}' ;;`,
+        `  *buildx*) rm -f '${flag}' ;; esac`,
+        'exit 0',
+        '',
+      ].join('\n'),
+      { mode: 0o755 },
+    );
+    const result = spawnSync(shell, ['infra/release/scan-images.sh'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        AW_TEST_NO_DB: flag,
+        TRIVY_DB_RETRY_DELAY: '0',
+        PATH: [bin, process.env['PATH']].join(path.delimiter),
+      },
+    });
+    if (result.error) throw result.error;
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain(
+      '::error::gateway was not scanned: trivy could not download its vulnerability database',
+    );
+    expect(result.stdout).not.toContain('::error::gateway has a fixable HIGH or CRITICAL finding');
+    expect(result.stdout).toContain(
+      '::error::tool-host has a fixable HIGH or CRITICAL finding; images-v* would refuse to publish it',
+    );
+    expect(result.stderr).toContain(
+      'images that did not build or failed the trivy gate: gateway tool-host',
+    );
   }, 60_000);
 
   it("tags each invocation uniquely, so concurrent jobs on one daemon never remove each other's image", () => {
@@ -440,6 +496,91 @@ describe('the release trivy gate (#373, docs/adr/0087)', () => {
       expect(days).toBeGreaterThan(0);
       expect(days).toBeLessThanOrEqual(366);
     }
+  });
+
+  // A stand-in trivy that logs each call and fails its first `fails` database downloads.
+  function fakeTrivy(fails: number, scanExit: number): { bin: string; calls: string } {
+    const bin = mkdtempSync(path.join(tmpdir(), 'aw-trivy-gate-'));
+    temporary.push(bin);
+    const calls = path.join(bin, 'calls.log');
+    const count = path.join(bin, 'count');
+    writeFileSync(count, '0');
+    writeFileSync(
+      path.join(bin, 'trivy'),
+      [
+        '#!/bin/sh',
+        `echo "$*" >> '${calls}'`,
+        'case "$*" in *--download-db-only*)',
+        `  n=$(cat '${count}'); n=$((n + 1)); echo "$n" > '${count}'`,
+        `  [ "$n" -le ${fails} ] && exit 1; exit 0 ;;`,
+        'esac',
+        `exit ${scanExit}`,
+        '',
+      ].join('\n'),
+      { mode: 0o755 },
+    );
+    return { bin, calls };
+  }
+
+  function runGate(bin: string, delay = '0') {
+    const result = spawnSync(
+      shell,
+      ['infra/release/trivy-gate.sh', '--platform', 'linux/amd64', 'image:tag'],
+      {
+        cwd: ROOT,
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          TRIVY_DB_RETRY_DELAY: delay,
+          PATH: [bin, process.env['PATH']].join(path.delimiter),
+        },
+      },
+    );
+    if (result.error) throw result.error;
+    return result;
+  }
+
+  it('downloads the database first, then scans without updating it', () => {
+    const { bin, calls } = fakeTrivy(0, 0);
+    expect(runGate(bin).status).toBe(0);
+    const log = readFileSync(calls, 'utf8').trim().split('\n');
+    expect(log).toHaveLength(2);
+    expect(log[0]).toContain('--download-db-only');
+    expect(log[1]).toContain('--skip-db-update');
+    expect(log[1]).toContain('--exit-code 3');
+  });
+
+  it('retries a failed database download and then scans', () => {
+    const { bin, calls } = fakeTrivy(2, 0);
+    expect(runGate(bin).status).toBe(0);
+    const log = readFileSync(calls, 'utf8').trim().split('\n');
+    expect(log.filter((line) => line.includes('--download-db-only'))).toHaveLength(3);
+    expect(log.at(-1)).toContain('--skip-db-update');
+  });
+
+  it('exits 4 without scanning when the database cannot be downloaded', () => {
+    const { bin, calls } = fakeTrivy(3, 0);
+    const result = runGate(bin);
+    expect(result.status).toBe(4);
+    expect(result.stderr).toContain(
+      'could not download its vulnerability database after 3 attempts',
+    );
+    const log = readFileSync(calls, 'utf8').trim().split('\n');
+    expect(log).toHaveLength(3);
+    expect(log.every((line) => line.includes('--download-db-only'))).toBe(true);
+  });
+
+  it('exits 3 on a finding', () => {
+    const { bin } = fakeTrivy(0, 3);
+    expect(runGate(bin).status).toBe(3);
+  });
+
+  it('refuses a retry delay that is not a whole number', () => {
+    const { bin, calls } = fakeTrivy(0, 0);
+    const result = runGate(bin, '1;x');
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain('TRIVY_DB_RETRY_DELAY must be a whole number');
+    expect(() => readFileSync(calls, 'utf8')).toThrow();
   });
 
   it.each([

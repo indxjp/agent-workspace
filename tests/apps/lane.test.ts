@@ -39,6 +39,7 @@ import {
   STEP_NEEDS,
   TEST_RESULTS_REPORTER,
   testResults,
+  withHostPorts,
   withProductionApps,
   withTarballDependencies,
   withThemeLocale,
@@ -483,6 +484,25 @@ describe('the self-host step', () => {
     expect(() => withProductionApps(`${text}name2: x\n`, {}, 'single-vm')).toThrow(
       'does not end with its environments block',
     );
+  });
+
+  it('moves every app of a rendered overlay to a free host port, and refuses another plan', () => {
+    const app = { image, url: 'https://minimal.apps-lane.test' };
+    const rendered = renderComposeApps(
+      { crm: app, minimal: app },
+      'https://platform.apps-lane.test',
+    );
+
+    const moved = withHostPorts(rendered, ['45001', '45002']);
+
+    expect(moved.match(/127\.0\.0\.1:\d+:3000/gu)).toEqual([
+      '127.0.0.1:45001:3000',
+      '127.0.0.1:45002:3000',
+    ]);
+    expect(moved.indexOf('app-crm:')).toBeLessThan(moved.indexOf('45001'));
+    expect(moved.indexOf('45001')).toBeLessThan(moved.indexOf('app-minimal:'));
+    expect(() => withHostPorts(rendered, ['45001'])).toThrow('publishes 2 apps, not 1');
+    expect(() => withHostPorts(moved, ['45003', '45004'])).toThrow('publishes app 0 on 45001');
   });
 
   it('checks the overlay runs the image on the app role, and the Helm values name the schema', () => {

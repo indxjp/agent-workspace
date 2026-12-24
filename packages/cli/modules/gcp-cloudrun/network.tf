@@ -35,6 +35,10 @@ resource "terraform_data" "input_checks" {
       error_message = "sandbox_internet needs images.egress_proxy in an Artifact Registry repository of project_id (<location>-docker.pkg.dev/<project_id>/<repository>/...): the proxy VM pulls it from there and the module grants read access only there."
     }
     precondition {
+      condition     = !local.sandbox_entry_vm || local.create_network
+      error_message = "sandbox_entry = \"vm\" is not supported with an adopted network yet: its subnet ranges are not this module's to read or open. Leave network and subnetwork empty, or use \"load-balancer\"."
+    }
+    precondition {
       condition     = !var.sandbox_internet || local.create_network
       error_message = "sandbox_internet is not supported with an adopted network yet: the sandboxes share the adopted subnet, and its NAT and ingress ranges are not this module's to set. Leave network and subnetwork empty, or turn sandbox_internet off."
     }
@@ -130,6 +134,9 @@ resource "google_dns_record_set" "run_app_apex" {
 # narrow to this install's gateway. The gateway's ingress stays internal: Cloud Run counts traffic
 # from an internal Application Load Balancer as internal.
 #
+# With sandbox_entry = "vm" none of the load balancer exists and a small VM answers at the same address
+# (sandbox-entry.tf).
+#
 # Plain HTTP on port 80, inside the VPC: a certificate a sandbox can verify needs a public domain
 # (Google-managed) or a private CA the sandbox trusts, and the default stack has neither. The run
 # token is still the gate, and it is short-lived and scoped to one run. The proxy reaches Cloud Run
@@ -145,7 +152,7 @@ locals {
 # Required once per region and network by every Envoy-based regional load balancer; only one can be
 # active. An adopted network must already have one in this region.
 resource "google_compute_subnetwork" "proxy_only" {
-  count         = local.create_network ? 1 : 0
+  count         = local.create_network && !local.sandbox_entry_vm ? 1 : 0
   name          = "${var.name}-proxy-only"
   region        = var.region
   network       = google_compute_network.main[0].id
@@ -164,6 +171,7 @@ resource "google_compute_address" "gateway_internal" {
 }
 
 resource "google_compute_region_network_endpoint_group" "gateway" {
+  count                 = local.sandbox_entry_vm ? 0 : 1
   name                  = "${var.name}-gateway-neg"
   project               = var.project_id
   region                = var.region
@@ -175,13 +183,14 @@ resource "google_compute_region_network_endpoint_group" "gateway" {
 }
 
 resource "google_compute_region_backend_service" "gateway" {
+  count                 = local.sandbox_entry_vm ? 0 : 1
   name                  = "${var.name}-gateway"
   project               = var.project_id
   region                = var.region
   load_balancing_scheme = "INTERNAL_MANAGED"
   protocol              = "HTTP"
   backend {
-    group           = google_compute_region_network_endpoint_group.gateway.id
+    group           = google_compute_region_network_endpoint_group.gateway[0].id
     balancing_mode  = "UTILIZATION"
     capacity_scaler = 1.0
   }
@@ -208,6 +217,7 @@ locals {
 }
 
 resource "google_compute_region_network_endpoint_group" "web_internal" {
+  count                 = local.sandbox_entry_vm ? 0 : 1
   name                  = "${var.name}-web-internal-neg"
   project               = var.project_id
   region                = var.region
@@ -219,23 +229,25 @@ resource "google_compute_region_network_endpoint_group" "web_internal" {
 }
 
 resource "google_compute_region_backend_service" "web_internal" {
+  count                 = local.sandbox_entry_vm ? 0 : 1
   name                  = "${var.name}-web-internal"
   project               = var.project_id
   region                = var.region
   load_balancing_scheme = "INTERNAL_MANAGED"
   protocol              = "HTTP"
   backend {
-    group           = google_compute_region_network_endpoint_group.web_internal.id
+    group           = google_compute_region_network_endpoint_group.web_internal[0].id
     balancing_mode  = "UTILIZATION"
     capacity_scaler = 1.0
   }
 }
 
 resource "google_compute_region_url_map" "gateway" {
+  count           = local.sandbox_entry_vm ? 0 : 1
   name            = "${var.name}-gateway"
   project         = var.project_id
   region          = var.region
-  default_service = google_compute_region_backend_service.gateway.id
+  default_service = google_compute_region_backend_service.gateway[0].id
 
   host_rule {
     hosts        = ["*"]
@@ -244,10 +256,10 @@ resource "google_compute_region_url_map" "gateway" {
 
   path_matcher {
     name            = "sandbox"
-    default_service = google_compute_region_backend_service.gateway.id
+    default_service = google_compute_region_backend_service.gateway[0].id
     route_rules {
       priority = 1
-      service  = google_compute_region_backend_service.web_internal.id
+      service  = google_compute_region_backend_service.web_internal[0].id
       dynamic "match_rules" {
         for_each = local.sandbox_web_route_templates
         content {
@@ -259,13 +271,15 @@ resource "google_compute_region_url_map" "gateway" {
 }
 
 resource "google_compute_region_target_http_proxy" "gateway" {
+  count   = local.sandbox_entry_vm ? 0 : 1
   name    = "${var.name}-gateway"
   project = var.project_id
   region  = var.region
-  url_map = google_compute_region_url_map.gateway.id
+  url_map = google_compute_region_url_map.gateway[0].id
 }
 
 resource "google_compute_forwarding_rule" "gateway" {
+  count                 = local.sandbox_entry_vm ? 0 : 1
   name                  = "${var.name}-gateway"
   project               = var.project_id
   region                = var.region
@@ -275,7 +289,7 @@ resource "google_compute_forwarding_rule" "gateway" {
   ip_address            = google_compute_address.gateway_internal.id
   network               = local.network_id
   subnetwork            = local.services_subnet_id
-  target                = google_compute_region_target_http_proxy.gateway.id
+  target                = google_compute_region_target_http_proxy.gateway[0].id
   depends_on            = [google_compute_subnetwork.proxy_only]
 }
 

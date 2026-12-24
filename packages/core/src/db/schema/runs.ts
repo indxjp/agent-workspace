@@ -33,6 +33,8 @@ import { sql } from 'drizzle-orm';
 import type { ProjectPolicyLimits } from '@indx-workspace/contracts/policy-ceiling';
 import { RUN_STATUSES } from '@indx-workspace/contracts/runs';
 
+import { RUN_STATUSES_THAT_MAY_HOLD_A_LEASE } from '../../runs/transitions.js';
+
 import { agentTeamVersions } from './agent-team-versions.js';
 import { engineIds } from './agents.js';
 import { createdAt, primaryKeyId, updatedAt } from './columns.js';
@@ -263,9 +265,10 @@ export const runs = pgTable(
      * same update that moves the run out of `queued`. Only its holder may succeed the run
      * (`running → completed` or `awaiting_approval`); every stop clears it. Internal: it is never
      * read into a run record, so no response, log line or problem envelope can carry it. NULL for a
-     * queued or stopped run, and for a run claimed before this column or by a previous revision
-     * (Q5). "A lease exists only while live" is not a check yet: a previous-revision stop leaves it
-     * set, so the check and its backfill land one release later (Q5, the ADR's declared gap 3).
+     * queued or stopped run (`runs_lease_only_while_running`), and for a run claimed before this
+     * column or by a revision before 0.6.14 (Q5). Set exactly when {@link leaseExpiresAt} is
+     * (`runs_lease_token_has_expiry`). Both checks landed one release after the columns, with a
+     * backfill that cleared a lease a pre-0.6.14 stop had left behind (migration 0112, gap 3).
      */
     leaseToken: uuid('lease_token'),
     /**
@@ -453,6 +456,20 @@ export const runs = pgTable(
       sql`${table.inputTokens} >= 0 and ${table.outputTokens} >= 0 and ${table.cacheReadInputTokens} >= 0 and ${table.cacheCreationInputTokens} >= 0 and ${table.toolCalls} >= 0 and ${table.costUsd} >= 0`,
     ),
     check('runs_cost_currency_usd', sql`${table.costCurrency} = 'USD'`),
+    // A stopped run holds no lease (ADR-0151; ADR-0151-FU-1440 Q5, gap 3): only a `running` row
+    // may carry a token, so a stop that forgot to clear it is refused rather than left for the
+    // sweep. The status list is the one the in-memory store reads (`runMayHoldLease`). The status
+    // test comes first: `"c" is null or "s" in (…)` is the shape of a nullable `oneOf`, a closed
+    // set, and the formal model and its tests tell the two kinds of check apart by that shape.
+    check(
+      'runs_lease_only_while_running',
+      sql`${table.status} in ${sql.raw(renderValueList(RUN_STATUSES_THAT_MAY_HOLD_A_LEASE, { snake: true }))} or ${table.leaseToken} is null`,
+    ),
+    // A lease is a token and its expiry, claimed, renewed and cleared together.
+    check(
+      'runs_lease_token_has_expiry',
+      sql`(${table.leaseToken} is null) = (${table.leaseExpiresAt} is null)`,
+    ),
     check(
       'runs_spend_ceiling_positive',
       sql`${table.spendCeilingUsd} is null or ${table.spendCeilingUsd} > 0`,

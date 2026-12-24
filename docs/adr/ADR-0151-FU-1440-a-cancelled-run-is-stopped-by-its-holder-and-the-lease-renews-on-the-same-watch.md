@@ -248,7 +248,7 @@ deferred. Each deferred item is listed under "Declared gaps" with the trigger th
 | Per-call record of approved-call consumption                                                                                                 | done     | Issue #1541, PR #1555 (merged 2026-10-18): `runs.consumed_tool_calls`, `consumeApprovedCall`                                                                |
 | `run_attempts` with a `paused` outcome                                                                                                       | deferred | Gap 1 below; #1565 closed and parked                                                                                                                        |
 | Lease columns, the renewing watch update, the holder-only success guard, the lease-keyed sweep                                               | done     | Release R of Q5 (gaps 2 and 4 below): `migrations/0111_add_run_lease.sql`, `renewLease`, the lease guard in `stopIn`, the lease clause in `listStaleRunIds` |
-| The live-only check                                                                                                                          | deferred | Gap 3 below: release R+1                                                                                                                                    |
+| The live-only check                                                                                                                          | done     | Release R+1 (gap 3 below): `migrations/0112_add_run_lease_live_only_checks.sql`, `runs_lease_only_while_running`, `runs_lease_token_has_expiry`             |
 
 ## Declared gaps
 
@@ -266,8 +266,14 @@ it.
    `renewLease` update; `completed` and `awaiting_approval` of a `running` run need the lease token
    (no token matches only a run with no lease); every stop clears the lease. The limit it removed:
    a dead holder's `running` row stayed open until the maximum-duration sweep.
-3. **The live-only check constraint** (Q5). Not yet: release R+1, after release R's stop path has
-   cleared the lease on every stopped row, with the backfill described in Q5.
+3. **The live-only check constraint** (Q5). **Landed** as release R+1 (the release after 0.6.14,
+   which is release R): migration 0112 first clears any lease left on a row that is not `running`
+   and any half-set lease, then adds `runs_lease_only_while_running`
+   (`status in ('running') or lease_token is null`) and `runs_lease_token_has_expiry`
+   (`(lease_token is null) = (lease_expires_at is null)`), each `NOT VALID` and then validated.
+   The in-memory run store refuses the same writes through `runMayHoldLease` in
+   `packages/core/src/runs/transitions.ts`, the list the check's body is rendered from. The limit it
+   removed: a stop that forgot to clear the lease left it on a stopped row unseen.
 4. **The lease-keyed sweep** (`lease_expires_at < now()` alongside the age rule). **Landed** with
    gap 2, in the same release as the columns. A row with no lease keeps the age rule alone.
 5. **A batched watch read.** Limit: one read per live run per 2 s, which is one renewal update since

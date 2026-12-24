@@ -71,8 +71,8 @@ gate and the nightly alarm) starts with `if: github.repository_owner == 'INDXDev
 refuses any other runner in the public tree (ADR-0053, Amendment 2026-10-26). Because the host is shared and
 kept, a job publishes its PostgreSQL service and emulators on random host ports, names its containers
 per runner (`$RUNNER_NAME`) and removes them when it ends. The two Compose E2Es
-(`generated-project-e2e`, `tool-sandbox-e2e`) publish on ports `scripts/ci/free-ports.mjs` picks,
-not 3000, and the coverage floors cap Vitest at 8 workers; the steps that delete preinstalled SDKs,
+(`generated-project-e2e`, `tool-sandbox-e2e`) and the apps lane's platform boot (`apps-e2e`) publish
+on ports `scripts/ci/free-ports.mjs` picks, not 3000 (the host's Actions cache server holds it), and the coverage floors cap Vitest at 8 workers and give each test 30 s; the steps that delete preinstalled SDKs,
 prune Docker or add swap are skipped on it. In `ci.yml`, the `build` job runs `nx run-many -t build`
 once for every workspace but `@indx-workspace/embedded` and uploads the outputs as the
 `workspace-build` artifact. (On MS-A2 it also copied the archive into the host's handoff directory,

@@ -5,12 +5,13 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { buildPinnedImages, checkoutRevision } from '../generated-project/images.mjs';
-import { appSchema } from './lane-config.mjs';
+import { ROOT, appSchema } from './lane-config.mjs';
 import { attempt, tail } from './lane-commands.mjs';
-import { withProductionApps } from './lane-deploy-plans.mjs';
+import { withHostPorts, withProductionApps } from './lane-deploy-plans.mjs';
 export { laneRegistry } from './lane-registry.mjs';
 
 export {
+  withHostPorts,
   withProductionApps,
   standInImage,
   standInPlatformImages,
@@ -40,6 +41,24 @@ async function healthOf(url, deadline) {
     await new Promise((resolve) => setTimeout(resolve, 2_000));
   }
   return last;
+}
+
+/**
+ * `count` distinct loopback ports free right now, from the picker CI's other Docker jobs use.
+ *
+ * @param {number} count @returns {string[]}
+ */
+function freePorts(count) {
+  const names = Array.from({ length: count }, (_, index) => `PORT_${String(index)}`);
+  const picked = attempt(process.execPath, [
+    path.join(ROOT, 'scripts/ci/free-ports.mjs'),
+    ...names,
+  ]);
+  if (picked.status !== 0) throw new Error(`no free host ports:\n${tail(picked.output)}`);
+  return picked.stdout
+    .trim()
+    .split('\n')
+    .map((line) => line.slice(line.indexOf('=') + 1));
 }
 
 function preparePlatformBoot({ apps, copy, env, work, registry }) {
@@ -74,18 +93,22 @@ function preparePlatformBoot({ apps, copy, env, work, registry }) {
     return { problem: `the boot plan exited ${String(planned.status)}:\n${tail(planned.output)}` };
   }
   const state = path.join(home, '.config/agent-workspace/deployments/apps-lane/production');
+  // The plan publishes fixed host ports (3000, 8333, 3100 and up), and the CI host is shared: its
+  // Actions cache server alone holds 3000 (#2592). Compose prefers these variables over `.env`.
+  const [webPort, objectStorePort, ...appPorts] = freePorts(2 + apps.length);
+  const overlay = path.join(state, 'compose.apps.yaml');
+  writeFileSync(overlay, withHostPorts(readFileSync(overlay, 'utf8'), appPorts));
   const composeEnv = {
     ...bootEnv,
+    PORT: `127.0.0.1:${webPort}`,
+    SEAWEEDFS_PORT: objectStorePort,
     COMPOSE_PROJECT_NAME: `apps-lane-${randomBytes(3).toString('hex')}`,
   };
-  return { state, composeEnv };
+  return { state, composeEnv, appPorts };
 }
 
-async function appHealthProblem({ id, index, execution, platformUrl }) {
-  const status = await healthOf(
-    `http://127.0.0.1:${String(3100 + index)}/api/health`,
-    Date.now() + 300_000,
-  );
+async function appHealthProblem({ id, port, execution, platformUrl }) {
+  const status = await healthOf(`http://127.0.0.1:${port}/api/health`, Date.now() + 300_000);
   const url = readDatabaseUrl(`app-${id}`, execution);
   if (status !== 200) return `GET /api/health answered ${String(status)}`;
   else if (url === '' || url === platformUrl || !url.startsWith(`postgres://${appSchema(id)}:`)) {
@@ -110,7 +133,7 @@ async function bootPlatform({ apps, copy, env, work, registry }) {
   };
   const prepared = preparePlatformBoot({ apps, copy, env, work, registry });
   if ('problem' in prepared) return everyApp(prepared.problem);
-  const { state, composeEnv } = prepared;
+  const { state, composeEnv, appPorts } = prepared;
   try {
     const up = attempt('docker', ['compose', 'up', '--detach'], {
       cwd: state,
@@ -122,7 +145,12 @@ async function bootPlatform({ apps, copy, env, work, registry }) {
     const platformUrl = readDatabaseUrl('web', execution);
     const sorted = [...apps].sort((left, right) => (left.id < right.id ? -1 : 1));
     for (const [index, { id }] of sorted.entries()) {
-      const problem = await appHealthProblem({ id, index, execution, platformUrl });
+      const problem = await appHealthProblem({
+        id,
+        port: appPorts[index],
+        execution,
+        platformUrl,
+      });
       if (problem !== undefined) problems.set(id, problem);
     }
     return problems;

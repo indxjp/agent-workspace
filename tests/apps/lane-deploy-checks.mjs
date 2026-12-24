@@ -68,6 +68,29 @@ export function standInPlatformImages() {
 }
 
 /**
+ * A rendered `compose.apps.yaml` with app `i` published on `ports[i]` instead of the plan's
+ * `3100 + i`. An overlay that does not publish exactly those ports is refused, so a changed plan
+ * fails here and not as an app that never answers.
+ *
+ * @param {string} overlay @param {readonly string[]} ports
+ */
+export function withHostPorts(overlay, ports) {
+  let index = 0;
+  const moved = overlay.replaceAll(/127\.0\.0\.1:(\d+):3000/gu, (_, planned) => {
+    if (planned !== String(3100 + index)) {
+      throw new Error(`compose.apps.yaml publishes app ${String(index)} on ${planned}`);
+    }
+    return `127.0.0.1:${String(ports[index++])}:3000`;
+  });
+  if (index !== ports.length) {
+    throw new Error(
+      `compose.apps.yaml publishes ${String(index)} apps, not ${String(ports.length)}`,
+    );
+  }
+  return moved;
+}
+
+/**
  * Why the rendered `compose.apps.yaml` (parsed) does not run app `name` from `image` on its own
  * role; `undefined` when it does.
  *

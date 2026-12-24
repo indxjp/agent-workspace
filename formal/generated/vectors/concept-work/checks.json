@@ -60,7 +60,9 @@
      "runs_consumed_approvals_never_queued",
      "runs_idempotency_key_has_hash",
      "runs_parent_not_self",
-     "runs_spend_ceiling_positive"]}},
+     "runs_spend_ceiling_positive",
+     "runs_lease_only_while_running",
+     "runs_lease_token_has_expiry"]}},
   {"witnesses":
    ["AgentWorkspace.Theorems.WellFormed.ConceptWork.every_work_check_is_refined",
     "AgentWorkspace.Theorems.WellFormed.ConceptWork.work_check_counts"],
@@ -261,6 +263,18 @@
    "input": {"name": "runs_spend_ceiling_positive"},
    "id": "check/runs_spend_ceiling_positive",
    "expected": {"sql": "\"runs\".\"spend_ceiling_usd\" is null or \"runs\".\"spend_ceiling_usd\" > 0"}},
+  {"witnesses":
+   ["AgentWorkspace.Theorems.WellFormed.ConceptWork.every_work_check_is_refined",
+    "AgentWorkspace.Theorems.WellFormed.ConceptWork.work_check_counts"],
+   "input": {"name": "runs_lease_only_while_running"},
+   "id": "check/runs_lease_only_while_running",
+   "expected": {"sql": "\"runs\".\"status\" in ('running') or \"runs\".\"lease_token\" is null"}},
+  {"witnesses":
+   ["AgentWorkspace.Theorems.WellFormed.ConceptWork.every_work_check_is_refined",
+    "AgentWorkspace.Theorems.WellFormed.ConceptWork.work_check_counts"],
+   "input": {"name": "runs_lease_token_has_expiry"},
+   "id": "check/runs_lease_token_has_expiry",
+   "expected": {"sql": "(\"runs\".\"lease_token\" is null) = (\"runs\".\"lease_expires_at\" is null)"}},
   {"witnesses":
    ["AgentWorkspace.Theorems.WellFormed.ConceptWork.every_work_check_is_refined",
     "AgentWorkspace.Theorems.WellFormed.ConceptWork.work_check_counts"],

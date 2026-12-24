@@ -177,6 +177,33 @@ export function describeLease({ started }: ConformanceHarness): void {
       expect(await statusOf(store, run.id)).toBe('completed');
     });
 
+    // Gap 3: a run holds a lease only while it runs. PostgreSQL refuses any other row
+    // (`runs_lease_only_while_running`) and the memory store refuses the same write, so every way
+    // out of `running` must clear the lease for the stop to commit at all.
+    for (const { label, status, stop } of STOPS) {
+      it(`commits ${label} (${status}) only because the stop clears the lease`, async () => {
+        const { store, run } = await started();
+        await store.markRunning(run.id, HOLDER);
+        await expect(stop(store, run.id)).resolves.toBeUndefined();
+        expect(await statusOf(store, run.id)).toBe(status);
+        // Nothing can claim the run again, so no lease can come back to it.
+        expect(await store.markRunning(run.id, OTHER)).toBe(false);
+        expect(await store.renewLease(run.id, OTHER)).toBe(false);
+      });
+    }
+
+    it('lets a decision on a paused, once-leased run create a continuation with its own lease', async () => {
+      const { store, run, fixture } = await started();
+      await store.markRunning(run.id, HOLDER);
+      await store.awaitApproval(run.id, CALL, HOLDER.token);
+      const continuation = { ...fixture.nextRun(), decides: run.id };
+      await store.create(continuation);
+      expect(await statusOf(store, run.id)).toBe('completed');
+      expect(await store.markRunning(continuation.id, OTHER)).toBe(true);
+      expect(await store.renewLease(continuation.id, OTHER)).toBe(true);
+      expect(await store.renewLease(run.id, HOLDER)).toBe(false);
+    });
+
     it('never carries the token in a run record or the rendered run resource', async () => {
       const { store, run } = await started();
       await store.markRunning(run.id, HOLDER);

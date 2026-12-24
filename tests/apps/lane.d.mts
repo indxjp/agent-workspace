@@ -67,6 +67,7 @@ export function withProductionApps(
   apps: Readonly<Record<string, string>>,
   target: 'single-vm' | 'kubernetes',
 ): string;
+export function withHostPorts(overlay: string, ports: readonly string[]): string;
 export function standInImage(name: string): string;
 export function standInPlatformImages(): Record<string, string>;
 export function renderedPlan(options: {

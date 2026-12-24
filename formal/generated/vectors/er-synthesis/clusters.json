@@ -614,7 +614,9 @@
      {"name": "runs_consumed_approvals_never_queued", "clusters": ["work"]},
      {"name": "runs_idempotency_key_has_hash", "clusters": ["work"]},
      {"name": "runs_parent_not_self", "clusters": ["work"]},
-     {"name": "runs_spend_ceiling_positive", "clusters": ["work"]}],
+     {"name": "runs_spend_ceiling_positive", "clusters": ["work"]},
+     {"name": "runs_lease_only_while_running", "clusters": ["work"]},
+     {"name": "runs_lease_token_has_expiry", "clusters": ["work"]}],
     "cluster": "work",
     "closedSets": ["runs_status_valid", "runs_provider_valid", "runs_engine_valid", "runs_accounting_state_valid"]}},
   {"witnesses":

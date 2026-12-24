@@ -2916,7 +2916,9 @@ jobs:
       # Blacksmith gave this job 8 vCPUs. On the 32-thread MS-A2, Vitest's default pool (one worker
       # per thread) ran out of PostgreSQL lock slots (`out of shared memory`) and timed tests out.
       # None of these configs holds the serial `tests` project, so the cap changes no file order.
-      - run: pnpm ${{ matrix.suite.script }}
+      # Coverage on a host busy with other repositories' jobs is slow: a 0.1 s test passed Vitest's 5 s
+      # default and failed a full run (#2592). 30 s is what the slow suites set for themselves.
+      - run: pnpm ${{ matrix.suite.script }} --testTimeout=30000
         env:
           VITEST_MAX_WORKERS: '8'
       # Floors only go up (W4-4): on a pull request, no floor may be lower than on its base; a floor

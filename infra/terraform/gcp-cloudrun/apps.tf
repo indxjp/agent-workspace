@@ -308,8 +308,9 @@ resource "google_cloud_run_v2_job" "app_role" {
 #
 # Always on by default (min 1, CPU always allocated): the CLI cannot see schedule() inside an image,
 # so an app is treated as one that may run background work unless the project file says
-# `alwaysOn: false`, which lets it scale to zero. One instance at most, so migrations
-# (AW_APP_MIGRATE_ON_START) and schedules never run twice.
+# `alwaysOn: false`, which lets it scale to zero. `backgroundWork: false` also bills CPU only during
+# requests, for an app whose process does nothing between them (no recipes). One instance at most, so
+# migrations (AW_APP_MIGRATE_ON_START) and schedules never run twice.
 
 resource "google_cloud_run_v2_service" "app" {
   for_each            = var.apps
@@ -345,7 +346,7 @@ resource "google_cloud_run_v2_service" "app" {
         container_port = 3000
       }
       resources {
-        cpu_idle          = false
+        cpu_idle          = !each.value.background_work
         startup_cpu_boost = true
         limits = {
           cpu    = "1"
@@ -470,8 +471,9 @@ resource "google_cloud_run_v2_service" "app" {
         google_sql_database_instance.main.connection_name,
       ]
       resources {
+        cpu_idle = !each.value.background_work
         limits = {
-          cpu    = "1"
+          cpu    = local.cloud_sql_proxy_cpu
           memory = "512Mi"
         }
       }

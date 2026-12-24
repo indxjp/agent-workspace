@@ -14,6 +14,10 @@ const IDLE_COST_LINES = {
     'Idle cost: standard: regional high-availability Cloud SQL (db-custom-2-7680), at least one warm instance of every service and the gateway internal load balancer are the idle costs',
 } as const;
 
+/** What the idle cost lines call the load balancer, and what stands there with `sandbox_entry = "vm"`. */
+const LOAD_BALANCER_COST = 'the gateway internal load balancer';
+const SANDBOX_ENTRY_VM_COST = 'one e2-micro VM (the sandbox entry)';
+
 /** Added to the idle cost line when the plan sets `sandbox_internet`; no figure, the prices are Google's. */
 const SANDBOX_INTERNET_COST =
   ' plus one small Compute Engine VM (the sandbox egress proxy) and one Cloud NAT gateway at list price (https://cloud.google.com/products/compute/pricing, https://cloud.google.com/nat/pricing)';
@@ -45,15 +49,20 @@ function planSize(planJson: string): keyof typeof IDLE_COST_LINES {
   return size === 'standard' ? 'standard' : 'small';
 }
 
-/** Whether the plan's `sandbox_internet` variable is true; false, the module's default, when absent. */
-function planSandboxInternet(planJson: string): boolean {
+/** Whether the plan's variable `name` is `value`; false, as for the module's default, when absent. */
+function planSets(planJson: string, name: string, value: boolean | string): boolean {
   const plan: unknown = JSON.parse(planJson);
   const variables = isJson(plan) ? plan['variables'] : undefined;
-  return (
-    isJson(variables) &&
-    isJson(variables['sandbox_internet']) &&
-    variables['sandbox_internet']['value'] === true
-  );
+  return isJson(variables) && isJson(variables[name]) && variables[name]['value'] === value;
+}
+
+/** The idle cost line of the plan's size, with what the two sandbox settings change in it. */
+function idleCostLine(planJson: string): string {
+  const line = IDLE_COST_LINES[planSize(planJson)];
+  const entry = planSets(planJson, 'sandbox_entry', 'vm')
+    ? line.replace(LOAD_BALANCER_COST, SANDBOX_ENTRY_VM_COST)
+    : line;
+  return planSets(planJson, 'sandbox_internet', true) ? entry + SANDBOX_INTERNET_COST : entry;
 }
 
 function planChanges(planJson: string): readonly PlanChange[] {
@@ -110,7 +119,7 @@ export function summarisePlan(planJson: string): string {
           ({ address, kind, action }) =>
             `  PROTECTED: ${address} (${PROTECTED_KINDS.get(kind) ?? kind}) would be ${action === 'replace' ? 'replaced' : 'deleted'}; its data is lost`,
         )),
-    `  ${IDLE_COST_LINES[planSize(planJson)]}${planSandboxInternet(planJson) ? SANDBOX_INTERNET_COST : ''}`,
+    `  ${idleCostLine(planJson)}`,
   );
   return `${lines.join('\n')}\n`;
 }

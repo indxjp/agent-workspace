@@ -76,8 +76,12 @@ async function otherWorkspaceRepository(
   };
 }
 
-/** One workspace with an owner and an agent, and seeders for runs in its sessions. */
-export function createRunsApprovalFixture() {
+/**
+ * One workspace with an owner and an agent, and seeders for runs in its sessions. `migrationsDir`,
+ * read when the suite starts, creates the database at a prior journal revision, for a migration
+ * regression; the repository works there as long as the later migrations add no `runs` column.
+ */
+export function createRunsApprovalFixture(options: { readonly migrationsDir?: () => string } = {}) {
   let isolated: IsolatedTestDatabase;
   let scope: WorkspaceScope;
   let repository: RunRepository;
@@ -111,7 +115,11 @@ export function createRunsApprovalFixture() {
   }
 
   beforeAll(async () => {
-    isolated = await createIsolatedTestDatabase('aw_runs_approval');
+    isolated = await createIsolatedTestDatabase(
+      'aw_runs_approval',
+      undefined,
+      options.migrationsDir?.(),
+    );
     await seedOwnedWorkspace(isolated, { workspaceId, userId, principalId, agentId });
     scope = await resolveScope(isolated, workspaceId);
     repository = createDatabaseRunRepositoryProvider(isolated.db).forScope(scope);

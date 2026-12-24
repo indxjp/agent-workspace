@@ -46,6 +46,7 @@ export { attemptAsync, withTarballDependencies } from './lane-commands.mjs';
 export { withThemeLocale, journeyEnv, writeDevLog } from './lane-journeys.mjs';
 
 export {
+  withHostPorts,
   withProductionApps,
   standInImage,
   standInPlatformImages,

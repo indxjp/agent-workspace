@@ -422,6 +422,10 @@ def workCheck : String → Option (Row → Bool)
     (r.get "spend_ceiling_usd").all fun c => isNonNegDecimal c && !isZeroDecimal c
   | "runs_parent_not_self" => some fun r =>
     (r.get "parent_run_id").all fun p => (r.get "id").all (· != p)
+  | "runs_lease_only_while_running" => some fun r =>
+    (r.get "lease_token").isNone || (r.get "status").all (· == "running")
+  | "runs_lease_token_has_expiry" => some fun r =>
+    (r.get "lease_token").isNone == (r.get "lease_expires_at").isNone
   -- `char_length` counts code points, as `String.length` does.
   | "run_feedback_comment_length" => some fun r => (r.get "comment").all (·.length ≤ 1000)
   | "run_tokens_expiry_after_created" => some fun r =>
@@ -501,6 +505,10 @@ def workCheckSql : List (String × String) :=
     ("runs_parent_not_self", "\"runs\".\"parent_run_id\" <> \"runs\".\"id\""),
     ("runs_spend_ceiling_positive",
       "\"runs\".\"spend_ceiling_usd\" is null or \"runs\".\"spend_ceiling_usd\" > 0"),
+    ("runs_lease_only_while_running",
+      "\"runs\".\"status\" in ('running') or \"runs\".\"lease_token\" is null"),
+    ("runs_lease_token_has_expiry",
+      "(\"runs\".\"lease_token\" is null) = (\"runs\".\"lease_expires_at\" is null)"),
     ("run_feedback_comment_length",
       "\"run_feedback\".\"comment\" is null or char_length(\"run_feedback\".\"comment\") <= 1000"),
     ("run_tokens_expiry_after_created",

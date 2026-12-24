@@ -97,13 +97,13 @@ theorem every_work_check_is_refined :
       workCheckSql.map Prod.fst = workTables.flatMap otherChecks := by
   decide +kernel
 
-/-- The work tables carry 34 checks that are not closed sets and 22 closed-set checks. -/
+/-- The work tables carry 36 checks that are not closed sets and 22 closed-set checks. -/
 @[aw_spec (tier := T0)
   (doc := "docs/20-design/formal/inventory.md#5-db-tables-packagescoresrcdbschemats-33-tables")
   (ts := "packages/core/src/db/schema/one-of.ts#oneOf")]
 theorem work_check_counts :
-    (workTables.flatMap otherChecks).length = 34 ∧
-      (workTables.flatMap fun t => (catalogue t).checks).length = 56 := by
+    (workTables.flatMap otherChecks).length = 36 ∧
+      (workTables.flatMap fun t => (catalogue t).checks).length = 58 := by
   decide +kernel
 
 /-! ## Foreign keys and their cardinality (generated) -/
@@ -457,11 +457,29 @@ private theorem run_spend_ceiling_check (r : Run) :
     rw [run_get]; simp [runCells, List.lookup_cons]
   simp [workCheckHolds, workCheck, h]
 
-/-- The run invariants are exactly the thirteen row checks of `runs` that are not closed sets: a
+/-- `runs_lease_only_while_running` and `runs_lease_token_has_expiry` (ADR-0151-FU-1440 Q5, gap 3)
+constrain the lease columns, which the run concept does not carry (the lease is the launcher's, not
+the run's), so they hold on every run's row. -/
+private theorem run_lease_live_check (r : Run) :
+    workCheckHolds "runs_lease_only_while_running" (ofCells (runCells r)) = true := by
+  have h : (ofCells (runCells r)).get "lease_token" = none := by
+    rw [run_get]; simp [runCells, List.lookup_cons]
+  simp [workCheckHolds, workCheck, h]
+
+private theorem run_lease_expiry_check (r : Run) :
+    workCheckHolds "runs_lease_token_has_expiry" (ofCells (runCells r)) = true := by
+  have h1 : (ofCells (runCells r)).get "lease_token" = none := by
+    rw [run_get]; simp [runCells, List.lookup_cons]
+  have h2 : (ofCells (runCells r)).get "lease_expires_at" = none := by
+    rw [run_get]; simp [runCells, List.lookup_cons]
+  simp [workCheckHolds, workCheck, h1, h2]
+
+/-- The run invariants are exactly the fifteen row checks of `runs` that are not closed sets: a
 run is well formed if and only if its row passes all of them (`runs_output_only_when_completed`,
-`runs_consumed_approvals_never_queued`, `runs_idempotency_key_has_hash`, `runs_parent_not_self` and
-`runs_spend_ceiling_positive` hold trivially, since a run concept carries no output and none of the
-consumed-approval, idempotency, parent or spend-ceiling columns). -/
+`runs_consumed_approvals_never_queued`, `runs_idempotency_key_has_hash`, `runs_parent_not_self`,
+`runs_spend_ceiling_positive`, `runs_lease_only_while_running` and `runs_lease_token_has_expiry`
+hold trivially, since a run concept carries no output and none of the consumed-approval,
+idempotency, parent, spend-ceiling or lease columns). -/
 @[aw_spec (tier := T0) (ts := "packages/core/src/db/schema/runs.ts#runs_ended_at_iff_terminal")
   (ts := "packages/core/src/db/schema/runs.ts#runs_price_version_matches_accounting_state")
   (doc := "docs/20-design/formal/inventory.md#5-db-tables-packagescoresrcdbschemats-33-tables")]
@@ -471,7 +489,8 @@ theorem run_invariants_are_the_row_checks (r : Run) :
     List.all_nil, Bool.and_true, run_ended_check, run_after_check, run_counters_check,
     run_currency_check, run_price_check, run_unpriced_check, run_output_check, run_pending_check,
     run_deadline_check, run_consumed_check, run_idempotency_check, run_parent_check,
-    run_spend_ceiling_check, Run.wellFormed, Bool.and_assoc]
+    run_spend_ceiling_check, run_lease_live_check, run_lease_expiry_check, Run.wellFormed,
+    Bool.and_assoc]
   cases r.pendingWhenAwaiting <;> cases r.deadlineWhenAwaiting <;> simp
 
 private theorem event_nd (e : RunEvent) : ((runEventCells e).map Prod.fst).Nodup := by

@@ -185,21 +185,12 @@ describe.skipIf(!hasDatabase)('migration 0111: the run lease against PostgreSQL'
       expect(await listStaleRunIds(fixture.isolated.db, LONG_AGO, SWEEP_LIMIT)).toContain(runId);
     });
 
-    it('does not list a running run whose lease is live, nor a stopped run with a lapsed expiry', async () => {
+    it('does not list a running run whose lease is live', async () => {
+      // A stopped row with a lapsed lease cannot exist since migration 0112
+      // (`runs_lease_only_while_running`, pinned in runs-lease-live-only.postgres.test.ts).
       const live = await seedQueued();
       await fixture.repository.markRunning(live, lease());
-      const paused = await seedQueued();
-      const claim = lease();
-      await fixture.repository.markRunning(paused, claim);
-      await fixture.repository.awaitApproval(paused, CALL, 10, claim.token);
-      // A previous-revision stop leaves the lease set (Q5); the sweep must still skip the row.
-      await fixture.isolated.db
-        .update(runs)
-        .set({ leaseToken: claim.token, leaseExpiresAt: sql`now() - interval '1 second'` })
-        .where(eq(runs.id, paused));
-      const stale = await listStaleRunIds(fixture.isolated.db, LONG_AGO, SWEEP_LIMIT);
-      expect(stale).not.toContain(live);
-      expect(stale).not.toContain(paused);
+      expect(await listStaleRunIds(fixture.isolated.db, LONG_AGO, SWEEP_LIMIT)).not.toContain(live);
     });
 
     it('keeps the age rule: runs with no lease and leased runs are listed by age', async () => {
