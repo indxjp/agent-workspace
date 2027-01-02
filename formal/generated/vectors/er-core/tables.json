@@ -2380,7 +2380,9 @@
     "AgentWorkspace.Theorems.WellFormed.ErCore.runs_consumed_approvals_never_queued_matches_snapshot",
     "AgentWorkspace.Theorems.WellFormed.ErCore.runs_idempotency_key_has_hash_matches_snapshot",
     "AgentWorkspace.Theorems.WellFormed.ErCore.runs_parent_not_self_matches_snapshot",
-    "AgentWorkspace.Theorems.WellFormed.ErCore.runs_spend_ceiling_positive_matches_snapshot"],
+    "AgentWorkspace.Theorems.WellFormed.ErCore.runs_spend_ceiling_positive_matches_snapshot",
+    "AgentWorkspace.Theorems.WellFormed.ErCore.runs_lease_only_while_running_matches_snapshot",
+    "AgentWorkspace.Theorems.WellFormed.ErCore.runs_lease_token_has_expiry_matches_snapshot"],
    "input": {"table": "runs"},
    "id": "table/runs",
    "expected":
@@ -2531,7 +2533,9 @@
      {"oneOf": null, "name": "runs_consumed_approvals_never_queued"},
      {"oneOf": null, "name": "runs_idempotency_key_has_hash"},
      {"oneOf": null, "name": "runs_parent_not_self"},
-     {"oneOf": null, "name": "runs_spend_ceiling_positive"}]}},
+     {"oneOf": null, "name": "runs_spend_ceiling_positive"},
+     {"oneOf": null, "name": "runs_lease_only_while_running"},
+     {"oneOf": null, "name": "runs_lease_token_has_expiry"}]}},
   {"witnesses":
    ["AgentWorkspace.Theorems.WellFormed.ErCore.table_run_events_is_well_formed",
     "AgentWorkspace.Theorems.WellFormed.ErCore.table_run_events_matches_snapshot",

@@ -100,6 +100,14 @@ export function reduceSurfaceRunFrame(
   switch (frame.kind) {
     case 'run-status': {
       const { status, error } = frame.data;
+      if (status === 'awaiting_approval' && error === null) {
+        // The stream ends at the pause (`runs.follow` stops at a stopped status), and this chat
+        // cannot approve (#2581): the outcome is known, so `done` must not relabel it Completed.
+        return {
+          run: withFailure(withStatus(state.run, badgeForRunStatus(status)), AWAITING_APPROVAL),
+          outcomeKnown: true,
+        };
+      }
       const badge = error === null ? badgeForRunStatus(status) : failureBadge(status);
       const failure =
         status === 'failed' && error !== null ? failureNoticeFrom(error) : state.run.failure;
@@ -250,6 +258,15 @@ export function messageParagraphs(message: Message): readonly string[] {
   return paragraphs.map((paragraph) => paragraph.map((inline) => inline.text).join(''));
 }
 
+/**
+ * The notice a run paused at `awaiting_approval` leaves (#2581). The kit's chat has no way to
+ * approve, so `visibleSurfaceFailure` shows the visitor `approvalUnavailable` in its place.
+ */
+const AWAITING_APPROVAL: RunFailureNotice = {
+  code: 'run_awaiting_approval',
+  message: 'The run paused for an approval that this chat cannot give.',
+};
+
 /** A run refused or failed because of the workspace's model setup: the operator's to fix. */
 const MODEL_SETUP_CODES: ReadonlySet<string> = new Set([
   'model_connection_unresolved',
@@ -270,6 +287,8 @@ export function visibleSurfaceFailure(
   environment: 'local' | undefined,
   strings: SurfaceStrings,
 ): RunFailureNotice {
+  if (failure.code === AWAITING_APPROVAL.code)
+    return { code: null, message: strings.approvalUnavailable };
   if (failure.code === null || !MODEL_SETUP_CODES.has(failure.code)) return failure;
   if (environment !== 'local') return { code: null, message: strings.unavailable };
   const fix = awDevModelFix(failure.code, strings);

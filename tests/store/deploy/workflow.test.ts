@@ -169,9 +169,19 @@ describe('store-deploy.yml', () => {
     expect(refresh).toContain(
       'STORE_OPERATOR_TOKEN="$token" node tests/store/seed/verification.ts',
     );
-    // It runs after the seed, the last step, so R1 finds what this deploy seeded.
+    // It runs after the seed, so R1 finds what this deploy seeded; only the return to sleep follows.
     expect(code.indexOf('seed/run.ts')).toBeLessThan(code.indexOf('seed/verification.ts'));
-    expect(steps.at(-1)).toBe(refresh);
+    expect(steps.at(-2)).toBe(refresh);
+  });
+
+  it('wakes the staging database before the deploy and returns it to sleep only if it slept', () => {
+    const wake = stepWith('name: Wake the staging database');
+    expect(wake).toContain("if: github.ref == 'refs/heads/main'");
+    expect(wake.indexOf('db-power.sh state')).toBeLessThan(wake.indexOf('db-power.sh wake'));
+    expect(steps.indexOf(wake)).toBeLessThan(steps.indexOf(stepWith('aw deploy production --yes')));
+    const sleep = steps.at(-1) ?? '';
+    expect(sleep).toContain("if: always() && steps.power.outputs.before == 'asleep'");
+    expect(sleep).toContain('run: tests/store/deploy/db-power.sh sleep');
   });
 
   it('builds every package the app images pack before it builds an app image', () => {

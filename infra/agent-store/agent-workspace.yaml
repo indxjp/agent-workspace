@@ -51,6 +51,9 @@ environments:
       iapPagesOnly: true
       alertsEmail: '${STORE_ALERTS_EMAIL}'
       webAlwaysOn: false
+      # One small VM instead of an internal load balancer billed for three idle proxies (ADR-0178). No
+      # redundancy: agent runs fail while the VM is replaced. Take the line out to go back.
+      sandboxEntry: vm
       oidc: { issuer: '${STORE_OIDC_ISSUER}', clientId: '${STORE_OIDC_CLIENT_ID}' }
       # The sign-in page of the store opens the link in the visitor's mail. STORE_SETTINGS_JSON adds
       # the caps and the default models after it.
@@ -61,11 +64,13 @@ environments:
         AW_DEMO_ANTHROPIC_API_KEY: store-anthropic-api-key
     # The store is a preview, so nothing is kept running (webAlwaysOn, alwaysOn): the first request
     # waits for a start, and schedules, sweeps and service-desk's SLA sweep run only while their
-    # service is up. Take the lines out to keep a service on.
+    # service is up. Take the lines out to keep a service on. store and wiki have no recipes, so
+    # backgroundWork: false bills their CPU only during requests; a recipe there needs the line out.
     apps:
       store:
         image: '${STORE_IMAGE_STORE}'
         alwaysOn: false
+        backgroundWork: false
         url: 'https://${STORE_DOMAIN}'
         workspaceId: '${STORE_APPS_WORKSPACE_ID}'
         apiKeySecret: '${STORE_API_KEY_SECRET_STORE}'
@@ -87,6 +92,7 @@ environments:
       wiki:
         image: '${STORE_IMAGE_WIKI}'
         alwaysOn: false
+        backgroundWork: false
         url: 'https://wiki.${STORE_DOMAIN}'
         workspaceId: '${STORE_APPS_WORKSPACE_ID}'
         apiKeySecret: '${STORE_API_KEY_SECRET_WIKI}'

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { parseProjectFile } from '@indx-workspace/sdk/project';
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 import { renderProject, RenderRefusal, TEMPLATE_PATH } from './render.ts';
 
@@ -64,7 +64,15 @@ describe('the store project file', () => {
   it('keeps nothing running between requests', () => {
     const result = production(env);
     expect(result.gcp?.webAlwaysOn).toBe(false);
+    expect(result.gcp?.sandboxEntry).toBe('vm');
     for (const app of Object.values(result.apps ?? {})) expect(app.alwaysOn).toBe(false);
+  });
+
+  it('bills CPU only during requests for exactly the apps without recipes', () => {
+    for (const [name, app] of Object.entries(production(env).apps ?? {})) {
+      const recipes = new URL(`../../../examples/${name}/recipes`, import.meta.url);
+      expect(app.backgroundWork, name).toBe(existsSync(recipes) ? undefined : false);
+    }
   });
 
   it('puts the company sign-in on the pages and leaves /api to the apps and the deploy', () => {

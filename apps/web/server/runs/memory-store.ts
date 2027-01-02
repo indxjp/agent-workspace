@@ -3,7 +3,7 @@
  * The port, the record types and the shared constants live in `./store`; the PostgreSQL adapter
  * is `./repository-store`. `store.test.ts` runs one conformance suite against both.
  */
-import { runMayMove } from '@agent-workspace/core/run-transitions';
+import { runMayHoldLease, runMayMove } from '@agent-workspace/core/run-transitions';
 import { RUN_CHILDREN_MAX } from '@indx-workspace/contracts/runs';
 
 import {
@@ -330,8 +330,8 @@ export class InMemoryRunStore implements RunStore {
       });
       this.#events.close(paused.id);
       if (appended.kind !== 'appended') return Promise.reject(new Error(appended.reason));
-      this.#records.set(paused.id, { ...paused, status: 'completed', pendingApproval: null });
       this.#leases.delete(paused.id);
+      this.#write({ ...paused, status: 'completed', pendingApproval: null });
     }
     const record: RunRecord = {
       id: input.id,
@@ -374,7 +374,7 @@ export class InMemoryRunStore implements RunStore {
       ...(input.initiatingUserId === undefined ? {} : { initiatingUserId: input.initiatingUserId }),
       ...(input.ownerPrincipalId === undefined ? {} : { ownerPrincipalId: input.ownerPrincipalId }),
     };
-    this.#records.set(input.id, record);
+    this.#write(record);
     if (idempotency !== undefined && keySlot !== null) {
       this.#keys.set(keySlot, { runId: input.id, requestHash: idempotency.requestHash });
     }
@@ -407,7 +407,7 @@ export class InMemoryRunStore implements RunStore {
     // ADR-0151: approved calls are consumed in the same step that leaves `queued`, as the
     // repository store does.
     const consumed = (record.approvedToolCalls ?? []).length > 0;
-    this.#records.set(runId, {
+    this.#write({
       ...record,
       status: 'running',
       startedAt,
@@ -427,6 +427,21 @@ export class InMemoryRunStore implements RunStore {
    */
   #refusesSuccess(record: RunRecord, leaseToken: string | undefined): boolean {
     return record.status === 'running' && this.#leases.get(record.id) !== leaseToken;
+  }
+
+  /**
+   * Store a run that a transition moved, holding PostgreSQL's `runs_lease_only_while_running`
+   * check (ADR-0151-FU-1440 Q5, gap 3): a run that is not running holds no lease. So a stop that
+   * forgot to clear the lease fails here as it fails against the database, instead of passing
+   * unseen because nothing reads a stopped run's lease.
+   */
+  #write(record: RunRecord): void {
+    if (this.#leases.has(record.id) && !runMayHoldLease(record.status)) {
+      throw new Error(
+        `run ${record.id} would hold a lease while ${record.status}: runs_lease_only_while_running`,
+      );
+    }
+    this.#records.set(record.id, record);
   }
 
   finish(
@@ -457,7 +472,8 @@ export class InMemoryRunStore implements RunStore {
       if (appended.kind !== 'appended') return Promise.reject(new Error(appended.reason));
     }
     const now = this.#now();
-    this.#records.set(runId, {
+    this.#leases.delete(runId);
+    this.#write({
       ...record,
       status,
       // The database's `runs_ended_at_iff_terminal` check requires both stamps to be coherent,
@@ -468,7 +484,6 @@ export class InMemoryRunStore implements RunStore {
       error,
       output,
     });
-    this.#leases.delete(runId);
     this.#events.close(runId);
     return Promise.resolve();
   }
@@ -487,13 +502,13 @@ export class InMemoryRunStore implements RunStore {
       error: null,
     });
     if (appended.kind !== 'appended') return Promise.reject(new Error(appended.reason));
-    this.#records.set(runId, {
+    this.#leases.delete(runId);
+    this.#write({
       ...record,
       status: 'awaiting_approval',
       endedAt: this.#now(),
       pendingApproval: call,
     });
-    this.#leases.delete(runId);
     this.#events.close(runId);
     return Promise.resolve();
   }

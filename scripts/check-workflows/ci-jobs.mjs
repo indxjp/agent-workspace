@@ -200,7 +200,7 @@ const PLANNED_SKIP_RULE =
 function checkCoverage(failures, job) {
   requireIncludes(failures, job, 'coverage', [
     '        suite: ${{ fromJSON(needs.plan.outputs.coverage-suites) }}\n',
-    '      - run: pnpm ${{ matrix.suite.script }}\n',
+    '      - run: pnpm ${{ matrix.suite.script }} --testTimeout=30000\n',
     '        if: matrix.suite.scoreboard\n',
     '          USE_CASES_COVERAGE_SUMMARY: ${{ matrix.suite.summary }}\n',
     '        run: pnpm vitest run --project use-cases kit/scoreboard.test.ts\n',

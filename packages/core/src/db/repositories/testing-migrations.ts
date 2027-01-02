@@ -10,27 +10,40 @@ interface Journal {
   entries: Array<{ tag: string }>;
 }
 
-/** Apply the journal entries before the storage proof guard, from a scratch copy of the directory. */
-async function migrateBeforeStorageProofGuard(url: string, migrationsDir: string): Promise<void> {
+/**
+ * A scratch copy of `migrationsDir` holding only the journal entries before the first one whose tag
+ * ends with `tagSuffix` (by suffix: `pnpm migrations:renumber` may change the number), so a
+ * migration regression can create a database at the state a live deployment holds before it.
+ * The caller removes the directory.
+ */
+export async function copyMigrationsBefore(
+  migrationsDir: string,
+  tagSuffix: string,
+): Promise<string> {
   const journal = JSON.parse(
     await readFile(path.join(migrationsDir, 'meta', '_journal.json'), 'utf8'),
   ) as Journal;
-  // By suffix: `pnpm migrations:renumber` may change the number.
-  const guard = journal.entries.findIndex((entry) => entry.tag.endsWith('_storage_proof_guard'));
-  if (guard < 0) throw new Error('the storage proof guard migration is missing');
-  const before = journal.entries.slice(0, guard);
-  const dir = await mkdtemp(path.join(tmpdir(), 'aw-before-storage-proof-'));
+  const at = journal.entries.findIndex((entry) => entry.tag.endsWith(tagSuffix));
+  if (at < 0) throw new Error(`no migration ends with ${tagSuffix}`);
+  const before = journal.entries.slice(0, at);
+  const dir = await mkdtemp(path.join(tmpdir(), 'aw-before-migration-'));
+  await mkdir(path.join(dir, 'meta'));
+  await writeFile(
+    path.join(dir, 'meta', '_journal.json'),
+    JSON.stringify({ ...journal, entries: before }),
+  );
+  await Promise.all(
+    before.map((entry) =>
+      cp(path.join(migrationsDir, `${entry.tag}.sql`), path.join(dir, `${entry.tag}.sql`)),
+    ),
+  );
+  return dir;
+}
+
+/** Apply the journal entries before the storage proof guard, from a scratch copy of the directory. */
+async function migrateBeforeStorageProofGuard(url: string, migrationsDir: string): Promise<void> {
+  const dir = await copyMigrationsBefore(migrationsDir, '_storage_proof_guard');
   try {
-    await mkdir(path.join(dir, 'meta'));
-    await writeFile(
-      path.join(dir, 'meta', '_journal.json'),
-      JSON.stringify({ ...journal, entries: before }),
-    );
-    await Promise.all(
-      before.map((entry) =>
-        cp(path.join(migrationsDir, `${entry.tag}.sql`), path.join(dir, `${entry.tag}.sql`)),
-      ),
-    );
     await runMigrations({ url, maxConnections: 2 }, dir);
   } finally {
     await rm(dir, { recursive: true });

@@ -150,6 +150,16 @@ it('accepts webAlwaysOn: false', () => {
   expect(ProjectDocumentSchema.parse(document)).toEqual(document);
 });
 
+it.each(['load-balancer', 'vm'])('accepts sandboxEntry: %s', (sandboxEntry) => {
+  const document = withGcp({ ...gcp, sandboxEntry });
+  expect(ProjectDocumentSchema.parse(document)).toEqual(document);
+});
+
+it('refuses an unknown sandboxEntry', () => {
+  const result = ProjectDocumentSchema.safeParse(withGcp({ ...gcp, sandboxEntry: 'none' }));
+  expect(refusedPaths(result)).toEqual([['environments', 'production', 'gcp', 'sandboxEntry']]);
+});
+
 it.each(['armor', 'iap'])('refuses %s: true without a domain', (key) => {
   const result = ProjectDocumentSchema.safeParse(withGcp({ ...gcp, [key]: true }));
   expect(refusedPaths(result)).toEqual([['environments', 'production', 'gcp', key]]);
@@ -374,6 +384,17 @@ it('accepts alwaysOn on gcp-cloudrun and refuses it at its own path elsewhere', 
   expect(refusedPaths(ProjectDocumentSchema.safeParse(withTargetApps('single-vm', apps)))).toEqual([
     ['environments', 'production', 'apps', 'desk', 'alwaysOn'],
   ]);
+});
+
+it('accepts backgroundWork: false only on gcp-cloudrun, beside alwaysOn: false', () => {
+  const apps = { desk: { ...desk, alwaysOn: false, backgroundWork: false } };
+  const document = withTargetApps('gcp-cloudrun', apps);
+  expect(ProjectDocumentSchema.parse(document)).toEqual(document);
+  const at = ['environments', 'production', 'apps', 'desk', 'backgroundWork'];
+  const alone = withTargetApps('gcp-cloudrun', { desk: { ...desk, backgroundWork: false } });
+  expect(refusedPaths(ProjectDocumentSchema.safeParse(alone))).toEqual([at]);
+  const elsewhere = ProjectDocumentSchema.safeParse(withTargetApps('single-vm', apps));
+  expect(refusedPaths(elsewhere)).toContainEqual(at);
 });
 
 it.each(['single-vm', 'kubernetes'])(

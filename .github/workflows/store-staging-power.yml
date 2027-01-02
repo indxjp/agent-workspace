@@ -1,0 +1,60 @@
+name: Agent Store staging power
+
+# Staging's database is normally stopped: it is the part of the preview that bills by the hour. Run this
+# workflow with `wake` to use staging, and with `sleep` when done; a start takes a few minutes. Every
+# night it is put back to sleep, unless a staging deploy is running. While it sleeps the store, its apps
+# and store-live-verify.yml do not work. store-deploy.yml wakes it for a deploy by itself.
+# It uses the deploy's service account through Workload Identity Federation and holds no key.
+on:
+  schedule:
+    - cron: '23 14 * * *' # 23:23 in Tokyo
+  workflow_dispatch:
+    inputs:
+      power:
+        description: 'wake: start staging. sleep: stop it'
+        required: true
+        default: wake
+        type: choice
+        options: [wake, sleep]
+
+concurrency:
+  group: store-staging-power
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+  # Reads whether a staging deploy is running, nothing else.
+  actions: read
+
+jobs:
+  power:
+    name: ${{ inputs.power || 'sleep' }} staging
+    if: github.repository_owner == 'INDXDev' && (github.ref == 'refs/heads/main' && vars.STORE_STAGING_GCP_PROJECT != '')
+    environment: store-staging
+    runs-on: [self-hosted, ms-a2]
+    timeout-minutes: 30
+    env:
+      GCP_PROJECT: ${{ vars.STORE_STAGING_GCP_PROJECT }}
+      POWER: ${{ inputs.power || 'sleep' }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ secrets.STORE_GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.STORE_GCP_DEPLOY_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+      - name: Change the power state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "$POWER" = sleep ]; then
+            running="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/store-deploy.yml/runs?branch=main&status=in_progress" --jq .total_count)"
+            if [ "$running" != 0 ]; then
+              echo "::warning::a staging deploy is running, so staging was left awake"
+              exit 0
+            fi
+          fi
+          tests/store/deploy/db-power.sh "$POWER"

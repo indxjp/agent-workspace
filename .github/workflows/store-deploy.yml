@@ -165,6 +165,19 @@ jobs:
       - name: Render the project file
         run: node tests/store/deploy/render.ts "$RUNNER_TEMP/project"
 
+      - name: Wake the staging database
+        # Staging's database is normally stopped (store-staging-power.yml) and Terraform cannot read a
+        # stopped instance. A first deploy has no database yet, so there is nothing to wake.
+        id: power
+        if: github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          found="$(gcloud sql instances list --project "$GCP_PROJECT" --filter='name=agent-store-pg' --format='value(name)')"
+          if [ -z "$found" ]; then exit 0; fi
+          before="$(tests/store/deploy/db-power.sh state)"
+          echo "before=$before" >> "$GITHUB_OUTPUT"
+          tests/store/deploy/db-power.sh wake
+
       - name: Deploy
         working-directory: ${{ runner.temp }}/project
         timeout-minutes: 45
@@ -219,3 +232,8 @@ jobs:
           token="$(gcloud secrets versions access latest --secret store-demo-operator-token --project "$GCP_PROJECT")"
           echo "::add-mask::$token"
           STORE_OPERATOR_TOKEN="$token" node tests/store/seed/verification.ts
+
+      - name: Put the staging database back to sleep
+        # Only when it was asleep before this deploy: someone who woke staging keeps it.
+        if: always() && steps.power.outputs.before == 'asleep'
+        run: tests/store/deploy/db-power.sh sleep

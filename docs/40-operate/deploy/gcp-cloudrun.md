@@ -142,6 +142,13 @@ For a preview, `gcp.webAlwaysOn: false` lets the web service scale to zero betwe
 first request then waits for a start, scheduled triggers and clean-up sweeps run only while an
 instance is up, and no uptime check is created, because it would keep one up.
 
+`gcp.sandboxEntry: vm` serves the one private address sandboxes reach from a single `e2-micro` VM
+instead of the internal load balancer, which is billed for three proxy instances even when idle. The
+sandbox firewall and the routes are the same. The VM is one machine, in any zone of the region that
+has room for it: while it is replaced or repaired, running agents lose the model gateway and new
+runs fail. Use it for a preview, and leave
+it unset (`load-balancer`) where that matters. It is refused with an adopted network.
+
 The deployment's resources are named after the project's `name` (cut to 19 characters), so two
 projects in one Google Cloud project do not share a Cloud SQL instance or an image repository. Its
 Terraform state is kept per project name too.
@@ -592,7 +599,10 @@ own Cloud Run service, `<name>-app-<app>`:
   the app's own process. An app without `schedule()` recipes can set `alwaysOn: false` in
   `environments.production.apps.<name>`: it then scales to zero between requests, and the first
   request after that waits for a start. Leave it unset for an app with a schedule, which would
-  otherwise not run while no instance is up.
+  otherwise not run while no instance is up. An app with no recipes at all can add
+  `backgroundWork: false`, which bills its CPU only during requests instead of for the whole time an
+  instance is up (about 15 minutes after each visit). Do not set it for an app with recipes: they go
+  on after the response, and would stall.
 - **Pinned image.** The app image is copied into the install's Artifact Registry by digest, beside
   the platform images. The tool-host image is copied the same way.
 - **Internal ingress.** Without `gcp.domain`, the app is reachable only from inside the network:

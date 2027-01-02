@@ -154,6 +154,7 @@ const INTERNAL_ONLY_WORKFLOWS = new Set(
     'store-daily.yml',
     'store-deploy.yml',
     'store-live-verify.yml',
+    'store-staging-power.yml',
     'terraform.yml',
   ].map((name) => path.posix.join(WORKFLOWS_DIRECTORY, name)),
 );

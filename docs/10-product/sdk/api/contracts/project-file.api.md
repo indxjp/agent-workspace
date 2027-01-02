@@ -160,6 +160,7 @@ export const ProductionAppSchema: z.ZodReadonly<z.ZodObject<{
         appClientSecret: z.ZodString;
     }, z.core.$strict>>>;
     alwaysOn: z.ZodOptional<z.ZodBoolean>;
+    backgroundWork: z.ZodOptional<z.ZodBoolean>;
 }, z.core.$strict>>;
 
 // @public (undocumented)
@@ -198,6 +199,7 @@ export const ProductionEnvironmentSchema: z.ZodReadonly<z.ZodObject<{
             appClientSecret: z.ZodString;
         }, z.core.$strict>>>;
         alwaysOn: z.ZodOptional<z.ZodBoolean>;
+        backgroundWork: z.ZodOptional<z.ZodBoolean>;
     }, z.core.$strict>>>>>>;
     gcp: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
         project: z.ZodString;
@@ -223,6 +225,10 @@ export const ProductionEnvironmentSchema: z.ZodReadonly<z.ZodObject<{
         alertsEmail: z.ZodOptional<z.ZodEmail>;
         sandboxInternet: z.ZodOptional<z.ZodBoolean>;
         webAlwaysOn: z.ZodOptional<z.ZodBoolean>;
+        sandboxEntry: z.ZodOptional<z.ZodEnum<{
+            "load-balancer": "load-balancer";
+            vm: "vm";
+        }>>;
         settings: z.ZodOptional<z.ZodReadonly<z.ZodRecord<z.ZodEnum<{
             AW_DEPLOYMENT_DEFAULT_MODELS: "AW_DEPLOYMENT_DEFAULT_MODELS";
             AW_DEMO_RUNS_PER_PERSON_PER_DAY: "AW_DEMO_RUNS_PER_PERSON_PER_DAY";
@@ -270,6 +276,10 @@ export const ProductionGcpSchema: z.ZodReadonly<z.ZodObject<{
     alertsEmail: z.ZodOptional<z.ZodEmail>;
     sandboxInternet: z.ZodOptional<z.ZodBoolean>;
     webAlwaysOn: z.ZodOptional<z.ZodBoolean>;
+    sandboxEntry: z.ZodOptional<z.ZodEnum<{
+        "load-balancer": "load-balancer";
+        vm: "vm";
+    }>>;
     settings: z.ZodOptional<z.ZodReadonly<z.ZodRecord<z.ZodEnum<{
         AW_DEPLOYMENT_DEFAULT_MODELS: "AW_DEPLOYMENT_DEFAULT_MODELS";
         AW_DEMO_RUNS_PER_PERSON_PER_DAY: "AW_DEMO_RUNS_PER_PERSON_PER_DAY";
@@ -564,6 +574,7 @@ export const ProjectDocumentSchema: z.ZodReadonly<z.ZodObject<{
                     appClientSecret: z.ZodString;
                 }, z.core.$strict>>>;
                 alwaysOn: z.ZodOptional<z.ZodBoolean>;
+                backgroundWork: z.ZodOptional<z.ZodBoolean>;
             }, z.core.$strict>>>>>>;
             gcp: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
                 project: z.ZodString;
@@ -589,6 +600,10 @@ export const ProjectDocumentSchema: z.ZodReadonly<z.ZodObject<{
                 alertsEmail: z.ZodOptional<z.ZodEmail>;
                 sandboxInternet: z.ZodOptional<z.ZodBoolean>;
                 webAlwaysOn: z.ZodOptional<z.ZodBoolean>;
+                sandboxEntry: z.ZodOptional<z.ZodEnum<{
+                    "load-balancer": "load-balancer";
+                    vm: "vm";
+                }>>;
                 settings: z.ZodOptional<z.ZodReadonly<z.ZodRecord<z.ZodEnum<{
                     AW_DEPLOYMENT_DEFAULT_MODELS: "AW_DEPLOYMENT_DEFAULT_MODELS";
                     AW_DEMO_RUNS_PER_PERSON_PER_DAY: "AW_DEMO_RUNS_PER_PERSON_PER_DAY";

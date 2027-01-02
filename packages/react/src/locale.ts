@@ -93,6 +93,8 @@ export interface SurfaceStrings {
   readonly approvalAlreadyDecided: string;
   /** `409 run_not_awaiting_approval`: the run is no longer paused. */
   readonly approvalNotAwaiting: string;
+  /** A chat run paused for an approval this chat cannot give (`awaiting_approval`, #2581). */
+  readonly approvalUnavailable: string;
   /** The decision did not reach the server, or its answer could not be read. */
   readonly approvalFailed: string;
   /** The step bar's accessible name (`StepBar`, #2567). */
@@ -157,6 +159,8 @@ const EN: SurfaceStrings = {
   approvalExpired: 'This request has expired, so it can no longer be decided.',
   approvalAlreadyDecided: 'This request has already been decided.',
   approvalNotAwaiting: 'This run is no longer waiting for approval.',
+  approvalUnavailable:
+    'The agent stopped here: this step needs an approval, which cannot be given in this chat.',
   approvalFailed: 'The decision could not be sent. Try again.',
   stepsLabel: 'Progress',
   stepDone: '(done)',
@@ -214,6 +218,8 @@ const JA: SurfaceStrings = {
   approvalExpired: 'この依頼は期限が切れているため、判断できません。',
   approvalAlreadyDecided: 'この依頼はすでに判断されています。',
   approvalNotAwaiting: 'この実行はもう承認待ちではありません。',
+  approvalUnavailable:
+    'エージェントはここで止まりました。この手順には承認が必要ですが、このチャットでは承認できません。',
   approvalFailed: '判断を送信できませんでした。もう一度お試しください。',
   stepsLabel: '進捗',
   stepDone: '（完了）',

@@ -40,3 +40,18 @@ export function runStatusesThatMayMoveTo(to: RunStatus): readonly RunStatus[] {
 export function runMayMove(from: RunStatus, to: RunStatus): boolean {
   return runStatusesThatMayMoveTo(to).includes(from);
 }
+
+/**
+ * The statuses at which a run may hold a lease: only while it runs (ADR-0151, "a stopped run holds
+ * no lease"; ADR-0151-FU-1440 D2 Q5, gap 3). PostgreSQL enforces it as the
+ * `runs_lease_only_while_running` check, whose body is rendered from this list; the test-only
+ * in-memory store refuses the same writes through {@link runMayHoldLease}.
+ */
+export const RUN_STATUSES_THAT_MAY_HOLD_A_LEASE = [
+  'running',
+] as const satisfies readonly RunStatus[];
+
+/** Whether a run at `status` may hold a lease. */
+export function runMayHoldLease(status: RunStatus): boolean {
+  return (RUN_STATUSES_THAT_MAY_HOLD_A_LEASE as readonly RunStatus[]).includes(status);
+}

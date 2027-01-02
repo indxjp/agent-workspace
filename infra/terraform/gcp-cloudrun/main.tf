@@ -44,6 +44,9 @@ locals {
     }
   }[var.size]
   cloud_sql_proxy_image = "gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.14.0"
+  # An instance is billed for the sum of its containers' CPU limits, so a whole CPU here would double
+  # the CPU price of every web, gateway and app instance. The proxy only relays database traffic.
+  cloud_sql_proxy_cpu = "250m"
   # web's own public origin: the deterministic Cloud Run URL, because the web service's `uri` would
   # be a cycle (web depends on the gateway, which is told where web is).
   run_app_origin = "https://${var.name}-web-${data.google_project.current.number}.${var.region}.run.app"
@@ -729,7 +732,7 @@ resource "google_cloud_run_v2_service" "gateway" {
       ]
       resources {
         limits = {
-          cpu    = "1"
+          cpu    = local.cloud_sql_proxy_cpu
           memory = "512Mi"
         }
       }
@@ -806,6 +809,9 @@ resource "google_cloud_run_v2_service" "runner_manager" {
         container_port = 8090
       }
       resources {
+        # CPU only during requests: the manager does all its work before it answers. web, the gateway
+        # and the apps keep theirs, because runs, usage settlement and recipes outlive a request.
+        cpu_idle          = true
         startup_cpu_boost = true
         limits = {
           cpu    = "1"
@@ -1215,7 +1221,7 @@ resource "google_cloud_run_v2_service" "web" {
       ]
       resources {
         limits = {
-          cpu    = "1"
+          cpu    = local.cloud_sql_proxy_cpu
           memory = "512Mi"
         }
       }

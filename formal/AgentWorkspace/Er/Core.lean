@@ -1396,7 +1396,9 @@ def catalogue : Schema
       .other "runs_consumed_approvals_never_queued",
       .other "runs_idempotency_key_has_hash",
       .other "runs_parent_not_self",
-      .other "runs_spend_ceiling_positive"] }
+      .other "runs_spend_ceiling_positive",
+      .other "runs_lease_only_while_running",
+      .other "runs_lease_token_has_expiry"] }
   | .runEvents => {
     table := .runEvents, source := "run-events.ts", tsExport := "runEvents", tenancy := .scoped
     primaryKey := ["run_id", "sequence"]

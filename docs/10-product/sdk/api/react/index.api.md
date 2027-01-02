@@ -553,6 +553,7 @@ interface SurfaceStrings {
     readonly approvalFullCall: string;
     readonly approvalNeeded: (toolName: string) => string;
     readonly approvalNotAwaiting: string;
+    readonly approvalUnavailable: string;
     readonly approve: string;
     readonly attachFiles: string;
     readonly disclaimerLabel: string;

@@ -106,7 +106,9 @@ A fix is a new version and a new tag.
 The vulnerability gate is `infra/release/trivy-gate.sh`: a fixable HIGH or CRITICAL finding, in a
 package or as a secret, fails the image (ADR-0087 D4). CI's `image-scan` job runs the same script
 on every image of the plan, built for `linux/amd64`, on every pull request, so a finding normally
-fails the pull request that introduces it rather than the release. The only exceptions are in
+fails the pull request that introduces it rather than the release. The gate downloads trivy's
+vulnerability database first, three tries, and exits 4 when it cannot; CI then reports the image
+as not scanned rather than as a finding (#2592). Either way the release stops. The only exceptions are in
 `.trivyignore.yaml`, each with a statement and an expiry. The images carry no npm and no corepack;
 the `runner` and runtime images serve `npx` through `pnpm dlx` (ADR-0087 D1).
 

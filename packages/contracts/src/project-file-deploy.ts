@@ -108,6 +108,10 @@ export type ProductionAppSignIn = z.infer<typeof ProductionAppSignInSchema>;
  * `alwaysOn` is `gcp-cloudrun` only too: unset or `true` keeps one instance running, which an app
  * with `schedule()` recipes needs because they run in its process; `false` lets the app scale to
  * zero between requests.
+ *
+ * `backgroundWork` is `gcp-cloudrun` only and needs `alwaysOn: false`. Unset or `true` keeps the CPU
+ * allocated for as long as an instance is up, because recipes go on after the response; `false` bills
+ * it only during requests, for an app that has no recipes and does nothing after it responds.
  */
 export const ProductionAppSchema = z
   .strictObject({
@@ -136,6 +140,11 @@ export const ProductionAppSchema = z
       .optional(),
     signIn: ProductionAppSignInSchema.optional(),
     alwaysOn: z.boolean().optional(),
+    backgroundWork: z.boolean().optional(),
+  })
+  .refine((app) => app.backgroundWork !== false || app.alwaysOn === false, {
+    path: ['backgroundWork'],
+    message: 'false needs alwaysOn: false',
   })
   .readonly();
 export type ProductionApp = z.infer<typeof ProductionAppSchema>;
@@ -203,7 +212,9 @@ export const PROJECT_WEB_SETTING_MAX_LENGTH = 2_048;
  * one egress-proxy VM and a Cloud NAT gateway, and enables restricted and open sandboxes on Cloud
  * Run; without it neither is created. `webAlwaysOn: false` lets the web service scale to zero
  * between requests, for a preview: its scheduled triggers and sweeps then run only while it is up,
- * and there is no uptime check, which would keep it up. `settings` sets {@link PROJECT_WEB_SETTINGS} on the web
+ * and there is no uptime check, which would keep it up. `sandboxEntry: 'vm'` serves the one address
+ * sandboxes reach from a single small VM instead of an internal load balancer, for a preview: it
+ * costs less and has no redundancy. `settings` sets {@link PROJECT_WEB_SETTINGS} on the web
  * service, and `secretSettings` maps each {@link PROJECT_WEB_SECRET_SETTINGS} name to the Secret
  * Manager secret that holds its value.
  */
@@ -239,6 +250,7 @@ export const ProductionGcpSchema = z
     alertsEmail: z.email().max(254).optional(),
     sandboxInternet: z.boolean().optional(),
     webAlwaysOn: z.boolean().optional(),
+    sandboxEntry: z.enum(['load-balancer', 'vm']).optional(),
     settings: z
       .partialRecord(z.enum(PROJECT_WEB_SETTINGS), z.string().max(PROJECT_WEB_SETTING_MAX_LENGTH))
       .readonly()
@@ -318,7 +330,7 @@ export const ProductionEnvironmentSchema = z
       return;
     }
     for (const [name, app] of Object.entries(production.apps ?? {})) {
-      for (const key of [...PRODUCTION_APP_CLOUD_RUN_KEYS, 'alwaysOn'] as const) {
+      for (const key of [...PRODUCTION_APP_CLOUD_RUN_KEYS, 'alwaysOn', 'backgroundWork'] as const) {
         if (app[key] === undefined) continue;
         context.addIssue({
           code: 'custom',
